@@ -122,7 +122,7 @@ export function Projects({ onOpen }: { onOpen: (p: Project) => void }) {
   );
 }
 
-/** Bold the figures in a highlight ("80+", "640 hours") so the evidence scans. */
+/** Bold numeric figures in a highlight so the evidence scans. */
 function emphasiseFigures(text: string) {
   const parts = text.split(/(\b\d[\d,]*\+?(?:\s(?:hours|cases))?)/);
   return parts.map((part, index) => (index % 2 ? <strong key={index}>{part}</strong> : part));
