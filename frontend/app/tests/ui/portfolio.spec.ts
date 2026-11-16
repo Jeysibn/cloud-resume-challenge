@@ -57,7 +57,7 @@ test.describe("portfolio release browser gate", () => {
     await expect(page).toHaveTitle(/Jerome Christian V\. Ibon \| Aspiring Cloud & DevOps Engineer/);
     await expect(page.getByRole("heading", { name: "Jerome Christian Ibon" })).toBeVisible();
     await expect(
-      page.getByRole("heading", { level: 3, name: "DevOps Platform Engineer (technical support scope)" }),
+      page.getByRole("heading", { level: 3, name: "DevOps Platform Engineer (Technical Support Assignment)" }),
     ).toBeAttached();
     await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
     await expect(page.locator("#projects")).toBeVisible();
@@ -67,6 +67,54 @@ test.describe("portfolio release browser gate", () => {
 
     for (const title of ["Homelab GitOps Environment", "AWS Cloud Resume Challenge", "MoniKey", "NOC Report Builder"]) {
       await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    }
+  });
+
+  test("shows the approved experience and credentials in the timeline and printable résumé", async ({ page }) => {
+    const roles = [
+      "NOC Engineer L1",
+      "DevOps Platform Engineer (Technical Support Assignment)",
+      "IT Helpdesk Intern",
+    ];
+    for (const role of roles) {
+      await expect(page.locator("#experience").getByRole("heading", { level: 3, name: role })).toBeAttached();
+      await expect(page.locator(".print-resume section h3").filter({ hasText: role })).toHaveCount(1);
+    }
+    const roleMarkers = ["NOC Engineer L1", "DevOps Platform Engineer", "IT Helpdesk Intern"];
+    for (const content of [page.locator("#experience"), page.locator(".print-resume")]) {
+      const text = await content.innerText();
+      expect(text.indexOf(roleMarkers[0])).toBeLessThan(text.indexOf(roleMarkers[1]));
+      expect(text.indexOf(roleMarkers[1])).toBeLessThan(text.indexOf(roleMarkers[2]));
+    }
+    await expect(page.locator("#experience .role-scope")).toHaveText("Technical Support Assignment");
+    await expect(page.locator("#experience .experience-now")).toHaveText("Current");
+
+    const credentials = [
+      "Oracle Cloud Infrastructure (OCI) Foundations Associate",
+      "Trend Vision One Server and Workload Protection Professional",
+      "GitHub Foundations",
+    ];
+    await expect(page.locator("#credentials .cert")).toHaveCount(3);
+    for (const credential of credentials) {
+      await expect(page.locator("#credentials")).toContainText(credential);
+      await expect(page.locator(".print-resume")).toContainText(credential);
+    }
+  });
+
+  test("keeps the Experience timeline readable at desktop and mobile widths", async ({ page }) => {
+    await page.locator("#experience").scrollIntoViewIfNeeded();
+    await expect(page.locator("#experience .experience-list > li")).toHaveCount(3);
+    await expectNoHorizontalOverflow(page);
+
+    const timeline = page.locator("#experience .experience-list");
+    const timelineBox = await timeline.boundingBox();
+    expect(timelineBox).not.toBeNull();
+    expect(timelineBox!.width).toBeGreaterThan(0);
+    for (const article of await page.locator("#experience article").all()) {
+      const box = await article.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThan(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
     }
   });
 

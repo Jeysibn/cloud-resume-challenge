@@ -62,14 +62,18 @@ describe("Credential metadata", () => {
     expect(screen.getByText("Oracle ·", { exact: false }).parentElement).toHaveTextContent(
       "Oracle · Earned",
     );
-    expect(screen.getByText("HashiCorp ·", { exact: false }).parentElement).toHaveTextContent(
-      "HashiCorp · In progress",
-    );
+    expect(certifications).toHaveLength(3);
+    expect(certifications.map((certification) => certification.name)).toEqual([
+      "Oracle Cloud Infrastructure (OCI) Foundations Associate",
+      "Trend Vision One Server and Workload Protection Professional",
+      "GitHub Foundations",
+    ]);
+    expect(certifications.every((certification) => certification.status === "earned")).toBe(true);
   });
 });
 
 describe("Credentials layout", () => {
-  it("shows each certification with its issuer logo and a distinct in-progress state", () => {
+  it("shows each earned certification with its issuer logo", () => {
     render(<Credentials />);
 
     const items = Array.from(document.querySelectorAll(".cert"));
@@ -78,7 +82,7 @@ describe("Credentials layout", () => {
       const item = items[index];
       expect(item).toHaveTextContent(certification.name);
       expect(item.querySelector(".cert-logo use")?.getAttribute("href")).toMatch(/skill-icons\.svg#/);
-      expect(item.classList.contains("is-in-progress")).toBe(certification.status === "in-progress");
+      expect(item.classList.contains("is-in-progress")).toBe(false);
     }
   });
 
@@ -116,8 +120,17 @@ describe("Experience timeline", () => {
     );
     expect(screen.getByText("Current")).toBeInTheDocument();
     const figures = Array.from(document.querySelectorAll(".experience-body strong"), (node) => node.textContent);
-    expect(figures).toEqual(expect.arrayContaining(["80+", "640 hours"]));
-    expect(screen.getByRole("heading", { level: 3, name: "DevOps Platform Engineer (technical support scope)" })).toBeInTheDocument();
+    expect(figures).toEqual(expect.arrayContaining(["80+"]));
+    expect(experience.map((item) => item.role)).toEqual([
+      "NOC Engineer L1",
+      "DevOps Platform Engineer (Technical Support Assignment)",
+      "IT Helpdesk Intern",
+    ]);
+    expect(screen.getByRole("heading", { level: 3, name: "NOC Engineer L1" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "DevOps Platform Engineer (Technical Support Assignment)" })).toBeInTheDocument();
+    expect(document.querySelector(".role-scope")).toHaveTextContent("Technical Support Assignment");
+    expect(screen.getByText(/AI to draft NOC shift reports/)).toBeInTheDocument();
+    expect(screen.getByText(/Run existing Jenkins pipelines for developer-led deployments across QA, UAT, and production\./)).toBeInTheDocument();
   });
 });
 

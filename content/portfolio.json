@@ -60,7 +60,7 @@
     ],
     "professional_summary": "Computer Engineering graduate and OCI-certified engineer building production-style cloud and Kubernetes infrastructure from provisioning through GitOps delivery and observability. Brings enterprise SaaS technical-support experience in cloud-based security environments plus current NOC monitoring and escalation experience, and is pursuing entry-level Cloud Support, DevOps, and Cloud Engineering roles.",
     "direction": "Jerome is moving from technical support toward Cloud and DevOps engineering, applying troubleshooting, automation, repeatable infrastructure, and observability in personal projects.",
-    "experience_boundary": "Professional experience is enterprise SaaS technical support (official title DevOps Platform Engineer, with technical-support duties), an IT helpdesk internship, and a current NOC Engineer role at BB Wave Inc. covering operational monitoring, escalation, and triggering existing Jenkins pipelines for UAT and production deployments on morning shifts. Jerome does not claim to have designed or owned those pipelines. Kubernetes, GitOps, Terraform, and production-oriented cloud architecture are primarily demonstrated through personal projects."
+    "experience_boundary": "Professional experience includes a current NOC Engineer L1 role at BB Wave Inc., an enterprise SaaS technical-support assignment at TrendAI under the title DevOps Platform Engineer, and an IT helpdesk internship. The NOC role covers monitoring two live sites, triage and escalation, running existing Jenkins pipelines for developer-led releases across QA, UAT, and production, and an internal reporting tool in development. Jerome does not claim to have designed or owned the Jenkins pipelines. Kubernetes, GitOps, Terraform, and production-oriented cloud architecture are primarily demonstrated through personal projects."
   },
   "education": {
     "degree": "Bachelor of Science in Computer Engineering",
@@ -87,12 +87,6 @@
       "issuer": "GitHub",
       "status": "earned",
       "referenceUrl": "https://docs.github.com/en/get-started/showcase-your-expertise-with-github-certifications/about-github-certifications"
-    },
-    {
-      "name": "HashiCorp Certified: Terraform Associate (004)",
-      "issuer": "HashiCorp",
-      "status": "in-progress",
-      "referenceUrl": "https://developer.hashicorp.com/certifications/infrastructure-automation"
     }
   ],
   "skills": [
@@ -160,27 +154,29 @@
   ],
   "experience": [
     {
-      "role": "NOC Engineer",
+      "role": "NOC Engineer L1",
       "organization": "BB Wave Inc.",
       "location": "Taguig City",
       "period": "July 2026 – Present",
-      "summary": "NOC operations role focused on operational monitoring and issue escalation, plus supporting UAT and production deployments on morning shifts.",
+      "summary": "Monitor service health across two live sites, triage anomalies, and run existing Jenkins pipelines for developer-led releases while an internal AI-assisted shift-reporting tool is in development.",
       "highlights": [
-        "Performs operational monitoring and escalates issues.",
-        "On morning shifts, assists UAT and production deployments by triggering existing Jenkins pipelines."
+        "Monitor service health across two live sites and tune Grafana alert thresholds with developers and DevOps engineers to reduce alert noise.",
+        "Triage service anomalies using Grafana metrics, Loki logs, and traces. Document findings in Jira for escalation to backend engineers.",
+        "Run existing Jenkins pipelines for developer-led deployments across QA, UAT, and production.",
+        "Support database operations in Archery and application configuration in Nacos.",
+        "Develop an internal reporting tool designed to use AI to draft NOC shift reports from exported Loki logs and Grafana screenshots."
       ]
     },
     {
-      "role": "DevOps Platform Engineer (technical support scope)",
+      "role": "DevOps Platform Engineer (Technical Support Assignment)",
       "organization": "TrendAI",
       "location": "Pasig City",
       "period": "August 2025 – February 2026",
-      "summary": "Official title was DevOps Platform Engineer; the assigned work was enterprise technical support across endpoint-security SaaS, hybrid Windows/Linux environments, networking, and cloud infrastructure.",
+      "summary": "Resolved enterprise SaaS support cases and reproduced customer issues in AWS test environments for Trend Vision One Server and Workload Protection.",
       "highlights": [
-        "Resolved 80+ enterprise technical cases across network, system, and cloud infrastructure issues while working within SLA expectations.",
-        "Provisioned AWS environments including EC2, VPCs, security groups, subnets, and routing to reproduce customer scenarios.",
-        "Completed 640 hours of new-engineer training spanning enterprise networking, server administration, VMware vSphere, Azure fundamentals, and AWS fundamentals.",
-        "Produced customer-facing technical resolutions that also served as precise case documentation."
+        "Resolved 80+ enterprise SaaS support cases involving network connectivity, agent installation, OS compatibility, and security policy configuration.",
+        "Provisioned AWS EC2 and VPC test environments to reproduce customer issues with Trend Vision One Server and Workload Protection.",
+        "Investigated cases in Microsoft Dynamics and escalated complex issues through Jira with logs, reproduction steps, and troubleshooting findings."
       ]
     },
     {
@@ -190,14 +186,14 @@
       "period": "March 2025 – May 2025",
       "summary": "Hands-on IT operations under senior staff supervision, focused on endpoint lifecycle, identity support, networking, and asset management.",
       "highlights": [
-        "Assisted with Active Directory accounts, user access controls, network connectivity, and VPN troubleshooting.",
-        "Performed secure Windows workstation reformatting and redeployment following enterprise data-handling procedures.",
-        "Tracked IT assets and assisted with RAM and SSD upgrades that extended workstation lifecycle."
+        "Assisted with Active Directory accounts and user access, and helped troubleshoot network and VPN connectivity.",
+        "Reformatted and redeployed Windows workstations following company data-handling procedures.",
+        "Tracked IT assets and assisted with RAM and SSD upgrades."
       ]
     }
   ],
   "current_learning": [
-    "Studying for HashiCorp Certified: Terraform Associate (004).",
+    "Practicing Terraform through infrastructure-as-code projects.",
     "Advanced cloud networking and hybrid-cloud topologies.",
     "Improving Kubernetes deployments and GitOps workflows with Helm and Argo CD.",
     "Continuing to improve the AWS Cloud Resume Challenge and Homelab GitOps environment while job hunting."
