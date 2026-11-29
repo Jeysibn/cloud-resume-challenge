@@ -113,10 +113,14 @@ export function ProjectDialog({
             </section>
             <section className="project-implementation" aria-labelledby="project-implementation-title">
               <h3 id="project-implementation-title">Implementation</h3>
-              <p>{project.details.summary}</p>
-              <ul>{project.details.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
-              <h4>Full toolkit</h4>
-              <p>{project.details.technologies.join(" · ")}</p>
+              <ul className="project-toolkit" aria-label="Full toolkit">
+                {project.details.technologies.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+              <details className="project-implementation-detail">
+                <summary>Read the implementation notes ({project.details.highlights.length})</summary>
+                <p>{project.details.summary}</p>
+                <ul>{project.details.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
+              </details>
             </section>
             {project.evidence?.length ? (
               <section className="project-evidence" aria-labelledby="project-evidence-title">

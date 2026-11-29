@@ -97,7 +97,6 @@ function ProjectCard({
           <p className="project-status">{project.statusLabel}</p>
           <Title id={titleId}>{project.title}</Title>
           <p className="project-summary">{project.preview.summary}</p>
-          <p className="project-proof">{project.preview.primaryOutcome}</p>
           {featured && project.proof?.length ? (
             <dl className="project-proof-points">
               {project.proof.map((point) => (
@@ -107,12 +106,16 @@ function ProjectCard({
                 </div>
               ))}
             </dl>
-          ) : null}
-          <ul className="project-tech" aria-label={`${project.title} technologies`}>
-            {project.preview.technologies.slice(0, 3).map((technology) => (
-              <li key={technology}>{technology}</li>
-            ))}
-          </ul>
+          ) : (
+            <>
+              <p className="project-proof">{project.preview.primaryOutcome}</p>
+              <ul className="project-tech" aria-label={`${project.title} technologies`}>
+                {project.preview.technologies.slice(0, 3).map((technology) => (
+                  <li key={technology}>{technology}</li>
+                ))}
+              </ul>
+            </>
+          )}
           <div className="project-actions">
             <button
               className="action-primary"

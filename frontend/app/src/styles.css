@@ -733,7 +733,7 @@ body::after {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 16px;
+  gap: 20px;
   height: 100%;
 }
 .project-list-featured {
@@ -769,6 +769,7 @@ body::after {
   line-height: 1.6;
 }
 .project-summary {
+  max-width: 52ch;
   color: var(--color-text);
 }
 .project-proof {
@@ -820,9 +821,11 @@ body::after {
 .project-proof-points {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 20px;
+  gap: 20px 24px;
   width: 100%;
-  margin: 4px 0 0;
+  margin: 8px 0;
+  padding-block: 24px;
+  border-block: 1px solid var(--color-rule);
 }
 .project-proof-points > div {
   padding-left: 12px;
@@ -1701,8 +1704,46 @@ body:has(.inspection-dialog[open]) {
   line-height: 1.05;
   text-transform: none;
 }
-.project-dialog :is(.project-overview, .project-results, .project-implementation, .project-evidence) {
-  margin-block: 32px;
+.project-dialog :is(.project-overview, .project-results, .dialog-architecture, .project-implementation, .project-evidence) {
+  margin-block: 0;
+  padding-block: 40px;
+}
+.project-dialog :is(.project-results, .dialog-architecture, .project-implementation, .project-evidence) {
+  border-top: 1px solid var(--color-rule);
+}
+.project-overview > p:not(.dialog-lead) {
+  max-width: 68ch;
+}
+.project-toolkit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.project-toolkit li {
+  padding: 4px 10px;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.project-implementation-detail {
+  margin-top: 24px;
+  border-top: 1px solid var(--color-rule);
+}
+.project-implementation-detail > summary {
+  min-height: 48px;
+  padding-block: 14px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.project-implementation-detail > p,
+.project-implementation-detail > ul {
+  max-width: 72ch;
+  color: var(--color-muted);
+  font-size: 15px;
 }
 .project-dialog :is(h3, h4) {
   margin: 0 0 16px;
@@ -1713,9 +1754,10 @@ body:has(.inspection-dialog[open]) {
 .project-dialog li {
   line-height: 1.65;
 }
-.project-overview > p,
-.project-implementation > p,
-.project-implementation > ul {
+.project-implementation-detail li + li {
+  margin-top: 12px;
+}
+.project-overview > p {
   margin-block: 12px;
   color: var(--color-muted);
   font-size: 15px;
@@ -1726,24 +1768,27 @@ body:has(.inspection-dialog[open]) {
   line-height: 1.45;
 }
 .project-results ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px 32px;
-  padding-left: 20px;
+  max-width: 72ch;
   margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: result;
   font-size: 15px;
 }
-.project-implementation li + li {
-  margin-top: 12px;
+.project-results li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  padding-block: 16px;
+  border-top: 1px solid var(--color-rule);
+  counter-increment: result;
 }
-.project-implementation h4 {
-  margin-top: 24px;
-  font-size: 16px;
+.project-results li::before {
+  content: counter(result, decimal-leading-zero);
+  color: var(--color-muted);
+  font: 500 12px/2.1 var(--body);
+  letter-spacing: 0.08em;
 }
-.project-dialog .dialog-architecture {
-  margin-block: 32px;
-  border-top: 0;
-}
+
 .project-dialog .dialog-section-heading {
   padding: 0 0 16px;
 }
@@ -1971,8 +2016,7 @@ body:has(.inspection-dialog[open]) {
     margin-top: 8px;
   }
   .dialog-grid,
-  .skill-inspection-list,
-  .project-results ul {
+  .skill-inspection-list {
     grid-template-columns: 1fr;
   }
   .architecture-figure figcaption {

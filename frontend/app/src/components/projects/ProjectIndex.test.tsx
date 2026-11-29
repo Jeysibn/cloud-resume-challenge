@@ -12,7 +12,9 @@ describe("project index", () => {
     for (const project of projects) {
       expect(screen.getByRole("heading", { name: project.title })).toBeVisible();
       expect(screen.getByText(project.preview.summary)).toBeVisible();
-      expect(screen.getByText(project.preview.primaryOutcome)).toBeVisible();
+      if (!(project.featured && project.proof)) {
+        expect(screen.getByText(project.preview.primaryOutcome)).toBeVisible();
+      }
     }
     expect(screen.getAllByRole("button", { name: /^View project:/ })).toHaveLength(projects.length);
   });
