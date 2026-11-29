@@ -378,7 +378,48 @@
           "url": "https://github.com/Jeysibn/cloud-resume-challenge",
           "last_verified": "2026-11-04"
         }
-      }
+      },
+      "featured": true,
+      "proof": [
+        {
+          "label": "Private origin",
+          "detail": "CloudFront + S3 OAC"
+        },
+        {
+          "label": "Infrastructure as code",
+          "detail": "Terraform-managed AWS"
+        },
+        {
+          "label": "Keyless CI/CD",
+          "detail": "GitHub Actions + OIDC"
+        },
+        {
+          "label": "Visitor counter",
+          "detail": "API Gateway, Lambda, DynamoDB"
+        }
+      ],
+      "evidence": [
+        {
+          "label": "Terraform source",
+          "detail": "Infrastructure definitions",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/infra/terraform"
+        },
+        {
+          "label": "Deployment workflow",
+          "detail": "CI/CD configuration",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/.github/workflows/deploy-v2.yml"
+        },
+        {
+          "label": "Visitor API and tests",
+          "detail": "Backend implementation",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/backend"
+        },
+        {
+          "label": "Engineering documentation",
+          "detail": "Architecture and runbooks",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/docs"
+        }
+      ]
     },
     {
       "id": "homelab-gitops",
@@ -537,7 +578,8 @@
           "url": "https://github.com/Jeysibn/homelab-gitops",
           "last_verified": "2026-09-15"
         }
-      }
+      },
+      "featured": true
     },
     {
       "id": "monikey",

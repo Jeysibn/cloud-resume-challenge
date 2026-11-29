@@ -118,6 +118,22 @@ export function ProjectDialog({
               <h4>Full toolkit</h4>
               <p>{project.details.technologies.join(" · ")}</p>
             </section>
+            {project.evidence?.length ? (
+              <section className="project-evidence" aria-labelledby="project-evidence-title">
+                <h3 id="project-evidence-title">Inspect the implementation</h3>
+                <ul>
+                  {project.evidence.map((item) => (
+                    <li key={item.url}>
+                      <a href={item.url} target="_blank" rel="noopener noreferrer">
+                        <span>{item.label} ↗</span>
+                        <span className="project-evidence-detail">{item.detail}</span>
+                        <span className="visually-hidden"> (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             <div className="dialog-actions">
               <a className="action-primary" href={project.repositoryUrl} target="_blank" rel="noopener noreferrer">
                 GitHub repository ↗
