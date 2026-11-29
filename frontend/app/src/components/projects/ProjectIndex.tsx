@@ -1,43 +1,81 @@
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Project } from "../../portfolio";
 import { Arrow } from "../Arrow";
 
+/** True when a project's live URL is the site the visitor is already on. */
+function isCurrentSite(url: string) {
+  try {
+    return new URL(url).host === window.location.host;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Presentation only: which canonical projects get the larger treatment. The
- * canonical `projects` array keeps all four records and slugs.
+ * Every architecture flow from the canonical content, one at a time behind
+ * tabs (WAI-ARIA tabs pattern: arrow keys, Home and End move between tabs).
  */
-const featuredSlugs = ["aws-cloud-resume-challenge", "homelab-gitops"];
-
 function ProjectVisual({ project }: { project: Project }) {
-  const flow = project.details.architectureFlows[0];
-  if (!flow) return null;
+  const flows = project.details.architectureFlows;
+  const [active, setActive] = useState(0);
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  const baseId = useId();
+  if (!flows.length) return null;
 
+  const select = (index: number) => {
+    setActive(index);
+    tabs.current[index]?.focus();
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    const last = flows.length - 1;
+    const next =
+      event.key === "ArrowRight" ? (active === last ? 0 : active + 1)
+      : event.key === "ArrowLeft" ? (active === 0 ? last : active - 1)
+      : event.key === "Home" ? 0
+      : event.key === "End" ? last
+      : null;
+    if (next === null) return;
+    event.preventDefault();
+    select(next);
+  };
+
+  const flow = flows[active];
   return (
-    <figure className="project-visual">
-      <figcaption>{flow.label}</figcaption>
-      {project.slug === "aws-cloud-resume-challenge" ? (
-        <div className="project-runtime">
-          <p className="project-runtime-root">{flow.nodes[0]}</p>
-          <div className="project-preview-branches">
-            <div>
-              <p>Website</p>
-              <ol className="project-preview-flow" aria-label="Website delivery">
-                <li>{flow.nodes[1]}</li>
-              </ol>
-            </div>
-            <div>
-              <p>Counter API</p>
-              <ol className="project-preview-flow" aria-label="Visitor counter request">
-                {flow.nodes.slice(2).map((node) => <li key={node}>{node}</li>)}
-              </ol>
-            </div>
-          </div>
+    <div className="project-visual">
+      {flows.length > 1 && (
+        <div className="project-visual-tabs" role="tablist" aria-label={`${project.title} architecture`}>
+          {flows.map((item, index) => (
+            <button
+              key={item.label}
+              ref={(node) => {
+                tabs.current[index] = node;
+              }}
+              type="button"
+              role="tab"
+              id={`${baseId}-tab-${index}`}
+              aria-selected={index === active}
+              aria-controls={`${baseId}-panel`}
+              tabIndex={index === active ? 0 : -1}
+              onClick={() => setActive(index)}
+              onKeyDown={onKeyDown}
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
-      ) : (
-        <ol className="project-preview-flow">
-          {flow.nodes.map((node) => <li key={node}>{node}</li>)}
-        </ol>
       )}
-    </figure>
+      <figure
+        className="project-visual-panel"
+        id={`${baseId}-panel`}
+        role={flows.length > 1 ? "tabpanel" : undefined}
+        aria-labelledby={flows.length > 1 ? `${baseId}-tab-${active}` : undefined}
+      >
+        {flows.length === 1 && <figcaption>{flow.label}</figcaption>}
+        <ol className="project-preview-flow">
+          {flow.nodes.map((node, index) => <li key={index}>{node}</li>)}
+        </ol>
+      </figure>
+    </div>
   );
 }
 
@@ -60,6 +98,16 @@ function ProjectCard({
           <Title id={titleId}>{project.title}</Title>
           <p className="project-summary">{project.preview.summary}</p>
           <p className="project-proof">{project.preview.primaryOutcome}</p>
+          {featured && project.proof?.length ? (
+            <dl className="project-proof-points">
+              {project.proof.map((point) => (
+                <div key={point.label}>
+                  <dt>{point.label}</dt>
+                  <dd>{point.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
           <ul className="project-tech" aria-label={`${project.title} technologies`}>
             {project.preview.technologies.slice(0, 3).map((technology) => (
               <li key={technology}>{technology}</li>
@@ -83,7 +131,7 @@ function ProjectCard({
             >
               GitHub <Arrow dir="out" />
             </a>
-            {project.liveUrl ? (
+            {project.liveUrl && !isCurrentSite(project.liveUrl) ? (
               <a
                 className="project-link"
                 href={project.liveUrl}
@@ -109,14 +157,12 @@ export function ProjectIndex({
   projects: Project[];
   onInspect: (project: Project) => void;
 }) {
-  const featured = featuredSlugs
-    .map((slug) => projects.find((project) => project.slug === slug))
-    .filter((project): project is Project => Boolean(project));
-  const building = projects.filter((project) => !featuredSlugs.includes(project.slug));
+  const featured = projects.filter((project) => project.featured);
+  const building = projects.filter((project) => !project.featured);
 
   return (
     <div className="project-index">
-      <ul className="project-list project-list-featured" aria-label="Featured projects">
+      <ul className="project-list project-list-featured" aria-label="Featured projects" data-reveal>
         {featured.map((project) => (
           <ProjectCard key={project.id} project={project} onInspect={onInspect} featured />
         ))}
