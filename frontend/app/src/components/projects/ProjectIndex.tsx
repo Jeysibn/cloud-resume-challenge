@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Project } from "../../portfolio";
 import { Arrow } from "../Arrow";
+import { FlowChart } from "./FlowChart";
 
 /** True when a project's live URL is the site the visitor is already on. */
 function isCurrentSite(url: string) {
@@ -71,9 +72,7 @@ function ProjectVisual({ project }: { project: Project }) {
         aria-labelledby={flows.length > 1 ? `${baseId}-tab-${active}` : undefined}
       >
         {flows.length === 1 && <figcaption>{flow.label}</figcaption>}
-        <ol className="project-preview-flow">
-          {flow.nodes.map((node, index) => <li key={index}>{node}</li>)}
-        </ol>
+        <FlowChart key={flow.label} nodes={flow.nodes} orientation="vertical" />
       </figure>
     </div>
   );
