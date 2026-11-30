@@ -80,6 +80,14 @@ export function ProjectDialog({
               <p className="dialog-lead" id="project-dialog-summary">{project.preview.summary}</p>
               <p>{project.details.purpose}</p>
             </section>
+            {project.challenge ? (
+              <section className="project-challenge-detail" aria-labelledby="project-challenge-title">
+                <h3 id="project-challenge-title">Problem I hit</h3>
+                <p className="dialog-lead">{project.challenge.problem}</p>
+                <p><strong>How I fixed it.</strong> {project.challenge.fix}</p>
+                {project.challenge.lesson ? <p><strong>What I changed after.</strong> {project.challenge.lesson}</p> : null}
+              </section>
+            ) : null}
             <section className="project-results" aria-labelledby="project-results-title">
               <h3 id="project-results-title">Results</h3>
               <ul>

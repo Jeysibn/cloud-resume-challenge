@@ -129,7 +129,7 @@ describe("Experience timeline", () => {
     expect(screen.getByRole("heading", { level: 3, name: "NOC Engineer L1" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 3, name: "DevOps Platform Engineer (Technical Support Assignment)" })).toBeInTheDocument();
     expect(document.querySelector(".role-scope")).toHaveTextContent("Technical Support Assignment");
-    expect(screen.getByText(/AI to draft NOC shift reports/)).toBeInTheDocument();
+    expect(screen.queryByText(/AI to draft NOC shift reports/)).not.toBeInTheDocument();
     expect(screen.getByText(/Run existing Jenkins pipelines for developer-led deployments across QA, UAT, and production\./)).toBeInTheDocument();
   });
 });

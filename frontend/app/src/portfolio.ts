@@ -45,6 +45,8 @@ export interface Project {
   featured?: boolean;
   /** Short claims shown on the card, each backed by the case study. */
   proof?: Array<{ label: string; detail: string }>;
+  /** One real problem hit while building the project, and how it was solved. */
+  challenge?: { problem: string; fix: string; lesson?: string };
   /** Deep links into the repository that back the claims. */
   evidence?: Array<{ label: string; detail: string; url: string }>;
   preview: {
