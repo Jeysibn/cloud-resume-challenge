@@ -142,13 +142,13 @@ test.describe("portfolio release browser gate", () => {
   });
 
   test("opens a case study page from the project index and passes axe", async ({ page }) => {
-    const link = page.getByRole("link", { name: "Explore case study: Homelab GitOps Environment" });
+    const link = page.getByRole("link", { name: "Project overview: Homelab GitOps Environment" });
     await link.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/projects\/homelab-gitops$/);
     const heading = page.getByRole("heading", { level: 1, name: "Homelab GitOps Environment" });
     await expect(heading).toBeFocused();
-    await expect(page).toHaveTitle(/Homelab GitOps Environment — Case study/);
+    await expect(page).toHaveTitle(/^Homelab GitOps Environment \|/);
     await settleAnimations(page);
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);
@@ -175,19 +175,12 @@ test.describe("portfolio release browser gate", () => {
     await expect(skill).toBeFocused();
   });
 
-  test("orders case study sections and draws the AWS runtime as two paths", async ({ page }) => {
+  test("keeps the project page a short overview with the draw.io diagram", async ({ page }) => {
     await page.goto("/projects/aws-cloud-resume-challenge", { waitUntil: "domcontentloaded" });
-    const order = await page.locator(".case-section h2").allTextContents();
-    expect(order.slice(0, 4)).toEqual(["Engineering overview", "System architecture", "Engineering challenge", "Validation and results"]);
-    const runtime = page.getByRole("tabpanel", { name: "Runtime architecture" });
-    await expect(runtime.getByRole("region", { name: "Browser: Website requests" }).getByRole("listitem")).toHaveText([
-      "CloudFront", "Origin Access Control", "Private S3 bucket",
-    ]);
-    await expect(runtime.getByRole("region", { name: "Browser: Visitor API requests" }).getByRole("listitem")).toHaveText([
-      "API Gateway HTTP API", "Lambda (Python)", "DynamoDB",
-    ]);
-    await page.getByRole("tab", { name: "Delivery pipeline" }).click();
-    await expect(page.getByRole("tabpanel", { name: "Delivery pipeline" }).locator(".is-manual")).toHaveText(/Release dispatch/);
+    await expect(page.locator(".case-study h2")).toHaveText(["Highlights", "Engineering challenge"]);
+    await expect(page.locator(".case-showcase img:visible")).toHaveAttribute("src", "/architecture/portfolio/runtime.svg");
+    await page.getByRole("tab", { name: "AWS delivery architecture" }).click();
+    await expect(page.locator(".case-showcase img:visible")).toHaveAttribute("src", "/architecture/portfolio/delivery.svg");
     await page.getByRole("link", { name: "All projects" }).click();
     await expect(page).toHaveURL(/\/#projects$/);
   });
@@ -376,28 +369,12 @@ test.describe("quiet motion", () => {
       return {
         hero: moving(".case-intro > *"),
         reveal: moving("[data-reveal]"),
-        flow: moving(".flow-steps li"),
-        flowSteps: document.querySelectorAll(".flow-steps li").length,
+        diagrams: document.querySelectorAll(".project-visual img").length,
         running: document.getAnimations().filter((a) => a.playState === "running").length,
       };
     });
-    expect(state).toMatchObject({ hero: 0, reveal: 0, flow: 0, running: 0 });
-    expect(state.flowSteps).toBeGreaterThan(0);
-  });
-
-  test("traces the case-study flow once, in repository order", async ({ page }) => {
-    await page.goto("/projects/homelab-gitops", { waitUntil: "domcontentloaded" });
-    const steps = page.locator(".case-showcase .flow-steps").first().getByRole("listitem");
-    await expect(steps).toHaveText([
-      "Terraform (bpg/proxmox)", "Ubuntu VM on Proxmox", "k3s + Calico", "Network acceptance test", "Argo CD", "Root application",
-    ]);
-
-    await settleAnimations(page);
-    for (const step of await steps.all()) await expect(step).toHaveCSS("opacity", "1");
-    const infinite = await page.evaluate(
-      () => document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity).length,
-    );
-    expect(infinite).toBe(0);
+    expect(state).toMatchObject({ hero: 0, reveal: 0, running: 0 });
+    expect(state.diagrams).toBeGreaterThan(0);
   });
 
   test("keeps project previews still while actions remain usable", async ({ page }, testInfo) => {
@@ -413,7 +390,7 @@ test.describe("quiet motion", () => {
     await page.mouse.move(2, 2);
     await expect(card).toHaveCSS("transform", "none");
 
-    const button = card.getByRole("link", { name: /Explore case study/ });
+    const button = card.getByRole("link", { name: /Project overview/ });
     await button.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
