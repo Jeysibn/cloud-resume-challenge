@@ -1702,21 +1702,26 @@ body:has(.inspection-dialog[open]) {
   color: var(--color-muted);
   font-size: 13px;
 }
-.project-implementation-detail {
-  margin-top: 24px;
-  border-top: 1px solid var(--color-rule);
+.project-key-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 32px;
+  max-width: 880px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
 }
-.project-implementation-detail > summary {
-  min-height: 48px;
-  padding-block: 14px;
-  cursor: pointer;
-  font-weight: 500;
-}
-.project-implementation-detail > p,
-.project-implementation-detail > ul {
-  max-width: 72ch;
-  color: var(--color-muted);
+.project-key-points li {
+  padding-left: 14px;
+  border-left: 2px solid var(--color-rule-strong);
+  color: var(--color-text);
   font-size: 15px;
+  line-height: 1.5;
+}
+@media (max-width: 700px) {
+  .project-key-points {
+    grid-template-columns: 1fr;
+  }
 }
 .project-dialog :is(h3, h4) {
   margin: 0 0 16px;
@@ -1726,9 +1731,6 @@ body:has(.inspection-dialog[open]) {
 .project-dialog p,
 .project-dialog li {
   line-height: 1.65;
-}
-.project-implementation-detail li + li {
-  margin-top: 12px;
 }
 .project-overview > p {
   margin-block: 12px;
