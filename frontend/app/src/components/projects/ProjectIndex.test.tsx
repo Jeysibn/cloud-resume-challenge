@@ -12,7 +12,7 @@ describe("project index", () => {
     for (const project of projects) {
       expect(screen.getByRole("heading", { name: project.title })).toBeVisible();
       expect(screen.getByText(project.preview.summary)).toBeVisible();
-      expect(screen.getByRole("link", { name: `Explore case study: ${project.title}` })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: `Project overview: ${project.title}` })).toHaveAttribute(
         "href",
         `/projects/${project.slug}`,
       );
@@ -65,7 +65,7 @@ describe("project index", () => {
     const aws = projects.find((project) => project.slug === "aws-cloud-resume-challenge")!;
     const tablist = screen.getByRole("tablist", { name: `${aws.title} architecture` });
     const tabs = within(tablist).getAllByRole("tab");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(aws.details.architectureFlows.map((flow) => flow.label));
+    expect(tabs.map((tab) => tab.textContent)).toEqual(aws.architecture.diagrams.map((d) => d.title));
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
 
     fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
@@ -78,22 +78,15 @@ describe("project index", () => {
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
   });
 
-  it("draws the AWS runtime as two parallel paths from the browser, not one chain", () => {
+  it("shows draw.io diagrams with theme variants and descriptive alt text", () => {
     render(<ProjectIndex projects={projects} />);
     const aws = projects.find((project) => project.slug === "aws-cloud-resume-challenge")!;
-    const panel = screen.getByRole("tabpanel", { name: aws.details.architectureFlows[0].label });
-    const website = within(panel).getByRole("region", { name: "Browser: Website requests" });
-    const api = within(panel).getByRole("region", { name: "Browser: Visitor API requests" });
-    expect(within(website).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "CloudFront",
-      "Origin Access Control",
-      "Private S3 bucket",
+    const panel = screen.getByRole("tabpanel", { name: aws.architecture.diagrams[0].title });
+    const images = within(panel).getAllByRole("img");
+    expect(images.map((img) => img.getAttribute("src"))).toEqual([
+      "/architecture/portfolio/runtime.svg",
+      "/architecture/portfolio/runtime-dark.svg",
     ]);
-    expect(within(api).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "API Gateway HTTP API",
-      "Lambda (Python)",
-      "DynamoDB",
-    ]);
-    expect(within(api).queryByText("CloudFront")).toBeNull();
+    expect(images[0]).toHaveAttribute("alt", aws.architecture.diagrams[0].description);
   });
 });

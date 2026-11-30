@@ -1,4 +1,4 @@
-# Project catalog and case study pages
+# Project catalog and project pages
 
 Every project on the portfolio comes from one place: the `projects` array in [`content/portfolio.json`](../content/portfolio.json). The homepage cards, the case study pages, their static metadata and the assistant knowledge all read it. Do not hard-code project content in components.
 
@@ -12,53 +12,27 @@ Every project on the portfolio comes from one place: the `projects` array in [`c
 6. If the repository is private, set `repositoryPrivate: true`. The site then shows "Private repository" instead of a link that would 404, and `caseStudy.verification` should be `blocked`.
 7. Run `npm run build && npm run test:metadata` in `frontend/app`. The build writes `dist/projects/<slug>.html`.
 
-## Presentation types
+## Project pages are overviews
 
-`presentation` picks the lead visual on the card and case study page:
+A project page is a one-screen summary: intro, the draw.io diagrams, a few highlights, one short engineering challenge and a link to the repository. Detailed documentation belongs in the project's own repository, not here.
 
-| Value | Use for | Shows |
-| --- | --- | --- |
-| `architecture` | Infrastructure and cloud projects | Tabbed `architectureFlows` |
-| `screenshots` | Application projects with real UI captures | `caseStudy.screenshots[0]` on the card; all screenshots and the flows on the page |
-| `workflow` | Pipelines and operational tools | Tabbed flows, same component as architecture |
+## Diagrams (draw.io)
 
-## Architecture flow conventions
+Card and page visuals are the draw.io diagrams in [`diagrams/`](../diagrams). Edit the `.drawio` source, run `diagrams/export.sh` (it exports light and dark SVGs into `frontend/app/public/architecture/`), and list each one in the project's `architecture.diagrams` (`title`, `svg`, `description`, `summary`). Each diagram becomes a tab. `description` is used as the image alt text and the caption. Diagram content must match the real configuration (Terraform, workflows, source).
 
-Each entry in `details.architectureFlows` is one tab:
+`presentation: "screenshots"` makes the homepage card lead with `caseStudy.screenshots[0]` instead of a diagram.
 
-- `label`: tab name. Keep runtime, delivery and provisioning in separate tabs.
-- `nodes`: a linear sequence. Use only when the steps really are one chain.
-- `origin` + `lanes`: a shared starting point that branches into parallel paths. Use this whenever requests take different routes (for example, the AWS site: browser → CloudFront → S3, and browser → API Gateway → Lambda → DynamoDB). Set `nodes` to `[]`.
-- `manual`: node names that a person triggers. They get a "Manual step" tag, so manual stages are not presented as automation.
-- `description`: a text version of the diagram, shown under it and read by screen readers.
-
-Diagram labels must match the verified configuration (Terraform, workflow files, source). Do not draw a component in a path unless the configuration routes traffic through it.
-
-## Case study content (`caseStudy`)
+## `caseStudy`
 
 | Field | Purpose |
 | --- | --- |
-| `verification` | `verified`, `partially-verified` or `blocked`, with `verificationNote`. Shown at the top of the page. |
-| `requirements` | Requirements and constraints. |
-| `components` | `{ name, responsibility }` for each system component. |
-| `securityBoundaries` | Trust and access boundaries. |
-| `challenge` | `title`, `problem`, `solution`, `decisions[]`, `validation`, `lesson`. |
-| `validation` | Tests, CI checks and deployment verification that actually exist. |
-| `limitations` | Current limits. |
-| `planned` | Future work. It is rendered under "Planned, not implemented". |
-| `screenshots` | `{ src, alt, caption, width, height }`. |
-
-The legacy `challenge` field (`problem`, `fix`, `lesson`) mirrors `caseStudy.challenge` for the portfolio assistant.
-
-### Writing rules
-
-- Each challenge must come from repository evidence: source, commits, PRs, workflows or docs. Do not describe a design consideration as an incident unless the repository records it as one.
-- Separate CI results that were verified from deployment claims that only appear in docs.
-- Do not add metrics without a source.
+| `challenge` | `title`, `problem`, `solution`. Two or three sentences each, based on repository evidence. |
+| `screenshots` | Optional `{ src, alt, caption, width, height }`. |
+| `verificationNote` | Optional. Shown only when readers can't check the claims, for example because the repository is private. |
 
 ## Evidence links
 
-`evidence` items are `{ label, detail, url }`. Link to specific files (use `#Lx-Ly` line ranges where useful), PRs or workflow files on `main`, not to the repository homepage. A unit test checks that evidence links are GitHub URLs and differ from `repositoryUrl`.
+`evidence` items are `{ label, detail, url }` that point to specific files, PRs or workflows. They are not rendered on the site. They feed the portfolio assistant and back the claims recorded in [project-content-verification.md](project-content-verification.md).
 
 ## Screenshots and assets
 
@@ -83,7 +57,7 @@ From `frontend/app`:
 
 ```bash
 npm run typecheck && npm run lint
-npm test -- --run          # unit: routing, cards, case study structure, AWS branching diagram
+npm test -- --run          # unit: routing, cards, overview page, diagram tabs
 npm run build && npm run test:metadata   # static case-study metadata
 PLAYWRIGHT_SKIP_BUILD=1 npm run test:ui  # browser: navigation, back/forward, legacy links, axe
 ```

@@ -742,7 +742,7 @@ body::after {
 }
 .project-feature {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: clamp(32px, 5vw, 64px);
   padding-block: 40px;
 }
@@ -2777,7 +2777,8 @@ html.theme-switching *::after {
   color: var(--color-text);
   font-weight: 600;
 }
-.project-accomplishments {
+.project-accomplishments,
+.case-summary ul {
   display: grid;
   gap: 10px;
   max-width: 56ch;
@@ -2786,13 +2787,15 @@ html.theme-switching *::after {
   border-top: 1px solid var(--color-rule);
   list-style: none;
 }
-.project-accomplishments li {
+.project-accomplishments li,
+.case-summary li {
   position: relative;
   padding-left: 18px;
   font-size: 15px;
   line-height: 1.5;
 }
-.project-accomplishments li::before {
+.project-accomplishments li::before,
+.case-summary li::before {
   content: "";
   position: absolute;
   top: 0.62em;
@@ -2808,94 +2811,48 @@ p.project-tech {
   font: 500 13px/1.5 var(--body);
 }
 p.project-tech span {
+  margin-right: 6px;
   color: var(--color-text);
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 11px;
-  margin-right: 6px;
 }
 .project-link-muted {
   color: var(--color-muted);
 }
-.flow-step-tag {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 6px;
-  border: 1px dashed currentColor;
-  border-radius: 4px;
-  font: 600 10px/1.4 var(--body);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  vertical-align: 2px;
-  opacity: 0.8;
-}
 
-/* Diagrams: description and branching lanes ------------------------------- */
-.project-diagram {
-  display: grid;
-  gap: 20px;
+/* Draw.io diagrams in the card and overview ------------------------------- */
+.project-visual {
+  padding: 20px;
 }
-.diagram-description {
-  margin: 0;
+.project-diagram-link {
+  display: block;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.project-diagram-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.project-visual .diagram-dark,
+:root[data-theme="dark"] .project-visual .diagram-light {
+  display: none;
+}
+:root[data-theme="dark"] .project-visual .diagram-dark {
+  display: block;
+}
+.project-visual figcaption {
   font-size: 13px;
-  line-height: 1.55;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
   opacity: 0.85;
 }
-.diagram-origin {
-  position: relative;
-  margin: 0 auto;
-  padding-bottom: 22px;
-  text-align: center;
-}
-.diagram-origin span {
-  display: inline-block;
-  padding: 8px 16px;
-  border: 1px solid var(--color-sheet-text);
-  border-radius: 999px;
-  font: 600 13px/1.2 var(--body);
-}
-/* The fork: a stem from the origin and a bar across the lanes. */
-.diagram-origin::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  height: 22px;
-  border-left: 1px solid var(--color-sheet-rule);
-}
-.diagram-lanes {
-  display: grid;
-  grid-template-columns: repeat(var(--lanes), minmax(0, 1fr));
-  gap: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--color-sheet-rule);
-}
-.diagram-lane {
-  min-width: 0;
-}
-.diagram-lane-label {
-  margin: 0 0 14px;
-  font: 600 11px/1.4 var(--body);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.project-visual .diagram-lane .flow-steps {
-  width: 100%;
-}
-.project-visual .project-diagram > .flow-steps {
-  width: min(100%, 340px);
-}
-@media (max-width: 420px) {
-  .diagram-lanes {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-}
 
-/* Screenshot previews ----------------------------------------------------- */
+/* Screenshots ------------------------------------------------------------- */
 .project-shot {
-  padding: 16px;
   gap: 12px;
 }
 .project-shot img,
@@ -2908,11 +2865,11 @@ p.project-tech span {
 }
 .project-shot figcaption,
 .case-shot figcaption {
-  font-size: 13px;
   color: var(--color-muted);
+  font-size: 13px;
 }
 
-/* Case study pages -------------------------------------------------------- */
+/* Project overview page --------------------------------------------------- */
 .case-main {
   padding: calc(var(--header-h) + 32px) var(--atlas-gutter) var(--space-section);
 }
@@ -2926,11 +2883,9 @@ p.project-tech span {
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
-.case-study h1:focus {
-  outline: none;
-}
+.case-study h1:focus,
 .case-study h1:focus-visible {
-  /* Focus is moved here on page entry for screen readers; it is not a control. */
+  /* Focus moves here on page entry for screen readers; it is not a control. */
   outline: none;
 }
 .case-breadcrumb ol {
@@ -2953,120 +2908,60 @@ p.project-tech span {
   color: var(--color-muted);
 }
 .case-lead {
-  max-width: 68ch;
+  max-width: 64ch;
   margin: 0 0 24px;
   font-size: 18px;
   line-height: 1.6;
 }
 .case-verification {
-  max-width: 68ch;
-  margin: 24px 0 0;
+  max-width: 64ch;
+  margin: 20px 0 0;
   padding: 10px 14px;
   border-left: 3px solid var(--color-rule-strong);
   background: var(--color-surface);
   color: var(--color-muted);
   font-size: 13px;
-  line-height: 1.5;
-}
-.case-verification.is-verified {
-  border-left-color: var(--color-text);
 }
 .case-showcase {
-  display: grid;
-  gap: 24px;
-  margin: 48px 0;
+  margin: 40px 0;
 }
 .case-shots {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 24px;
+  margin-bottom: 40px;
 }
 .case-shot {
   display: grid;
   gap: 8px;
   margin: 0;
 }
-.case-section {
-  max-width: 76ch;
+.case-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 40px 64px;
   padding-block: 40px;
   border-top: 1px solid var(--color-rule);
 }
-.case-section h2 {
-  margin: 0 0 20px;
-  font: 700 clamp(1.75rem, 3vw, 2.25rem)/1.05 var(--display);
-  text-transform: uppercase;
+.case-summary section {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.case-summary h2 {
+  margin: 0;
+  font: 700 clamp(1.5rem, 2.5vw, 2rem)/1.05 var(--display);
   letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
-.case-section h3 {
-  margin: 28px 0 10px;
-  font: 600 16px/1.3 var(--body);
+.case-summary h3 {
+  margin: 0;
+  font: 600 17px/1.3 var(--body);
 }
-.case-section h3.case-challenge-title {
-  margin-top: 0;
-  font-size: 20px;
-}
-.case-section p,
-.case-section li {
+.case-summary p {
+  max-width: 60ch;
+  margin: 0;
   line-height: 1.65;
-}
-.case-section ul {
-  padding-left: 20px;
-}
-.case-section ul.project-toolkit,
-.case-section ul.case-evidence {
-  padding-left: 0;
-}
-.case-columns {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 0 32px;
-}
-.case-components {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-}
-.case-components > div {
-  display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
-  gap: 4px 20px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--color-rule);
-}
-.case-components dt {
-  font-weight: 600;
-}
-.case-components dd {
-  margin: 0;
-  color: var(--color-muted);
-}
-@media (max-width: 600px) {
-  .case-components > div {
-    grid-template-columns: 1fr;
-  }
-}
-.case-diagram {
-  margin: 24px 0 40px;
-}
-.case-evidence {
-  margin: 0;
-  list-style: none;
-  border-top: 1px solid var(--color-rule);
-}
-.case-evidence a {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  min-height: 48px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--color-rule);
-  color: var(--color-text);
-  text-decoration: none;
-}
-.case-evidence a:hover span:first-child {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .case-nav {
   padding-top: 40px;
@@ -3094,16 +2989,12 @@ p.project-tech span {
 .case-nav ul a:hover {
   background: var(--color-surface-hover);
 }
-.case-nav [aria-current="page"] a {
-  border-color: var(--color-text);
-}
 .case-not-found-list {
   margin: 0 0 32px;
   line-height: 2;
 }
-.case-diagram figcaption h4 {
-  margin: 0 0 6px;
-  font: 600 18px/1.3 var(--body);
-  text-transform: none;
-  letter-spacing: 0;
+.project-diagram {
+  display: grid;
+  gap: 16px;
+  margin: 0;
 }

@@ -55,8 +55,8 @@ export function ProjectCard({
             <span>Built with</span> {project.preview.technologies.slice(0, 5).join(" · ")}
           </p>
           <div className="project-actions">
-            <a className="action-primary" href={caseStudyPath(project)} aria-label={`Explore case study: ${project.title}`}>
-              Explore case study <Arrow dir="right" />
+            <a className="action-primary" href={caseStudyPath(project)} aria-label={`Project overview: ${project.title}`}>
+              Project overview <Arrow dir="right" />
             </a>
             {project.repositoryPrivate ? (
               <span className="project-link project-link-muted">Private repository</span>

@@ -21,7 +21,7 @@ for (const project of content.projects) {
   const dom = new JSDOM(shell);
   const { document } = dom.window;
   const url = `${origin}/projects/${project.slug}`;
-  const title = `${project.title} — Case study | ${content.profile.name}`;
+  const title = `${project.title} | ${content.profile.name}`;
   const description = `${project.preview.summary} ${project.caseStudy?.challenge?.title ? `Engineering challenge: ${project.caseStudy.challenge.title}.` : ""}`.trim();
   document.title = title;
   set(document, 'meta[name="description"]', "content", description);
