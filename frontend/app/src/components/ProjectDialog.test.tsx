@@ -2,6 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { projects } from "../portfolio";
 import { ProjectDialog } from "./Dialogs";
+import { darkVariant } from "./projects/diagramAssets";
 
 afterEach(cleanup);
 
@@ -33,5 +34,15 @@ describe("project dialog evidence", () => {
     const project = projects.find((p) => !p.evidence)!;
     render(<ProjectDialog project={project} onClose={vi.fn()} />);
     expect(screen.queryByRole("region", { name: "Inspect the implementation" })).toBeNull();
+  });
+
+  it("ships a light and a dark copy of every architecture diagram", () => {
+    const aws = projects.find((project) => project.slug === "aws-cloud-resume-challenge")!;
+    const { container } = render(<ProjectDialog project={aws} onClose={vi.fn()} />);
+    const light = [...container.querySelectorAll("img.diagram-light")].map((img) => img.getAttribute("src"));
+    const dark = [...container.querySelectorAll("img.diagram-dark")].map((img) => img.getAttribute("src"));
+    expect(light).toEqual(aws.architecture.diagrams.map((diagram) => diagram.svg));
+    expect(dark).toEqual(light.map((src) => darkVariant(src!)));
+    expect(darkVariant("/architecture/portfolio/runtime.svg")).toBe("/architecture/portfolio/runtime-dark.svg");
   });
 });

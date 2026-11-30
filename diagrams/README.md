@@ -4,9 +4,9 @@ Editable draw.io sources for every architecture diagram on the portfolio.
 
 - Open a `.drawio` file at <https://app.diagrams.net>, in draw.io desktop, or with the
   VS Code "Draw.io Integration" extension.
-- Run `./export.sh` (needs Docker; prefix with `sudo` if required). It exports SVG and
-  PNG copies to `export/`, strips draw.io's PNG text fallbacks from the SVGs, and copies
-  them into `frontend/app/public/architecture/`.
+- Run `./export.sh` (needs Docker; prefix with `sudo` if required). It exports light and dark
+  SVGs plus PNGs to `export/`, strips draw.io's PNG text fallbacks from the SVGs, and copies
+  them into `frontend/app/public/architecture/` (dark copies get a `-dark.svg` suffix).
 
 | File | Published as | Shows |
 | --- | --- | --- |
