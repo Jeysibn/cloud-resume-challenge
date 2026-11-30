@@ -1,8 +1,29 @@
 #!/usr/bin/env bash
-# Export every .drawio file in this folder to SVG and PNG under ./export.
+# Export every .drawio file here, slim the SVGs and publish them to the site.
+#   ./export.sh          SVG + PNG into ./export, then copy SVGs into the site
 # Uses the rlespinasse/drawio-export image, so draw.io need not be installed.
 # Prefix with `sudo` if your user cannot reach the Docker socket.
 set -euo pipefail
 cd "$(dirname "$0")"
-docker run --rm -v "$PWD:/data" rlespinasse/drawio-export -f svg -o export
-docker run --rm -v "$PWD:/data" rlespinasse/drawio-export -f png --scale 1.5 -o export
+
+docker run --rm -v "$PWD:/data" rlespinasse/drawio-export -f svg --border 24 --remove-page-suffix -o export
+docker run --rm -v "$PWD:/data" rlespinasse/drawio-export -f png --border 24 --remove-page-suffix -o export
+python3 -I slim-svg.py export/*.svg
+
+# Source file -> path the site serves (see content/portfolio.json).
+site=../frontend/app/public/architecture
+declare -A publish=(
+  [aws-runtime]=portfolio/runtime.svg
+  [aws-delivery]=portfolio/delivery.svg
+  [homelab-system]=homelab/system.svg
+  [homelab-gitops]=homelab/gitops.svg
+  [monikey-application]=monikey/application.svg
+  [monikey-gitops]=monikey/gitops.svg
+  [monikey-database]=monikey/database.svg
+  [noc-system]=noc-report/system.svg
+  [noc-pipeline]=noc-report/ai-report-pipeline.svg
+)
+for name in "${!publish[@]}"; do
+  cp "export/$name.svg" "$site/${publish[$name]}"
+done
+echo "Published ${#publish[@]} diagrams to $site"
