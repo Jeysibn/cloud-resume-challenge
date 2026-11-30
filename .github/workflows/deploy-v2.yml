@@ -86,7 +86,21 @@ jobs:
         run: |
           aws s3 sync dist/ \
             s3://cloud-resume-v2-website-665514296439-ap-southeast-2/ \
-            --exclude "index.html"
+            --exclude "index.html" \
+            --exclude "projects/*"
+
+      - name: Upload case study pages at clean URLs
+        # The S3 REST origin behind OAC does not resolve directory indexes, so
+        # each page is stored at the extensionless key /projects/<slug> that
+        # the site links to. No CloudFront error-page rewrite is involved.
+        run: |
+          for page in dist/projects/*.html; do
+            slug=$(basename "$page" .html)
+            aws s3 cp "$page" \
+              "s3://cloud-resume-v2-website-665514296439-ap-southeast-2/projects/$slug" \
+              --content-type "text/html; charset=utf-8" \
+              --cache-control "no-cache"
+          done
 
       - name: Upload index.html last
         run: |

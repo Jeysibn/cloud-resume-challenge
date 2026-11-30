@@ -266,33 +266,74 @@
         ],
         "architectureFlows": [
           {
-            "label": "Runtime request",
-            "nodes": [
-              "Visitor",
-              "CloudFront + private S3",
-              "API Gateway",
-              "Lambda",
-              "DynamoDB"
-            ]
+            "label": "Runtime architecture",
+            "nodes": [],
+            "origin": "Browser",
+            "lanes": [
+              {
+                "label": "Website requests",
+                "nodes": [
+                  "CloudFront",
+                  "Origin Access Control",
+                  "Private S3 bucket"
+                ]
+              },
+              {
+                "label": "Visitor API requests",
+                "nodes": [
+                  "API Gateway HTTP API",
+                  "Lambda (Python)",
+                  "DynamoDB"
+                ]
+              }
+            ],
+            "description": "Two independent paths. Page and asset requests go to CloudFront, which signs origin requests with OAC to read the private S3 bucket. Visitor counter calls go straight from the browser to the API Gateway domain, which invokes Lambda to read and write DynamoDB. CloudFront has a single S3 origin and does not proxy the API."
           },
           {
-            "label": "Frontend release",
+            "label": "Delivery pipeline",
             "nodes": [
-              "Pull request checks",
+              "Pull request",
+              "Typecheck, lint, tests, build",
+              "Backend CI (no AWS access)",
               "Merge to main",
-              "Manual GitHub Actions",
-              "OIDC AWS role",
-              "S3 + CloudFront invalidation"
-            ]
+              "Release dispatch",
+              "GitHub OIDC token",
+              "Assume scoped deploy role",
+              "Sync assets to S3, index.html last",
+              "CloudFront invalidation"
+            ],
+            "manual": [
+              "Release dispatch"
+            ],
+            "description": "Pull requests run frontend and backend validation without AWS credentials. Merging does not deploy. A person dispatches the release workflow from main; it exchanges a GitHub OIDC token for short-lived credentials on a role that can only write the website bucket and invalidate one distribution."
           },
           {
-            "label": "Infrastructure and backend",
+            "label": "Infrastructure as code",
             "nodes": [
-              "Terraform plan",
-              "Reviewed apply",
-              "AWS resources + Lambda",
-              "Read-only API smoke test"
-            ]
+              "Terraform configuration",
+              "terraform plan",
+              "Plan review",
+              "terraform apply",
+              "S3, CloudFront, API Gateway, Lambda, DynamoDB, IAM",
+              "Read-only GET /visits smoke test"
+            ],
+            "manual": [
+              "Plan review",
+              "terraform apply"
+            ],
+            "description": "Infrastructure and the Lambda package change only through a reviewed Terraform plan applied by hand. The deploy role used by CI cannot change these resources. A read-only GET check verifies the API without mutating counts."
+          },
+          {
+            "label": "Visitor analytics",
+            "nodes": [
+              "Random UUID in local storage",
+              "POST /visits",
+              "HMAC-SHA256 digest in Lambda",
+              "Conditional DynamoDB transaction",
+              "24-hour active window",
+              "90-day history reset and TTL cleanup"
+            ],
+            "description": "The browser generates a random ID; Lambda stores only its keyed HMAC digest. A visit increments the aggregate only when the 24-hour active window has lapsed, in one conditional transaction with the visitor record. History logically resets after 90 days of inactivity; DynamoDB TTL deletes it asynchronously."
           }
         ]
       },
@@ -398,30 +439,128 @@
       ],
       "evidence": [
         {
-          "label": "Terraform source",
-          "detail": "Infrastructure definitions",
-          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/infra/terraform"
+          "label": "OIDC role trust policy",
+          "detail": "aud=sts.amazonaws.com and sub pinned to main branch of this repo (ID-qualified)",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/infra/terraform/github-actions.tf#L9-L35"
         },
         {
-          "label": "Deployment workflow",
-          "detail": "CI/CD configuration",
-          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/.github/workflows/deploy-v2.yml"
+          "label": "Deploy role permissions",
+          "detail": "ListBucket/PutObject on website bucket, CreateInvalidation on one distribution",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/infra/terraform/github-actions.tf#L38-L66"
         },
         {
-          "label": "Visitor API and tests",
-          "detail": "Backend implementation",
-          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/backend"
+          "label": "Private S3 + CloudFront OAC",
+          "detail": "Public access block, OAC origin, bucket policy scoped to distribution ARN",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/infra/terraform/main.tf#L15-L107"
         },
         {
-          "label": "Engineering documentation",
-          "detail": "Architecture and runbooks",
-          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/docs"
+          "label": "Release workflow",
+          "detail": "pull_request validation; deploy job gated on workflow_dispatch && refs/heads/main with id-token: write",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/.github/workflows/deploy-v2.yml#L1-L102"
+        },
+        {
+          "label": "PR introducing OIDC deploy",
+          "detail": "ci: deploy V2 frontend via GitHub OIDC",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/pull/3"
+        },
+        {
+          "label": "Deployment runbook",
+          "detail": "Documents manual dispatch, role scope, and absence of branch protection",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/docs/deployment-runbook.md"
+        },
+        {
+          "label": "Visitor Lambda",
+          "detail": "HMAC digest, active window and conditional transaction",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/backend/lambda-v2/lambda_function.py"
         }
       ],
       "challenge": {
-        "problem": "Concurrent page loads from the same browser could both read \"not counted yet\" and bump the total twice.",
-        "fix": "Each visit is one DynamoDB transaction with conditional writes on the visitor record and the total. A conflicting write fails, and the Lambda rereads and retries.",
-        "lesson": "A passing CI run is not a deployment. Releases are triggered and checked as a separate step."
+        "problem": "A public static site needs an origin that cannot be reached directly, infrastructure that can be recreated, and a release path that does not depend on long-lived AWS access keys stored in GitHub. A compromised workflow or branch should not be able to change Lambda, DynamoDB or Terraform-managed infrastructure.",
+        "fix": "Terraform defines a private S3 bucket (all public-access blocks enabled, BucketOwnerEnforced, SSE) served only through CloudFront with Origin Access Control; the bucket policy allows s3:GetObject solely for that distribution's ARN. GitHub Actions obtains short-lived credentials through OIDC by assuming a dedicated IAM role whose trust policy pins the audience and the main-branch subject of this repository (owner and repo IDs included). The role's inline policy permits only s3:ListBucket/s3:PutObject on the website bucket and cloudfront:CreateInvalidation on one distribution. Deploys run only on a manual workflow_dispatch from main after build, typecheck, lint and tests; assets sync first, index.html is uploaded last with no-cache, then CloudFront is invalidated.",
+        "lesson": "Narrowing who can deploy (OIDC subject) and what a deploy can touch (bucket objects and one invalidation) limits the impact of a CI compromise more than secret rotation would."
+      },
+      "presentation": "architecture",
+      "accomplishments": [
+        "Private S3 origin reachable only through CloudFront Origin Access Control.",
+        "Every V2 AWS resource defined in Terraform with remote state.",
+        "Keyless releases: GitHub OIDC role pinned to main, scoped to one bucket and one invalidation.",
+        "Serverless visitor analytics that store only an HMAC digest of a random browser ID."
+      ],
+      "caseStudy": {
+        "verification": "verified",
+        "verificationNote": "Runtime paths, workflow triggers and IAM scope checked in Terraform and workflow source.",
+        "requirements": [
+          "Serve a public site without exposing the storage bucket.",
+          "Recreate the AWS environment from code rather than console steps.",
+          "Release without long-lived AWS keys in GitHub.",
+          "Count visits without storing raw browser identifiers or IP addresses."
+        ],
+        "components": [
+          {
+            "name": "CloudFront + OAC",
+            "responsibility": "HTTPS edge for jeysibn.dev; signs origin requests to the private bucket."
+          },
+          {
+            "name": "S3 website bucket",
+            "responsibility": "Private storage for the Vite build. Public access blocked; bucket policy trusts one distribution."
+          },
+          {
+            "name": "API Gateway HTTP API",
+            "responsibility": "GET and POST /visits on its own domain, with CORS limited to the site origins."
+          },
+          {
+            "name": "Lambda (Python)",
+            "responsibility": "Digests browser IDs, applies the active window, writes the aggregate and visitor history."
+          },
+          {
+            "name": "DynamoDB",
+            "responsibility": "Aggregate count and per-browser history, with TTL for expired records."
+          },
+          {
+            "name": "GitHub Actions + OIDC",
+            "responsibility": "Validates pull requests; manually dispatched release with a short-lived scoped role."
+          },
+          {
+            "name": "Terraform",
+            "responsibility": "Declares all V2 resources; remote S3 state; applied after manual plan review."
+          }
+        ],
+        "securityBoundaries": [
+          "The bucket has no public access; only the CloudFront distribution ARN can read objects.",
+          "The CI role trusts only the main branch of this repository (ID-qualified OIDC subject) and can write only bucket objects and create invalidations.",
+          "Lambda's role is limited to GetItem, PutItem and UpdateItem on its own table.",
+          "CORS restricts browser origins but is not authentication; the public API does not prevent scripted traffic."
+        ],
+        "challenge": {
+          "title": "Private-origin hosting with keyless, least-privilege releases",
+          "problem": "A public static site needs an origin that cannot be reached directly, infrastructure that can be recreated, and a release path that does not depend on long-lived AWS access keys stored in GitHub. A compromised workflow or branch should not be able to change Lambda, DynamoDB or Terraform-managed infrastructure.",
+          "solution": "Terraform defines a private S3 bucket (all public-access blocks enabled, BucketOwnerEnforced, SSE) served only through CloudFront with Origin Access Control; the bucket policy allows s3:GetObject solely for that distribution's ARN. GitHub Actions obtains short-lived credentials through OIDC by assuming a dedicated IAM role whose trust policy pins the audience and the main-branch subject of this repository (owner and repo IDs included). The role's inline policy permits only s3:ListBucket/s3:PutObject on the website bucket and cloudfront:CreateInvalidation on one distribution. Deploys run only on a manual workflow_dispatch from main after build, typecheck, lint and tests; assets sync first, index.html is uploaded last with no-cache, then CloudFront is invalidated.",
+          "decisions": [
+            "Manual workflow_dispatch release instead of deploy-on-merge: merging to main never publishes; the runbook notes this relies on owner discipline because no branch protection or environment approval is configured.",
+            "Deploy role scoped to frontend publication only; Lambda packaging and Terraform apply stay separate, manually authorized operations.",
+            "Trust policy uses the immutable owner/repo ID form of the OIDC sub claim (repo:Jeysibn@184398348/cloud-resume-challenge@1438062067:ref:refs/heads/main) rather than a wildcard.",
+            "Workflow adds allowed-account-ids plus an explicit sts get-caller-identity check before writing to S3."
+          ],
+          "validation": "GitHub Actions history shows successful pull_request validation runs and successful workflow_dispatch deploy runs (e.g. 2026-11-30). PRs run frontend build/test plus a separate Backend CI job (unit tests, py_compile, Lambda ZIP integrity check) with no AWS credentials. Terraform source and deployment runbook document the role scope.",
+          "lesson": "Narrowing who can deploy (OIDC subject) and what a deploy can touch (bucket objects and one invalidation) limits the impact of a CI compromise more than secret rotation would."
+        },
+        "validation": [
+          "Pull requests run typecheck, lint, unit tests, production build, metadata and performance checks, and Playwright UI tests.",
+          "Backend CI runs Python unit tests, py_compile and a Lambda ZIP integrity check with no AWS credentials.",
+          "The release job verifies the AWS account ID before any write.",
+          "Read-only GET /visits smoke tests confirm the API without changing counts."
+        ],
+        "limitations": [
+          "No branch protection, ruleset, environment approval or deploy concurrency group on main (stated in docs/deployment-runbook.md).",
+          "Terraform apply and Lambda deployment are manual; not exercised by CI.",
+          "The GitHub OIDC provider is referenced as a data source (pre-existing), not created by this Terraform.",
+          "CloudFront ACM certificate ARN and account/distribution IDs are hard-coded.",
+          "The counter recognises browser tokens, not people; IDs can be cleared or spoofed."
+        ],
+        "planned": [
+          "Branch protection and an environment approval on the release job.",
+          "Automated, plan-gated Lambda and Terraform delivery."
+        ]
       }
     },
     {
@@ -483,15 +622,38 @@
         ],
         "architectureFlows": [
           {
-            "label": "Provision & reconcile",
+            "label": "Provision & bootstrap",
             "nodes": [
-              "Terraform",
-              "Proxmox",
-              "Ubuntu VM",
+              "Terraform (bpg/proxmox)",
+              "Ubuntu VM on Proxmox",
               "k3s + Calico",
+              "Network acceptance test",
               "Argo CD",
-              "Workloads"
-            ]
+              "Root application"
+            ],
+            "description": "Terraform builds the VM from a cloud image. Bootstrap installs k3s and Calico, then runs a throwaway pod and Service to prove pod networking, Service routing and DNS. Argo CD is installed only if that test passes."
+          },
+          {
+            "label": "GitOps reconciliation",
+            "nodes": [],
+            "origin": "Root application (main)",
+            "lanes": [
+              {
+                "label": "Wave 1–2",
+                "nodes": [
+                  "Longhorn, MetalLB",
+                  "Traefik, cert-manager"
+                ]
+              },
+              {
+                "label": "Wave 3–4",
+                "nodes": [
+                  "Prometheus, Loki, Grafana",
+                  "DNS, MoniKey"
+                ]
+              }
+            ],
+            "description": "The root application reads kubernetes/applications on main. Sync-wave annotations make storage and load-balancing exist before ingress and certificates, and those before observability, DNS and application workloads."
           },
           {
             "label": "LAN request",
@@ -583,9 +745,117 @@
       },
       "featured": true,
       "challenge": {
-        "problem": "After a Calico change, pod routing and TCP Services worked but UDP Services silently failed.",
-        "fix": "Traced it to a blanket UDP NOTRACK rule that skipped the NAT Kubernetes Services rely on. Removed the rule and disabled overlay encapsulation for the single-node layout.",
-        "lesson": "Network acceptance tests now run during bootstrap, before Argo CD installs anything."
+        "problem": "The single-node K3s platform must be rebuildable from Git: a VM, the cluster, Calico networking, Argo CD and every workload. If GitOps starts before pod, Service and DNS networking work, Argo CD and its applications fail in ways that hide the real fault, as recorded in the 2026-09-07 bootstrap incident.",
+        "fix": "Terraform (bpg/proxmox) provisions the Ubuntu cloud image, cloud-init and the K3s VM, with fmt/validate/TFLint/plan on pull requests. bootstrap.sh runs install-k3s.sh then install-argocd.sh; install-k3s.sh invokes verify-cluster-network.sh, which deploys a throwaway echo pod and Service and checks pod/Service CIDRs, Service reachability and CoreDNS resolution of cluster and external names, and refuses to continue ('Do not install Argo CD or workloads') on failure. Only then is Argo CD installed and the root app-of-apps applied, pointing at kubernetes/applications on main. Applications are ordered with sync waves (storage and MetalLB in wave 1, ingress/cert-manager in 2, observability and DNS in 3, MoniKey in 4).",
+        "lesson": "Making the network acceptance test a hard gate turns a class of confusing downstream GitOps failures into one early, explicit failure."
+      },
+      "presentation": "architecture",
+      "accomplishments": [
+        "Proxmox VM declared in Terraform, with fmt, validate, TFLint and plan on pull requests.",
+        "Bootstrap blocks Argo CD until a pod, Service and DNS acceptance test passes.",
+        "App-of-apps with sync waves orders storage, ingress, observability and workloads.",
+        "CI renders every Helm application and validates it with kubeconform."
+      ],
+      "evidence": [
+        {
+          "label": "Network acceptance gate",
+          "detail": "Pod/Service/DNS checks; aborts before Argo CD on failure",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/kubernetes/bootstrap/verify-cluster-network.sh#L123-L175"
+        },
+        {
+          "label": "Gate invoked from K3s install",
+          "detail": "install-k3s.sh runs the verification script",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/kubernetes/bootstrap/install-k3s.sh#L206"
+        },
+        {
+          "label": "Argo CD install and root app",
+          "detail": "Waits for CRDs then applies root-app.yaml",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/kubernetes/bootstrap/install-argocd.sh#L30-L42"
+        },
+        {
+          "label": "Kubernetes CI",
+          "detail": "helm template + kubeconform -strict on rendered manifests",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/.github/workflows/k3s-ci.yml#L40-L125"
+        },
+        {
+          "label": "Terraform CI",
+          "detail": "fmt/validate/TFLint/plan; apply on push to main or manual apply",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/.github/workflows/terraform-ci.yml"
+        },
+        {
+          "label": "Bootstrap incident record",
+          "detail": "Design principles and fixes from 2026-09-07 rebuild",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/docs/Bootstrap-Incident-2026-09-07.md"
+        }
+      ],
+      "caseStudy": {
+        "verification": "verified",
+        "verificationNote": "Bootstrap gate, sync waves and CI checks read from source; recent CI runs succeeded.",
+        "requirements": [
+          "Rebuild the platform from Git without hand-applied changes.",
+          "Never let GitOps start on a broken cluster network.",
+          "Keep chart versions, values and ordering reviewable.",
+          "Run on one Proxmox host."
+        ],
+        "components": [
+          {
+            "name": "Terraform",
+            "responsibility": "Proxmox VM, cloud-init and image; state in HCP Terraform; reaches Proxmox over Tailscale."
+          },
+          {
+            "name": "Bootstrap scripts",
+            "responsibility": "Install k3s, Calico and Argo CD; run the network acceptance gate."
+          },
+          {
+            "name": "Argo CD app-of-apps",
+            "responsibility": "Reconciles every platform and application chart from main in wave order."
+          },
+          {
+            "name": "MetalLB + Traefik + cert-manager",
+            "responsibility": "LoadBalancer addresses, ingress routing and TLS."
+          },
+          {
+            "name": "Longhorn",
+            "responsibility": "CSI persistent volumes (single node, so no replica failover)."
+          },
+          {
+            "name": "Prometheus, Loki, Alloy, Grafana",
+            "responsibility": "Metrics, logs, collection and dashboards."
+          }
+        ],
+        "securityBoundaries": [
+          "Bootstrap owns cluster networking; Argo CD manages only what runs on top of it.",
+          "Terraform CI reaches Proxmox through Tailscale using repository secrets.",
+          "Some application credentials are still placeholders; a secrets manager is planned, not implemented."
+        ],
+        "challenge": {
+          "title": "Reproducible cluster rebuilds gated on a network acceptance test",
+          "problem": "The single-node K3s platform must be rebuildable from Git: a VM, the cluster, Calico networking, Argo CD and every workload. If GitOps starts before pod, Service and DNS networking work, Argo CD and its applications fail in ways that hide the real fault, as recorded in the 2026-09-07 bootstrap incident.",
+          "solution": "Terraform (bpg/proxmox) provisions the Ubuntu cloud image, cloud-init and the K3s VM, with fmt/validate/TFLint/plan on pull requests. bootstrap.sh runs install-k3s.sh then install-argocd.sh; install-k3s.sh invokes verify-cluster-network.sh, which deploys a throwaway echo pod and Service and checks pod/Service CIDRs, Service reachability and CoreDNS resolution of cluster and external names, and refuses to continue ('Do not install Argo CD or workloads') on failure. Only then is Argo CD installed and the root app-of-apps applied, pointing at kubernetes/applications on main. Applications are ordered with sync waves (storage and MetalLB in wave 1, ingress/cert-manager in 2, observability and DNS in 3, MoniKey in 4).",
+          "decisions": [
+            "Prevention-first bootstrap: network must be proven before Argo CD exists, rather than debugging failed syncs afterward (documented design principles in the incident record).",
+            "Recovery logic (recover-calico-ipam.sh) kept separate from the normal fresh-install path.",
+            "Sync waves encode dependency order instead of relying on Argo CD retries.",
+            "Rendered Helm output is validated in CI with kubeconform -strict, but -ignore-missing-schemas is used, so CRD-based resources are not schema-checked."
+          ],
+          "validation": "Kubernetes CI runs on pull requests and pushes (recent runs successful, 2026-11-30): bash -n on bootstrap scripts, yamllint, helm lint and helm template of the app-of-apps chart, structural checks on Application files, kubeconform against Kubernetes 1.36.0, and Python tests for release tooling. Terraform CI history shows a failed then successful PR run and a successful push apply (2026-09-02). The bootstrap incident document records the acceptance test passing after fixes.",
+          "lesson": "Making the network acceptance test a hard gate turns a class of confusing downstream GitOps failures into one early, explicit failure."
+        },
+        "validation": [
+          "Kubernetes CI: bash -n, yamllint, helm lint and template, Application structure checks, kubeconform against Kubernetes 1.36.",
+          "Terraform CI: fmt, validate, TFLint and plan on pull requests.",
+          "The 2026-09-07 bootstrap incident record documents the acceptance test passing after fixes."
+        ],
+        "limitations": [
+          "Single node; no HA or disaster recovery claims.",
+          "kubeconform uses -ignore-missing-schemas, so CRDs (Argo CD Applications, cert-manager, MetalLB) are only structurally checked.",
+          "Bootstrap scripts are syntax-checked in CI but not executed against a test cluster; the acceptance gate runs only during a real bootstrap.",
+          "Terraform CI reaches Proxmox over Tailscale with repository secrets; last Terraform CI run is 2026-09-02."
+        ],
+        "planned": [
+          "SOPS, Sealed Secrets or External Secrets for credentials.",
+          "A measured, rather than documented, rebuild time."
+        ]
       }
     },
     {
@@ -650,23 +920,30 @@
         ],
         "architectureFlows": [
           {
+            "label": "Cross-repository delivery",
+            "nodes": [
+              "MoniKey CI on main",
+              "GHCR sha-<commit> images",
+              "Release dispatch",
+              "Verify CI run + image tags",
+              "Back up database",
+              "Promotion PR in homelab-gitops",
+              "GitOps CI + auto-merge",
+              "Argo CD sync"
+            ],
+            "manual": [
+              "Release dispatch"
+            ],
+            "description": "The application repository builds and publishes images; the infrastructure repository decides what runs. A repository_dispatch trigger exists but is disabled until a token is configured, so releases are currently started by hand. The release workflow then verifies provenance, backs up the database, and promotes through a pull request."
+          },
+          {
             "label": "Application request",
             "nodes": [
               "Browser",
               "Traefik",
-              "FastAPI API",
+              "nginx / React",
+              "FastAPI",
               "PostgreSQL"
-            ]
-          },
-          {
-            "label": "Delivery",
-            "nodes": [
-              "Git",
-              "GitHub Actions",
-              "GHCR image",
-              "GitOps image update",
-              "Argo CD",
-              "k3s"
             ]
           }
         ]
@@ -765,9 +1042,135 @@
         }
       },
       "challenge": {
-        "problem": "Paying a credit card from a bank account looked like a second expense, so monthly spending was counted twice.",
-        "fix": "Card payments are their own table, separate from expenses. A payment lowers the source balance and the card debt without touching spending totals, and SQL tests guard the rule.",
-        "lesson": "Rules that span two tables cannot be enforced by CHECK constraints alone, so the API validates them too."
+        "problem": "Application code and images live in the monikey repo, while the cluster state lives in homelab-gitops and is reconciled by Argo CD. A release must deploy exactly the image that passed CI on main, must not regress to an older SHA if main moves on, and must back up the database before migrations run.",
+        "fix": "MoniKey CI builds and pushes frontend and API images to GHCR tagged sha-<full commit SHA>. A Deploy workflow (workflow_run on successful push CI to main) verifies both tags with docker manifest inspect and can send a repository_dispatch (monikey-release) to homelab-gitops. The homelab-gitops release workflow (also workflow_dispatch with SHA and CI run ID) re-verifies via the GitHub API that the run was a successful push on main for that SHA, checks both images exist, backs up and verifies the database, then opens an automation/monikey-deploy-<sha> PR that rewrites the image tags via scripts/monikey_release.py. It waits for required GitOps CI checks, closes the PR if MoniKey main has advanced, auto-merges, rechecks provenance, triggers an Argo CD sync, and opens a follow-up PR to close the migration gates.",
+        "lesson": "Re-verifying provenance at each hop (CI run, image tags, latest SHA) lets a cross-repo pipeline stay automated without trusting the trigger payload."
+      },
+      "presentation": "screenshots",
+      "accomplishments": [
+        "Full-SHA image tags in GHCR, so Git records exactly what runs.",
+        "Release workflow re-verifies CI provenance and image manifests before promoting.",
+        "Promotion lands as an automated, CI-checked pull request in the GitOps repository.",
+        "Balances and card debt computed in SQL with exact NUMERIC money."
+      ],
+      "evidence": [
+        {
+          "label": "SHA-tagged GHCR publish",
+          "detail": "Builds and pushes monikey-v2-frontend/api:sha-<SHA>",
+          "url": "https://github.com/Jeysibn/monikey/blob/main/.github/workflows/ci.yml#L65-L87"
+        },
+        {
+          "label": "Cross-repo dispatch",
+          "detail": "Verifies tags, sends repository_dispatch; skips when token unset",
+          "url": "https://github.com/Jeysibn/monikey/blob/main/.github/workflows/deploy.yml#L15-L61"
+        },
+        {
+          "label": "Release verification",
+          "detail": "Checks CI run event/branch/SHA/conclusion and image manifests",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/.github/workflows/monikey-release.yml#L1-L80"
+        },
+        {
+          "label": "Promotion PR and auto-merge",
+          "detail": "SHA-specific branch, CI wait, stale rejection, squash auto-merge",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/.github/workflows/monikey-release.yml#L145-L205"
+        },
+        {
+          "label": "Tag rewrite script",
+          "detail": "Replaces sha- tags in application and migration-runner manifests",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/scripts/monikey_release.py"
+        },
+        {
+          "label": "Example promotion PR",
+          "detail": "deploy(monikey): promote sha-3461a9d…",
+          "url": "https://github.com/Jeysibn/homelab-gitops/pull/120"
+        }
+      ],
+      "caseStudy": {
+        "verification": "partially-verified",
+        "verificationNote": "CI and release workflow runs verified on GitHub; live homelab health is documented, not independently checked.",
+        "requirements": [
+          "Deploy exactly the image that passed CI on main.",
+          "Keep application and cluster state in separate repositories.",
+          "Never promote an older SHA after main moves on.",
+          "Back up the database before migrations run."
+        ],
+        "components": [
+          {
+            "name": "React + nginx",
+            "responsibility": "Static frontend calling same-origin /api."
+          },
+          {
+            "name": "FastAPI",
+            "responsibility": "Parameterized SQL over four tables; health endpoints."
+          },
+          {
+            "name": "PostgreSQL 17",
+            "responsibility": "Single-replica StatefulSet on a Longhorn volume; no public Service."
+          },
+          {
+            "name": "MoniKey CI",
+            "responsibility": "Lint, tests against a disposable PostgreSQL, image build and GHCR publish."
+          },
+          {
+            "name": "homelab-gitops release workflow",
+            "responsibility": "Provenance checks, backup, promotion PR, Argo CD sync."
+          }
+        ],
+        "securityBoundaries": [
+          "No authentication in version 1, so it runs only on a trusted private network.",
+          "Runtime credentials live in a Kubernetes Secret outside Git.",
+          "Schema adoption is gated by a protected GitHub environment."
+        ],
+        "challenge": {
+          "title": "Provenance-checked cross-repository GitOps promotion",
+          "problem": "Application code and images live in the monikey repo, while the cluster state lives in homelab-gitops and is reconciled by Argo CD. A release must deploy exactly the image that passed CI on main, must not regress to an older SHA if main moves on, and must back up the database before migrations run.",
+          "solution": "MoniKey CI builds and pushes frontend and API images to GHCR tagged sha-<full commit SHA>. A Deploy workflow (workflow_run on successful push CI to main) verifies both tags with docker manifest inspect and can send a repository_dispatch (monikey-release) to homelab-gitops. The homelab-gitops release workflow (also workflow_dispatch with SHA and CI run ID) re-verifies via the GitHub API that the run was a successful push on main for that SHA, checks both images exist, backs up and verifies the database, then opens an automation/monikey-deploy-<sha> PR that rewrites the image tags via scripts/monikey_release.py. It waits for required GitOps CI checks, closes the PR if MoniKey main has advanced, auto-merges, rechecks provenance, triggers an Argo CD sync, and opens a follow-up PR to close the migration gates.",
+          "decisions": [
+            "Immutable full-SHA tags instead of latest, so Git records exactly what runs.",
+            "Image changes land through reviewed, CI-checked PRs in homelab-gitops rather than direct pushes or in-cluster image updaters.",
+            "Stale-candidate rejection: a promotion is closed if MoniKey main moved ahead before merge.",
+            "One-time schema adoption is gated by a protected GitHub environment (monikey-migration-adoption); automatic dispatch stays disabled until HOMELAB_GITOPS_DISPATCH_TOKEN is set."
+          ],
+          "validation": "Verified CI: MoniKey CI push run on main and Deploy run succeeded on 2026-11-29. Homelab-gitops release run 2026-11-30 succeeded across verify-release, backup, promotion-pr, Argo CD sync and verify-final-sync jobs, producing merged PRs such as #120 and #121. That run was a manual workflow_dispatch; no repository_dispatch runs exist. Actual pod health in the homelab is documented, not independently verified here.",
+          "lesson": "Re-verifying provenance at each hop (CI run, image tags, latest SHA) lets a cross-repo pipeline stay automated without trusting the trigger payload."
+        },
+        "validation": [
+          "MoniKey CI and Deploy runs succeeded on main (2026-11-29).",
+          "homelab-gitops release run succeeded through verify, backup, promotion PR and Argo CD sync jobs (2026-11-30), e.g. PR #120.",
+          "Browser acceptance screenshots below use fictional data only."
+        ],
+        "limitations": [
+          "The automatic repository_dispatch path is currently disabled: HOMELAB_GITOPS_DISPATCH_TOKEN is unset, so the latest Deploy run logged 'GitOps dispatch skipped'. Releases are started manually with workflow_dispatch in homelab-gitops.",
+          "Running state in the homelab (pods, health) is a documentation claim; only GitHub Actions job results were verified.",
+          "Single-node cluster; no HA.",
+          "No login; manual backups outside the release flow."
+        ],
+        "planned": [
+          "Enable the repository_dispatch trigger once schema adoption is complete."
+        ],
+        "screenshots": [
+          {
+            "src": "/screenshots/monikey/kakeibo-plan.webp",
+            "alt": "MoniKey Kakeibo page showing an October 2026 plan with planned income, savings target and four spending envelopes; all figures are fictional.",
+            "caption": "Monthly plan and envelopes, running against the real API with fictional data.",
+            "width": 1280,
+            "height": 900
+          },
+          {
+            "src": "/screenshots/monikey/classify-expenses.webp",
+            "alt": "Classify expenses dialog listing four fictional expenses, with a partial-failure message explaining one change could not be saved.",
+            "caption": "Partial-failure handling while classifying expenses (fictional data).",
+            "width": 1280,
+            "height": 900
+          },
+          {
+            "src": "/screenshots/monikey/kakeibo-envelopes.webp",
+            "alt": "MoniKey envelope view at tablet width with spent and remaining amounts per envelope; fictional data.",
+            "caption": "Envelope budgets at 1024px (fictional data).",
+            "width": 1024,
+            "height": 800
+          }
+        ]
       }
     },
     {
@@ -777,7 +1180,7 @@
       "shortTitle": "NOC Report",
       "category": "Personal project · AI-assisted reporting",
       "status": "Active development",
-      "statusLabel": "ACTIVE DEVELOPMENT",
+      "statusLabel": "ACTIVE DEVELOPMENT · PRIVATE REPO",
       "repositoryUrl": "https://github.com/Jeysibn/noc-report",
       "preview": {
         "summary": "A personal side project that turns a NOC shift's incidents and evidence into checked web and DOCX reports.",
@@ -922,9 +1325,69 @@
         }
       },
       "challenge": {
-        "problem": "When the model wrote the whole report, it could drop alerts or cite evidence that did not exist.",
-        "fix": "The app now composes coverage, ordering, and evidence from a frozen snapshot. Claude returns only a narrative plan, and an allow-list rejects any evidence reference it invents.",
-        "lesson": "A queue message should point to frozen evidence rather than copy it."
+        "problem": "A model asked to write a whole report can omit alerts or cite evidence that does not exist, which makes the report unusable for operations review.",
+        "fix": "Per the project description, the application composes coverage, ordering and evidence from a frozen snapshot; the model returns only a narrative plan, and an allow-list rejects evidence references it was not given.",
+        "lesson": "Narrative generation is safer when facts, coverage and provenance stay in application code."
+      },
+      "presentation": "workflow",
+      "repositoryPrivate": true,
+      "accomplishments": [
+        "Report facts derived by the application from a frozen evidence snapshot.",
+        "Jobs and outbox rows committed together before RabbitMQ dispatch.",
+        "One renderer-neutral report document for web preview and DOCX."
+      ],
+      "evidence": [],
+      "caseStudy": {
+        "verification": "blocked",
+        "verificationNote": "The source repository is not public, so the description below is the author's account and has no linked evidence.",
+        "requirements": [
+          "Keep every report fact traceable to frozen evidence.",
+          "Limit AI to narrative text.",
+          "Use sample data only; no employer data."
+        ],
+        "components": [
+          {
+            "name": "React web app",
+            "responsibility": "Shifts, incidents, evidence and report preview."
+          },
+          {
+            "name": "FastAPI",
+            "responsibility": "Domain API, jobs and report composition."
+          },
+          {
+            "name": "PostgreSQL / MinIO",
+            "responsibility": "Domain state and provenance / immutable evidence and artifacts."
+          },
+          {
+            "name": "RabbitMQ + bridge",
+            "responsibility": "Carries job references to a sandboxed skill runner."
+          }
+        ],
+        "securityBoundaries": [
+          "Queue messages carry references, not evidence bytes.",
+          "Generated evidence references are checked against an allow-list."
+        ],
+        "challenge": {
+          "title": "Keeping AI-written reports bound to real evidence (unverified)",
+          "problem": "A model asked to write a whole report can omit alerts or cite evidence that does not exist, which makes the report unusable for operations review.",
+          "solution": "Per the project description, the application composes coverage, ordering and evidence from a frozen snapshot; the model returns only a narrative plan, and an allow-list rejects evidence references it was not given.",
+          "decisions": [
+            "Application-owned composition instead of model-owned reports.",
+            "Queue messages reference frozen evidence rather than copying it."
+          ],
+          "validation": "Not independently verifiable: the repository is private.",
+          "lesson": "Narrative generation is safer when facts, coverage and provenance stay in application code."
+        },
+        "validation": [
+          "No public evidence available."
+        ],
+        "limitations": [
+          "Repository is private; claims cannot be checked by readers.",
+          "Active development; not a production service."
+        ],
+        "planned": [
+          "Publish the repository or a sanitized excerpt with sample reports."
+        ]
       }
     }
   ]

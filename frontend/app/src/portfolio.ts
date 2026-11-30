@@ -31,6 +31,48 @@ export interface ExperienceItem {
   highlights: string[];
 }
 
+/**
+ * One architecture view. A flow is either a linear sequence (`nodes`) or a
+ * shared origin that branches into parallel paths (`lanes`), for systems
+ * whose requests do not all travel one line.
+ */
+export interface ArchitectureFlowDef {
+  label: string;
+  /** Linear sequence. Used when `lanes` is absent. */
+  nodes: string[];
+  /** Shared starting point for branching flows, e.g. "Browser". */
+  origin?: string;
+  lanes?: Array<{ label: string; nodes: string[] }>;
+  /** Text equivalent of the diagram for assistive technology. */
+  description?: string;
+  /** Stages a person triggers, so automated and manual steps stay distinct. */
+  manual?: string[];
+}
+
+/** Revised engineering challenge, every claim backed by `evidence`. */
+export interface EngineeringChallenge {
+  title: string;
+  problem: string;
+  solution: string;
+  decisions: string[];
+  validation: string;
+  lesson: string;
+}
+
+export interface CaseStudy {
+  /** Short verdict on how much of the narrative the repository evidence supports. */
+  verification: "verified" | "partially-verified" | "blocked";
+  verificationNote?: string;
+  requirements: string[];
+  components: Array<{ name: string; responsibility: string }>;
+  securityBoundaries: string[];
+  challenge: EngineeringChallenge;
+  validation: string[];
+  limitations: string[];
+  planned: string[];
+  screenshots?: Array<{ src: string; alt: string; caption: string; width: number; height: number }>;
+}
+
 export interface Project {
   id: string;
   slug: string;
@@ -40,9 +82,16 @@ export interface Project {
   status: string;
   statusLabel: string;
   repositoryUrl: string;
+  /** The repository is not public; hide links that would 404 for readers. */
+  repositoryPrivate?: boolean;
   liveUrl?: string;
   /** Presentation: larger card with an architecture panel. */
   featured?: boolean;
+  /** Which visual the card and case study lead with. */
+  presentation?: "architecture" | "screenshots" | "workflow";
+  /** Engineering accomplishments shown on the card, outcome first. */
+  accomplishments?: string[];
+  caseStudy?: CaseStudy;
   /** Short claims shown on the card, each backed by the case study. */
   proof?: Array<{ label: string; detail: string }>;
   /** One real problem hit while building the project, and how it was solved. */
@@ -65,10 +114,7 @@ export interface Project {
     outcomes: string[];
     highlights: string[];
     technologies: string[];
-    architectureFlows: Array<{
-      label: string;
-      nodes: string[];
-    }>;
+    architectureFlows: ArchitectureFlowDef[];
   };
   architecture: {
     diagrams: Array<{

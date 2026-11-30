@@ -141,21 +141,23 @@ test.describe("portfolio release browser gate", () => {
     });
   });
 
-  test("opens a case study from the static project index and restores focus", async ({ page }) => {
-    const caseStudy = page.getByRole("button", { name: "View project: Homelab GitOps Environment" });
-    await caseStudy.focus();
+  test("opens a case study page from the project index and passes axe", async ({ page }) => {
+    const link = page.getByRole("link", { name: "Explore case study: Homelab GitOps Environment" });
+    await link.focus();
     await page.keyboard.press("Enter");
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toHaveAccessibleName("Homelab GitOps Environment");
-    await expect(dialog).toHaveAccessibleDescription(/Kubernetes/);
+    await expect(page).toHaveURL(/\/projects\/homelab-gitops$/);
+    const heading = page.getByRole("heading", { level: 1, name: "Homelab GitOps Environment" });
+    await expect(heading).toBeFocused();
+    await expect(page).toHaveTitle(/Homelab GitOps Environment — Case study/);
     await settleAnimations(page);
-    const dialogAxe = await new AxeBuilder({ page }).include("dialog").analyze();
-    expect(dialogAxe.violations).toEqual([]);
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations).toEqual([]);
 
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
-    await expect(caseStudy).toBeFocused();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { name: "Selected work" })).toBeVisible();
+    await page.goForward();
+    await expect(heading).toBeVisible();
   });
 
   test("opens a skill inspection state with keyboard and passes axe", async ({ page }) => {
@@ -173,26 +175,21 @@ test.describe("portfolio release browser gate", () => {
     await expect(skill).toBeFocused();
   });
 
-  test("shows project results before architecture and keeps dismissal visible while reading", async ({ page }) => {
-    const opener = page.getByRole("button", { name: "View project: AWS Cloud Resume Challenge" });
-    await opener.click();
-    const dialog = page.getByRole("dialog");
-    const results = dialog.getByRole("heading", { name: "Results", exact: true });
-    const architecture = dialog.getByRole("heading", { name: "Architecture", exact: true });
-    expect((await results.boundingBox())!.y).toBeLessThan((await architecture.boundingBox())!.y);
-
-    // Full diagrams are optional detail; the overview and results remain easy to scan.
-    const diagram = dialog.locator(".architecture-detail").first();
-    await expect(diagram).not.toHaveAttribute("open", "");
-    await diagram.locator("summary").first().click();
-    await expect(diagram.locator("img")).toBeVisible();
-
-    await dialog.evaluate((node) => { node.scrollTop = node.scrollHeight; });
-    const close = dialog.getByRole("button", { name: "Close project details" });
-    await expect(close).toBeInViewport();
-    await close.click();
-    await expect(dialog).toBeHidden();
-    await expect(opener).toBeFocused();
+  test("orders case study sections and draws the AWS runtime as two paths", async ({ page }) => {
+    await page.goto("/projects/aws-cloud-resume-challenge", { waitUntil: "domcontentloaded" });
+    const order = await page.locator(".case-section h2").allTextContents();
+    expect(order.slice(0, 4)).toEqual(["Engineering overview", "System architecture", "Engineering challenge", "Validation and results"]);
+    const runtime = page.getByRole("tabpanel", { name: "Runtime architecture" });
+    await expect(runtime.getByRole("region", { name: "Browser: Website requests" }).getByRole("listitem")).toHaveText([
+      "CloudFront", "Origin Access Control", "Private S3 bucket",
+    ]);
+    await expect(runtime.getByRole("region", { name: "Browser: Visitor API requests" }).getByRole("listitem")).toHaveText([
+      "API Gateway HTTP API", "Lambda (Python)", "DynamoDB",
+    ]);
+    await page.getByRole("tab", { name: "Delivery pipeline" }).click();
+    await expect(page.getByRole("tabpanel", { name: "Delivery pipeline" }).locator(".is-manual")).toHaveText(/Release dispatch/);
+    await page.getByRole("link", { name: "All projects" }).click();
+    await expect(page).toHaveURL(/\/#projects$/);
   });
 
   test("spreads the new theme from the switch like a drop and cleans up after", async ({ page }) => {
@@ -367,7 +364,7 @@ test.describe("quiet motion", () => {
 
   test("keeps all content visible and static with reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/?project=homelab-gitops", { waitUntil: "domcontentloaded" });
+    await page.goto("/projects/homelab-gitops", { waitUntil: "domcontentloaded" });
 
     await expect(page.locator("html")).not.toHaveClass(/reveal-on/);
     const state = await page.evaluate(() => {
@@ -377,7 +374,7 @@ test.describe("quiet motion", () => {
           return style.opacity !== "1" || style.transform !== "none" || style.animationName !== "none";
         }).length;
       return {
-        hero: moving(".hero > *"),
+        hero: moving(".case-intro > *"),
         reveal: moving("[data-reveal]"),
         flow: moving(".flow-steps li"),
         flowSteps: document.querySelectorAll(".flow-steps li").length,
@@ -389,9 +386,11 @@ test.describe("quiet motion", () => {
   });
 
   test("traces the case-study flow once, in repository order", async ({ page }) => {
-    await page.goto("/?project=homelab-gitops", { waitUntil: "domcontentloaded" });
-    const steps = page.locator(".project-dialog .flow-steps").first().getByRole("listitem");
-    await expect(steps).toHaveText(["Terraform", "Proxmox", "Ubuntu VM", "k3s + Calico", "Argo CD", "Workloads"]);
+    await page.goto("/projects/homelab-gitops", { waitUntil: "domcontentloaded" });
+    const steps = page.locator(".case-showcase .flow-steps").first().getByRole("listitem");
+    await expect(steps).toHaveText([
+      "Terraform (bpg/proxmox)", "Ubuntu VM on Proxmox", "k3s + Calico", "Network acceptance test", "Argo CD", "Root application",
+    ]);
 
     await settleAnimations(page);
     for (const step of await steps.all()) await expect(step).toHaveCSS("opacity", "1");
@@ -414,7 +413,7 @@ test.describe("quiet motion", () => {
     await page.mouse.move(2, 2);
     await expect(card).toHaveCSS("transform", "none");
 
-    const button = card.getByRole("button", { name: /View project/ });
+    const button = card.getByRole("link", { name: /Explore case study/ });
     await button.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
@@ -423,7 +422,7 @@ test.describe("quiet motion", () => {
 
     await card.hover();
     await button.click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page).toHaveURL(/\/projects\//);
   });
 
   test("does not move project cards under reduced motion", async ({ page }, testInfo) => {
@@ -483,23 +482,24 @@ test.describe("mobile portfolio interactions", () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test("supports project deep links and invalid values without breaking the page", async ({ page }) => {
+  test("keeps legacy project links working and handles invalid ones", async ({ page }) => {
     await page.goto("/?project=monikey", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(page.getByRole("dialog")).toHaveAccessibleName("MoniKey");
-    await page.getByRole("button", { name: "Close project details" }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/projects\/monikey$/);
+    await expect(page.getByRole("heading", { level: 1, name: "MoniKey" })).toBeVisible();
+    await expect(page.locator(".case-shot img").first()).toHaveAttribute("alt", /fictional/);
+    await expectNoHorizontalOverflow(page);
 
-    await page.getByRole("button", { name: "View project: AWS Cloud Resume Challenge" }).click();
-    await expect(page).toHaveURL(/\/\?project=aws-cloud-resume-challenge$/);
-    await page.goBack();
-    await expect(page.getByRole("dialog")).toBeHidden();
-    await page.goForward();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.goto("/?project=cloud-portfolio", { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveURL(/\/projects\/aws-cloud-resume-challenge$/);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { level: 1, name: "AWS Cloud Resume Challenge" })).toBeVisible();
+
+    await page.goto("/projects/not-a-project", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/not-a-project/);
+    await expect(page).toHaveTitle(/Project not found/);
 
     await page.goto("/?project=not-a-project", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Jerome Christian Ibon" })).toBeVisible();
-    await expect(page.getByRole("dialog")).toBeHidden();
     await expectNoHorizontalOverflow(page);
   });
 
