@@ -9,12 +9,13 @@ export interface SkillSelection {
 }
 
 /*
- * The toolkit is drawn as a platform stack: four layers read bottom-up from
- * foundations to delivery, with two cross-cutting pillars that span every
+ * The toolkit is drawn as a platform stack: five layers read bottom-up from
+ * foundations to the application, with two cross-cutting pillars that span every
  * layer. Placement is presentation only; the canonical groups are unchanged,
  * and any group not named here becomes an extra layer at the top.
  */
 const LAYERS_TOP_DOWN = [
+  "Backend & data",
   "Infrastructure & delivery",
   "Containers & orchestration",
   "Cloud & virtualization",
