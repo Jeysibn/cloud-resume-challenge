@@ -241,16 +241,10 @@
           "Reorganized the documentation for new contributors, with a reading path for local setup, architecture, testing, and deployment."
         ],
         "highlights": [
-          "GET /visits reads the public aggregate. When the API advertises registration support, the frontend automatically sends a random browser UUID with POST /visits.",
-          "A DynamoDB transaction atomically updates visitor history and the aggregate for a new or eligible visit. Activity inside the rolling 24-hour window refreshes its deadline without incrementing the aggregate.",
-          "After 90 days without activity, a returning browser starts a fresh retained history period even if DynamoDB TTL has not physically deleted its old item. The historical aggregate is preserved.",
-          "This recognizes a browser token, not a person. IDs can be cleared, copied, or spoofed; the public API is not bot protection and does not count unique people.",
-          "API Gateway HTTP API invokes a Python 3.14 Lambda function with narrow DynamoDB permissions.",
-          "The Lambda role uses table-scoped GetItem, PutItem, and UpdateItem permissions. DynamoDB authorizes the transaction through its individual Put and Update operations.",
-          "CloudFront serves the Vite production build from a private S3 bucket through OAC; custom domain is jeysibn.dev.",
-          "GitHub Actions runs frontend typecheck, lint, unit tests and build; backend CI runs Python tests, syntax checks and package validation.",
-          "Frontend releases are manually triggered through GitHub Actions with temporary OIDC credentials; backend Lambda deployment is manual through a reviewed Terraform plan.",
-          "CloudWatch logs help verify Lambda requests and investigate failures."
+          "Each browser gets a random ID; only an HMAC digest of it is stored.",
+          "It counts browser visits, not people. A 24-hour window stops repeats.",
+          "Lambda can only read and write its own DynamoDB table.",
+          "CI checks every pull request; releases use short-lived OIDC credentials."
         ],
         "technologies": [
           "React",
@@ -378,7 +372,48 @@
           "url": "https://github.com/Jeysibn/cloud-resume-challenge",
           "last_verified": "2026-11-04"
         }
-      }
+      },
+      "featured": true,
+      "proof": [
+        {
+          "label": "Private origin",
+          "detail": "CloudFront + S3 OAC"
+        },
+        {
+          "label": "Infrastructure as code",
+          "detail": "Terraform-managed AWS"
+        },
+        {
+          "label": "Keyless CI/CD",
+          "detail": "GitHub Actions + OIDC"
+        },
+        {
+          "label": "Visitor counter",
+          "detail": "API Gateway, Lambda, DynamoDB"
+        }
+      ],
+      "evidence": [
+        {
+          "label": "Terraform source",
+          "detail": "Infrastructure definitions",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/infra/terraform"
+        },
+        {
+          "label": "Deployment workflow",
+          "detail": "CI/CD configuration",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/.github/workflows/deploy-v2.yml"
+        },
+        {
+          "label": "Visitor API and tests",
+          "detail": "Backend implementation",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/backend"
+        },
+        {
+          "label": "Engineering documentation",
+          "detail": "Architecture and runbooks",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/docs"
+        }
+      ]
     },
     {
       "id": "homelab-gitops",
@@ -420,10 +455,10 @@
           "Prometheus and Grafana provide operational visibility across the cluster and workloads."
         ],
         "highlights": [
-          "Single-node k3s server on a Terraform-provisioned Ubuntu VM in Proxmox.",
-          "Calico is bootstrap-owned and overlay encapsulation is disabled for the current single-node topology.",
-          "App-of-Apps GitOps structure with ordered application deployment.",
-          "Declarative MetalLB, Traefik ingress, Pi-hole, Unbound, Longhorn, Prometheus, Loki, Alloy, and Grafana services."
+          "One k3s node on a Terraform-built Ubuntu VM in Proxmox.",
+          "Calico networking is installed and tested during bootstrap.",
+          "An Argo CD app-of-apps deploys everything in a set order.",
+          "DNS, ingress, storage and monitoring are all declared in Git."
         ],
         "technologies": [
           "K3s",
@@ -537,7 +572,8 @@
           "url": "https://github.com/Jeysibn/homelab-gitops",
           "last_verified": "2026-09-15"
         }
-      }
+      },
+      "featured": true
     },
     {
       "id": "monikey",
@@ -579,11 +615,10 @@
           "Argo CD deploys the images from the separate homelab-gitops repository only after the image SHA there is changed by a reviewed Git change; the single-node k3s deployment passed readiness checks, a database restore into a temporary database, and rollout to the previous and current image SHAs."
         ],
         "highlights": [
-          "FastAPI with Pydantic validation and direct parameterized SQL through Psycopg 3 over four tables: accounts, categories, transactions and credit_card_payments.",
-          "Schema CHECK constraints, foreign keys and a case-insensitive unique account name, plus SQL accounting checks and API tests that run in a throwaway PostgreSQL container with fictional data.",
-          "React, TypeScript, Vite, Tailwind CSS v4 and a few shadcn/ui components, with a typed data-source layer that switches between an in-memory mock and the HTTP API through strict wire mappers.",
-          "The browser only calls same-origin /api: a Vite proxy locally, nginx in Compose and Traefik in the cluster, so the frontend code does not change between environments.",
-          "Documented limits: no authentication so it stays on a trusted private network, one node and one database replica, manual logical backups, a self-signed certificate, and unverified end-to-end browser and screen-reader checks."
+          "FastAPI with plain, parameterized SQL over four tables.",
+          "Database constraints and SQL tests guard the accounting rules.",
+          "The frontend only calls /api, so it runs unchanged everywhere.",
+          "Known limits: no login, one node, manual backups."
         ],
         "technologies": [
           "React",
@@ -758,10 +793,10 @@
           "A renderer-neutral ReportDocument feeds both the web preview and DOCX output, so presentation formats share the same composed semantic document."
         ],
         "highlights": [
-          "React/Vite/Tailwind/Vitest frontend and FastAPI routes for auth/RBAC, shifts, incidents, evidence, OCR, jobs, analysis, reports, search, analytics, and administration.",
-          "PostgreSQL stores domain state and provenance; MinIO stores evidence/report/job artifacts; RabbitMQ carries durable job messages.",
-          "SkillSnapshot hashes, schema validation, object-reference allow-lists, job leases, retry/dead-letter controls, and bounded AI usage protect execution identity and evidence boundaries.",
-          "Current skills include log-triage-summary and daily-alert-report; the repository remains an active engineering project rather than a production claim."
+          "Covers shifts, incidents, evidence, OCR, reports and analytics.",
+          "PostgreSQL holds state, MinIO holds evidence, RabbitMQ carries jobs.",
+          "Each AI skill run is pinned by hash and checked against a schema.",
+          "An active engineering project, not a production claim."
         ],
         "technologies": [
           "React",

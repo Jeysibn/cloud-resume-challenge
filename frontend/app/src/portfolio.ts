@@ -41,6 +41,12 @@ export interface Project {
   statusLabel: string;
   repositoryUrl: string;
   liveUrl?: string;
+  /** Presentation: larger card with an architecture panel. */
+  featured?: boolean;
+  /** Short claims shown on the card, each backed by the case study. */
+  proof?: Array<{ label: string; detail: string }>;
+  /** Deep links into the repository that back the claims. */
+  evidence?: Array<{ label: string; detail: string; url: string }>;
   preview: {
     summary: string;
     primaryOutcome: string;

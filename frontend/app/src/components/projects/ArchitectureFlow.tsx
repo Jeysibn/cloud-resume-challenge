@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
 import type { Project } from "../../portfolio";
+import { FlowChart } from "./FlowChart";
 
 type Flow = Project["details"]["architectureFlows"][number];
 
@@ -19,13 +19,7 @@ export function ArchitectureFlow({ flows }: { flows: Flow[] }) {
           <h4 className="flow-trace-label" id={`flow-${flowIndex}-label`}>
             {flow.label}
           </h4>
-          <ol className="flow-steps" style={{ "--n": flow.nodes.length } as CSSProperties}>
-            {flow.nodes.map((node, index) => (
-              <li key={node} style={{ "--i": index } as CSSProperties}>
-                {node}
-              </li>
-            ))}
-          </ol>
+          <FlowChart nodes={flow.nodes} />
         </section>
       ))}
     </div>

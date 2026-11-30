@@ -12,7 +12,9 @@ describe("project index", () => {
     for (const project of projects) {
       expect(screen.getByRole("heading", { name: project.title })).toBeVisible();
       expect(screen.getByText(project.preview.summary)).toBeVisible();
-      expect(screen.getByText(project.preview.primaryOutcome)).toBeVisible();
+      if (!(project.featured && project.proof)) {
+        expect(screen.getByText(project.preview.primaryOutcome)).toBeVisible();
+      }
     }
     expect(screen.getAllByRole("button", { name: /^View project:/ })).toHaveLength(projects.length);
   });
@@ -54,5 +56,37 @@ describe("project index", () => {
     const live = screen.getAllByRole("link", { name: /live site/ });
     expect(live).toHaveLength(projects.filter((project) => project.liveUrl).length);
     expect(live[0]).toHaveAttribute("href", "https://jeysibn.dev/");
+  });
+
+  it("switches architecture flows with tabs and arrow keys", () => {
+    render(<ProjectIndex projects={projects} onInspect={vi.fn()} />);
+    const aws = projects.find((project) => project.slug === "aws-cloud-resume-challenge")!;
+    const tablist = screen.getByRole("tablist", { name: `${aws.title} architecture` });
+    const tabs = within(tablist).getAllByRole("tab");
+    expect(tabs.map((tab) => tab.textContent)).toEqual(aws.details.architectureFlows.map((flow) => flow.label));
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[1]).toHaveFocus();
+    const panel = screen.getByRole("tabpanel", { name: aws.details.architectureFlows[1].label });
+    expect(within(panel).getAllByRole("listitem").map((li) => li.textContent)).toEqual(
+      aws.details.architectureFlows[1].nodes,
+    );
+
+    fireEvent.keyDown(tabs[1], { key: "End" });
+    expect(tabs[tabs.length - 1]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(tabs[tabs.length - 1], { key: "ArrowRight" });
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("shows proof points on featured cards that define them", () => {
+    render(<ProjectIndex projects={projects} onInspect={vi.fn()} />);
+    for (const project of projects.filter((p) => p.featured && p.proof)) {
+      for (const point of project.proof!) {
+        expect(screen.getByText(point.label)).toBeVisible();
+        expect(screen.getByText(point.detail)).toBeVisible();
+      }
+    }
   });
 });
