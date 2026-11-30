@@ -45,7 +45,8 @@ function canonicalMetadataPlugin() {
 }
 
 export default defineConfig({
-  base: "./",
+  // Absolute asset paths: case study pages live at /projects/<slug>.
+  base: "/",
   plugins: [react(), tailwindcss(), canonicalMetadataPlugin()],
   define: {
     __BUILD_TIMESTAMP__: JSON.stringify(new Date().toISOString()),

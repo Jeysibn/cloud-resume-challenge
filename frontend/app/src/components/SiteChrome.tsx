@@ -20,7 +20,10 @@ export function SiteHeader({
   activeSection,
   theme,
   onTheme,
+  homeHref = "",
 }: {
+  /** Prefix for section links: "" on the homepage, "/" on case study pages. */
+  homeHref?: string;
   activeSection: string;
   theme: ThemePreference;
   onTheme: (t: ThemePreference, origin?: ThemeOrigin) => void;
@@ -63,7 +66,7 @@ export function SiteHeader({
 
   return (
     <header className="site-header" ref={headerRef}>
-      <a className="wordmark" href="#top" aria-label="Jerome Ibon, home">
+      <a className="wordmark" href={`${homeHref}#top`} aria-label="Jerome Ibon, home">
         <JiMark className="wordmark-mark" />
         <small>JEYSIBN</small>
       </a>
@@ -75,7 +78,7 @@ export function SiteHeader({
         {primaryNav.map((item) => (
           <a
             key={item.label}
-            href={`#${item.ids[0]}`}
+            href={`${homeHref}#${item.ids[0]}`}
             aria-current={
               (item.ids as readonly string[]).includes(activeSection) ? "location" : undefined
             }

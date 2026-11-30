@@ -136,7 +136,7 @@ describe("Experience timeline", () => {
 
 describe("Section headings", () => {
   it("keeps lifecycle stages out of content headings and removed signal markup out of the page", () => {
-    render(<Projects onOpen={vi.fn()} />);
+    render(<Projects />);
 
     expect(screen.getByRole("heading", { name: "Selected work" })).toBeInTheDocument();
     expect(document.querySelectorAll(".chapter-signal")).toHaveLength(0);
