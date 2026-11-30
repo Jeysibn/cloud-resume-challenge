@@ -18,19 +18,16 @@ import { SKILL_SPRITE, issuerMarks } from "../components/capabilities/skillMarks
 import { ProjectIndex } from "../components/projects/ProjectIndex";
 import { Magnet } from "../components/hero/Magnet";
 import { Monogram } from "../components/hero/Monogram";
-import { VisitorCounter } from "../components/VisitorCounter";
 
 function Section({
   id,
   title,
-  eyebrow,
   number,
   children,
   className = "",
 }: {
   id: string;
   title: string;
-  eyebrow?: string;
   number?: string;
   children: ReactNode;
   className?: string;
@@ -42,7 +39,6 @@ function Section({
       aria-labelledby={`${id}-title`}
     >
       <header className="section-heading" data-number={number} data-reveal>
-        {eyebrow && <p className="section-eyebrow">{eyebrow}</p>}
         <h2 id={`${id}-title`}>{title}</h2>
       </header>
       {children}
@@ -93,7 +89,6 @@ export function Hero() {
           LinkedIn <Arrow dir="out" />
         </a>
       </div>
-      <VisitorCounter />
       <dl className="hero-facts">
         <div>
           <dt>Based in</dt>
@@ -129,7 +124,7 @@ function emphasiseFigures(text: string) {
 
 export function Experience() {
   return (
-    <Section id="experience" title="Experience" eyebrow="Career" number="02">
+    <Section id="experience" title="Experience" number="02">
       <ol className="experience-list">
         {experience.map((item) => {
           const [, title, scope] = item.role.match(/^(.*?)\s*\((.*)\)$/) ?? [null, item.role, ""];
@@ -185,7 +180,7 @@ export function Skills({
   onOpen: (selection: SkillSelection) => void;
 }) {
   return (
-    <Section id="skills" title="Toolkit" eyebrow="Skills" number="03" className="skills-section">
+    <Section id="skills" title="Toolkit" number="03" className="skills-section">
       <p className="skills-copy">
         Read the stack from the bottom up, from foundations to delivery; the
         side pillars run across every layer. Select any skill to see how I use it.
@@ -200,7 +195,6 @@ export function Credentials() {
     <Section
       id="credentials"
       title="Credentials"
-      eyebrow="Education and certifications"
       number="04"
       className="credentials-section"
     >
@@ -403,7 +397,7 @@ export function Contact() {
   }[copyState];
 
   return (
-    <Section id="contact" title="Contact" eyebrow="Get in touch" number="05" className="contact-section">
+    <Section id="contact" title="Contact" number="05" className="contact-section">
       <div className="contact-layout">
       <div className="contact-block">
         <p className="contact-lead">
