@@ -96,6 +96,11 @@ function ProjectCard({
           <p className="project-status">{project.statusLabel}</p>
           <Title id={titleId}>{project.title}</Title>
           <p className="project-summary">{project.preview.summary}</p>
+          {project.challenge ? (
+            <p className="project-challenge">
+              <span>Problem I hit</span> {project.challenge.problem}
+            </p>
+          ) : null}
           {featured && project.proof?.length ? (
             <dl className="project-proof-points">
               {project.proof.map((point) => (

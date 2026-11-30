@@ -7,12 +7,10 @@ export type SkillDetail = {
 export const skillDetails: Record<string, SkillDetail> = {
   "Cloud & virtualization": {
     summary: "Cloud platforms and virtualization are where I practice provisioning, networking, identity, cost-aware architecture, and reproducible environments.",
-    practice: "This group connects to the live AWS Cloud Resume Challenge, AWS troubleshooting environments, OCI foundations, and Proxmox/VMware infrastructure practice. Azure portfolio work is historical.",
+    practice: "This group covers the live AWS Cloud Resume Challenge, AWS troubleshooting environments at TrendAI, OCI foundations, and the Proxmox host under the homelab.",
     itemDescriptions: {
-      Azure: "Historical Azure Functions and Cosmos DB portfolio project, plus Azure fundamentals training; the current portfolio is hosted on AWS.",
       AWS: "S3, CloudFront, API Gateway, Lambda and DynamoDB in the Cloud Resume Challenge, plus EC2, VPC, routing and security groups in troubleshooting environments.",
       "Oracle Cloud Infrastructure": "Cloud foundations covering core OCI services, architecture, security, pricing, and operational concepts.",
-      "VMware vSphere": "Virtualization fundamentals used in enterprise infrastructure training and lab-based systems administration.",
       Proxmox: "Homelab virtualization platform used as the infrastructure layer for automated Kubernetes node provisioning.",
     },
   },
@@ -27,23 +25,33 @@ export const skillDetails: Record<string, SkillDetail> = {
   },
   "Infrastructure & delivery": {
     summary: "This is the automation layer: infrastructure as code, version-controlled delivery, GitOps reconciliation, and repeatable configuration.",
-    practice: "Terraform and GitHub Actions are central to the portfolio deployment path, while Argo CD and Helm drive the declarative delivery model in the homelab.",
+    practice: "Terraform and GitHub Actions deploy this portfolio, Argo CD and Helm drive the homelab, and at work I run existing Jenkins pipelines for releases.",
     itemDescriptions: {
       Terraform: "Infrastructure as code for provisioning and reviewing cloud and homelab resources through version-controlled changes.",
       "GitHub Actions": "CI/CD workflows for typechecking, testing, Terraform validation, deployment, OIDC authentication, and smoke verification.",
+      Jenkins: "Running existing Jenkins pipelines for developer-led releases across QA, UAT, and production in my NOC role. I run them; I did not design them.",
       "Argo CD": "GitOps reconciliation for keeping Kubernetes application state aligned with the desired configuration stored in Git.",
       Git: "Source control foundation for code review, branching, infrastructure changes, and deployment history.",
-      YAML: "Configuration format used across CI/CD workflows, Kubernetes manifests, Helm values, and automation definitions.",
     },
   },
   Observability: {
     summary: "Observability gives me evidence before assumptions: health signals, logs, metrics, dashboards, and operational context for troubleshooting.",
-    practice: "The live AWS portfolio uses CloudWatch Lambda logs; historical Azure work used Application Insights and Log Analytics, while the homelab uses Prometheus and Grafana.",
+    practice: "Grafana and Loki are daily NOC tools for me. The homelab runs Prometheus, Loki, and Grafana, and the AWS portfolio logs to CloudWatch.",
     itemDescriptions: {
-      "Azure Application Insights": "Historical Azure portfolio telemetry for requests, failures, latency and exceptions; not used by the current AWS deployment.",
-      "Log Analytics": "Historical Azure log-querying practice used alongside Application Insights.",
+      Grafana: "Daily NOC dashboards across two live sites, including tuning alert thresholds with developers, plus the homelab's own dashboards.",
+      Loki: "Searching logs during NOC triage to find what changed before escalating, and collecting homelab logs through Alloy.",
       Prometheus: "Metrics collection for Kubernetes and workload monitoring in the homelab environment.",
-      Grafana: "Dashboards and visualization for turning collected metrics into useful operational views.",
+      CloudWatch: "Lambda and API Gateway logs for the AWS visitor counter, used to verify requests and troubleshoot errors.",
+    },
+  },
+  "Backend & data": {
+    summary: "The application side of my projects: APIs, relational and key-value data, and background job queues.",
+    practice: "MoniKey and the NOC Report Builder use FastAPI and PostgreSQL, the report builder adds RabbitMQ jobs, and the AWS visitor counter stores its data in DynamoDB.",
+    itemDescriptions: {
+      FastAPI: "Python APIs for MoniKey and the NOC Report Builder, with Pydantic validation and health endpoints for Kubernetes probes.",
+      PostgreSQL: "Schemas, constraints, and exact-decimal money calculations in SQL for MoniKey, plus domain and provenance storage in the NOC Report Builder.",
+      DynamoDB: "Conditional writes and transactions that keep the AWS visitor count correct under concurrent requests.",
+      RabbitMQ: "Durable job dispatch in the NOC Report Builder, fed by a transactional outbox so no job is sent without a record.",
     },
   },
   "Systems & networking": {
@@ -64,7 +72,7 @@ export const skillDetails: Record<string, SkillDetail> = {
     summary: "These tools support the operational work around the platform: automation, troubleshooting, security operations, case management, and repeatable support workflows.",
     practice: "Python and shell scripting support automation, while Trend Vision One, Jira, and ITIL practices connect the technical work to structured enterprise operations.",
     itemDescriptions: {
-      Python: "Backend language for the AWS Lambda visitor counter, plus Python scripting and historical Azure Functions work.",
+      Python: "Backend language for the AWS Lambda visitor counter and the FastAPI services, plus automation scripts.",
       Bash: "Linux shell automation for repeatable administration, validation, and developer workflows.",
       PowerShell: "Windows-focused scripting and administration for systems and support workflows.",
       "Trend Vision One": "Enterprise security platform experience from endpoint-security SaaS technical support and workload-protection training.",

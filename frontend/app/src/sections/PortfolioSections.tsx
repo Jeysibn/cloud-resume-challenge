@@ -61,10 +61,10 @@ export function Hero() {
         <span className="hero-name-line">Jerome</span>{" "}
         <span className="hero-name-line">Christian Ibon</span>
       </h1>
-      <p className="hero-role">Cloud Support · DevOps · Cloud Engineering</p>
+      <p className="hero-role">{profile.role}</p>
       <p className="hero-statement">
-        Computer Engineering graduate building cloud infrastructure, automated
-        delivery pipelines, Kubernetes environments, and observable systems.
+        I build AWS and Kubernetes infrastructure with Terraform and GitOps, and
+        I monitor live services as a NOC engineer.
       </p>
       <div className="hero-actions" ref={actionsRef}>
         <Magnet field={actionsRef}>
@@ -485,7 +485,7 @@ export function PrintResume() {
   return (
     <article className="print-resume">
       <h1>Jerome Christian V. Ibon</h1>
-      <p>Cloud Support · DevOps · Cloud Engineering</p>
+      <p>{profile.role}</p>
       <p>
         {profile.location} · {profile.email} · {profile.linkedin}
       </p>
