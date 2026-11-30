@@ -1908,6 +1908,20 @@ body:has(.inspection-dialog[open]) {
   right: 10px;
   bottom: 8px;
 }
+/* The draw.io diagrams come in a light and a dark export; follow the site toggle.
+   The dark sheet matches the dark export's own background. */
+.architecture-diagram-frame .diagram-dark,
+:root[data-theme="dark"] .architecture-diagram-frame .diagram-light {
+  display: none;
+}
+:root[data-theme="dark"] .architecture-diagram-frame .diagram-dark {
+  display: block;
+}
+:root[data-theme="dark"] .architecture-diagram-frame {
+  --color-sheet: #121212;
+  --color-sheet-text: var(--color-text);
+  --color-sheet-rule: var(--color-rule-strong);
+}
 .architecture-diagram-frame img {
   display: block;
   width: 100%;

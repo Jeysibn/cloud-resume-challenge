@@ -3,6 +3,7 @@ import type { Project } from "../portfolio";
 import { skillDetails } from "../skill-details";
 import type { SkillSelection } from "./capabilities/SkillGroups";
 import { ArchitectureFlow } from "./projects/ArchitectureFlow";
+import { darkVariant } from "./projects/diagramAssets";
 
 function useDialog(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -101,7 +102,10 @@ export function ProjectDialog({
                       role="region"
                       aria-label={`${diagram.title} diagram; scroll horizontally on smaller screens`}
                     >
-                      <img src={diagram.svg} alt="" aria-hidden="true" loading="lazy" />
+                      {/* Both themes ship; CSS shows the one matching the site toggle, and the
+                          hidden one is never fetched because lazy images skip display:none. */}
+                      <img className="diagram-light" src={diagram.svg} alt="" aria-hidden="true" loading="lazy" />
+                      <img className="diagram-dark" src={darkVariant(diagram.svg)} alt="" aria-hidden="true" loading="lazy" />
                     </div>
                     <details className="architecture-summary">
                       <summary>Read architecture as text</summary>
