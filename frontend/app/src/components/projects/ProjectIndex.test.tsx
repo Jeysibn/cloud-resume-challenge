@@ -1,78 +1,76 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { projects } from "../../portfolio";
 import { ProjectIndex } from "./ProjectIndex";
 
 afterEach(cleanup);
 
 describe("project index", () => {
-  it("shows all four canonical projects without any selector or hover", () => {
-    render(<ProjectIndex projects={projects} onInspect={vi.fn()} />);
+  it("shows every canonical project with a case study link, no dialog buttons", () => {
+    render(<ProjectIndex projects={projects} />);
 
     for (const project of projects) {
       expect(screen.getByRole("heading", { name: project.title })).toBeVisible();
       expect(screen.getByText(project.preview.summary)).toBeVisible();
-      if (!(project.featured && project.proof)) {
-        expect(screen.getByText(project.preview.primaryOutcome)).toBeVisible();
-      }
+      expect(screen.getByRole("link", { name: `Project overview: ${project.title}` })).toHaveAttribute(
+        "href",
+        `/projects/${project.slug}`,
+      );
     }
-    expect(screen.getAllByRole("button", { name: /^View project:/ })).toHaveLength(projects.length);
+    expect(screen.queryByRole("button", { name: /View project/ })).toBeNull();
   });
 
-  it("features Homelab GitOps and AWS Cloud Resume Challenge and lists the others as in progress", () => {
-    render(<ProjectIndex projects={projects} onInspect={vi.fn()} />);
-
-    const [featured, building] = screen.getAllByRole("list").filter((list) =>
-      list.classList.contains("project-list"),
+  it("keeps featured designation data-driven", () => {
+    render(<ProjectIndex projects={projects} />);
+    const [featured, building] = screen
+      .getAllByRole("list")
+      .filter((list) => list.classList.contains("project-list"));
+    expect(within(featured).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(
+      projects.filter((p) => p.featured).map((p) => p.title),
     );
-    expect(within(featured).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
-      "AWS Cloud Resume Challenge",
-      "Homelab GitOps Environment",
-    ]);
-    expect(within(building).getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual([
-      "MoniKey",
-      "NOC Report Builder",
-    ]);
-    expect(screen.getByRole("heading", { level: 3, name: "Currently building" })).toBeInTheDocument();
+    expect(within(building).getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(
+      projects.filter((p) => !p.featured).map((p) => p.title),
+    );
   });
 
-  it("opens the matching case study and keeps public repository links", () => {
-    const onInspect = vi.fn();
-    render(<ProjectIndex projects={projects} onInspect={onInspect} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "View project: MoniKey" }));
-    expect(onInspect).toHaveBeenCalledWith(projects.find((project) => project.slug === "monikey"));
-
+  it("leads each card with engineering accomplishments rather than badges", () => {
+    render(<ProjectIndex projects={projects} />);
     for (const project of projects) {
+      const list = screen.getByRole("list", { name: `${project.title} engineering accomplishments` });
+      expect(within(list).getAllByRole("listitem").length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("keeps public repository links and links the live site only off-site", () => {
+    render(<ProjectIndex projects={projects} />);
+    for (const project of projects.filter((p) => !p.repositoryPrivate)) {
       expect(
         screen.getByRole("link", { name: `${project.title} GitHub repository (opens in a new tab)` }),
       ).toHaveAttribute("href", project.repositoryUrl);
     }
+    expect(screen.queryAllByRole("link", { name: /live site/ })).toHaveLength(
+      projects.filter((p) => p.liveUrl && new URL(p.liveUrl).host !== window.location.host).length,
+    );
   });
 
-  it("links the live site only for the project that has one", () => {
-    render(<ProjectIndex projects={projects} onInspect={vi.fn()} />);
-
-    const live = screen.getAllByRole("link", { name: /live site/ });
-    expect(live).toHaveLength(projects.filter((project) => project.liveUrl).length);
-    expect(live[0]).toHaveAttribute("href", "https://jeysibn.dev/");
+  it("does not link a private repository that would 404", () => {
+    render(<ProjectIndex projects={projects} />);
+    for (const project of projects.filter((p) => p.repositoryPrivate)) {
+      expect(screen.queryByRole("link", { name: new RegExp(`${project.title} GitHub`) })).toBeNull();
+    }
   });
 
-  it("switches architecture flows with tabs and arrow keys", () => {
-    render(<ProjectIndex projects={projects} onInspect={vi.fn()} />);
+  it("switches architecture views with tabs and arrow keys", () => {
+    render(<ProjectIndex projects={projects} />);
     const aws = projects.find((project) => project.slug === "aws-cloud-resume-challenge")!;
     const tablist = screen.getByRole("tablist", { name: `${aws.title} architecture` });
     const tabs = within(tablist).getAllByRole("tab");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(aws.details.architectureFlows.map((flow) => flow.label));
+    expect(tabs.map((tab) => tab.textContent)).toEqual(aws.architecture.diagrams.map((d) => d.title));
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
 
     fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
     expect(tabs[1]).toHaveAttribute("aria-selected", "true");
     expect(tabs[1]).toHaveFocus();
-    const panel = screen.getByRole("tabpanel", { name: aws.details.architectureFlows[1].label });
-    expect(within(panel).getAllByRole("listitem").map((li) => li.textContent)).toEqual(
-      aws.details.architectureFlows[1].nodes,
-    );
 
     fireEvent.keyDown(tabs[1], { key: "End" });
     expect(tabs[tabs.length - 1]).toHaveAttribute("aria-selected", "true");
@@ -80,13 +78,15 @@ describe("project index", () => {
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
   });
 
-  it("shows proof points on featured cards that define them", () => {
-    render(<ProjectIndex projects={projects} onInspect={vi.fn()} />);
-    for (const project of projects.filter((p) => p.featured && p.proof)) {
-      for (const point of project.proof!) {
-        expect(screen.getByText(point.label)).toBeVisible();
-        expect(screen.getByText(point.detail)).toBeVisible();
-      }
-    }
+  it("shows draw.io diagrams with theme variants and descriptive alt text", () => {
+    render(<ProjectIndex projects={projects} />);
+    const aws = projects.find((project) => project.slug === "aws-cloud-resume-challenge")!;
+    const panel = screen.getByRole("tabpanel", { name: aws.architecture.diagrams[0].title });
+    const images = within(panel).getAllByRole("img");
+    expect(images.map((img) => img.getAttribute("src"))).toEqual([
+      "/architecture/portfolio/runtime.svg",
+      "/architecture/portfolio/runtime-dark.svg",
+    ]);
+    expect(images[0]).toHaveAttribute("alt", aws.architecture.diagrams[0].description);
   });
 });

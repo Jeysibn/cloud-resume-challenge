@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import type { Project } from "./portfolio";
+import { useEffect, useState, type ReactNode } from "react";
 import { navigation } from "./portfolio";
 import { useActiveSection, useScrollReveal, useTheme } from "./hooks";
 import { useLegacyHashRedirect } from "./legacyHash";
@@ -13,65 +12,82 @@ import {
   Contact,
   PrintResume,
 } from "./sections/PortfolioSections";
-import { ProjectDialog, SkillDialog } from "./components/Dialogs";
+import { SkillDialog } from "./components/Dialogs";
+import { CaseStudyPage, ProjectNotFound } from "./components/projects/CaseStudyPage";
 import type { SkillSelection } from "./components/capabilities/SkillGroups";
-import { projectFromSearch } from "./projectNavigation";
+import { legacyRedirect, routeFromLocation } from "./projectNavigation";
 
-function projectFromLocation() {
-  if (typeof window === "undefined") return null;
-  return projectFromSearch(window.location.search);
+/** Old `?project=` links and aliased slugs land on the canonical case study URL. */
+function currentRoute() {
+  const target = legacyRedirect(window.location.pathname, window.location.search);
+  if (target) window.history.replaceState(null, "", target + window.location.hash);
+  return routeFromLocation(window.location.pathname);
 }
 
-export default function App() {
+function HomePage() {
   const activeSection = useActiveSection(navigation.map((item) => item.id));
   const { preference, switchTheme } = useTheme();
   useScrollReveal();
   useLegacyHashRedirect();
-  const [project, setProject] = useState<Project | null>(projectFromLocation);
   const [skill, setSkill] = useState<SkillSelection | null>(null);
-  useEffect(() => {
-    const syncProjectFromHistory = () => setProject(projectFromLocation());
-    window.addEventListener("popstate", syncProjectFromHistory);
-    return () => window.removeEventListener("popstate", syncProjectFromHistory);
-  }, []);
-
-  const openProject = (nextProject: Project) => {
-    const url = new URL(window.location.href);
-    url.searchParams.set("project", nextProject.slug);
-    window.history.pushState({ project: nextProject.slug }, "", url);
-    setProject(nextProject);
-  };
-
-  const closeProject = () => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.has("project")) {
-      url.searchParams.delete("project");
-      window.history.replaceState({}, "", url);
-    }
-    setProject(null);
-  };
   return (
     <>
       <a className="skip-link" href="#main-content">
         Skip navigation
       </a>
-      <SiteHeader
-        activeSection={activeSection}
-        theme={preference}
-        onTheme={switchTheme}
-      />
+      <SiteHeader activeSection={activeSection} theme={preference} onTheme={switchTheme} />
       <main id="main-content">
         <Hero />
-        <Projects onOpen={openProject} />
+        <Projects />
         <Experience />
         <Skills onOpen={setSkill} />
         <Credentials />
         <Contact />
       </main>
       <SiteFooter />
-      <ProjectDialog project={project} onClose={closeProject} />
       <SkillDialog selection={skill} onClose={() => setSkill(null)} />
       <PrintResume />
     </>
   );
+}
+
+function CaseStudyShell({ children }: { children: ReactNode }) {
+  const { preference, switchTheme } = useTheme();
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip navigation
+      </a>
+      <SiteHeader activeSection="projects" theme={preference} onTheme={switchTheme} homeHref="/" />
+      <main id="main-content" className="case-main">
+        {children}
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
+
+export default function App() {
+  const [route, setRoute] = useState(currentRoute);
+  useEffect(() => {
+    const sync = () => setRoute(currentRoute());
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+
+  if (route.kind === "project") {
+    return (
+      <CaseStudyShell>
+        <CaseStudyPage key={route.project.slug} project={route.project} />
+      </CaseStudyShell>
+    );
+  }
+  if (route.kind === "not-found") {
+    return (
+      <CaseStudyShell>
+        <ProjectNotFound slug={route.slug} />
+      </CaseStudyShell>
+    );
+  }
+  return <HomePage />;
 }

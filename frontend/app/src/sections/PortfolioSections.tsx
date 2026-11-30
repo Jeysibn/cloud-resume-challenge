@@ -10,7 +10,6 @@ import {
   professionalSummary,
   projects,
 } from "../portfolio";
-import type { Project } from "../portfolio";
 import { SkillGroups } from "../components/capabilities/SkillGroups";
 import type { SkillSelection } from "../components/capabilities/SkillGroups";
 import { Arrow } from "../components/Arrow";
@@ -109,7 +108,7 @@ export function Hero() {
   );
 }
 
-export function Projects({ onOpen }: { onOpen: (p: Project) => void }) {
+export function Projects() {
   return (
     <Section
       id="projects"
@@ -117,7 +116,7 @@ export function Projects({ onOpen }: { onOpen: (p: Project) => void }) {
       number="01"
       className="projects-section"
     >
-      <ProjectIndex projects={projects} onInspect={onOpen} />
+      <ProjectIndex projects={projects} />
     </Section>
   );
 }

@@ -398,30 +398,58 @@
       ],
       "evidence": [
         {
-          "label": "Terraform source",
-          "detail": "Infrastructure definitions",
-          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/infra/terraform"
+          "label": "OIDC role trust policy",
+          "detail": "aud=sts.amazonaws.com and sub pinned to main branch of this repo (ID-qualified)",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/infra/terraform/github-actions.tf#L9-L35"
         },
         {
-          "label": "Deployment workflow",
-          "detail": "CI/CD configuration",
+          "label": "Deploy role permissions",
+          "detail": "ListBucket/PutObject on website bucket, CreateInvalidation on one distribution",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/infra/terraform/github-actions.tf#L38-L66"
+        },
+        {
+          "label": "Private S3 + CloudFront OAC",
+          "detail": "Public access block, OAC origin, bucket policy scoped to distribution ARN",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/infra/terraform/main.tf#L15-L107"
+        },
+        {
+          "label": "Release workflow",
+          "detail": "pull_request validation; deploy job gated on workflow_dispatch && refs/heads/main with id-token: write",
           "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/.github/workflows/deploy-v2.yml"
         },
         {
-          "label": "Visitor API and tests",
-          "detail": "Backend implementation",
-          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/backend"
+          "label": "PR introducing OIDC deploy",
+          "detail": "ci: deploy V2 frontend via GitHub OIDC",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/pull/3"
         },
         {
-          "label": "Engineering documentation",
-          "detail": "Architecture and runbooks",
-          "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/docs"
+          "label": "Deployment runbook",
+          "detail": "Documents manual dispatch, role scope, and absence of branch protection",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/docs/deployment-runbook.md"
+        },
+        {
+          "label": "Visitor Lambda",
+          "detail": "HMAC digest, active window and conditional transaction",
+          "url": "https://github.com/Jeysibn/cloud-resume-challenge/blob/main/backend/lambda-v2/lambda_function.py"
         }
       ],
       "challenge": {
-        "problem": "Concurrent page loads from the same browser could both read \"not counted yet\" and bump the total twice.",
-        "fix": "Each visit is one DynamoDB transaction with conditional writes on the visitor record and the total. A conflicting write fails, and the Lambda rereads and retries.",
-        "lesson": "A passing CI run is not a deployment. Releases are triggered and checked as a separate step."
+        "problem": "A public site needs a storage origin nobody can reach directly, and CI needs to deploy without long-lived AWS keys stored in GitHub.",
+        "fix": "S3 stays private behind CloudFront Origin Access Control. GitHub Actions assumes an OIDC role trusted only for this repo's main branch, allowed only to upload to the site bucket and invalidate one distribution."
+      },
+      "presentation": "architecture",
+      "accomplishments": [
+        "Private S3 origin reachable only through CloudFront Origin Access Control.",
+        "Every V2 AWS resource defined in Terraform with remote state.",
+        "Keyless releases: GitHub OIDC role pinned to main, scoped to one bucket and one invalidation.",
+        "Serverless visitor analytics that store only an HMAC digest of a random browser ID."
+      ],
+      "caseStudy": {
+        "challenge": {
+          "title": "Private hosting with keyless releases",
+          "problem": "A public site needs a storage origin nobody can reach directly, and CI needs to deploy without long-lived AWS keys stored in GitHub.",
+          "solution": "S3 stays private behind CloudFront Origin Access Control. GitHub Actions assumes an OIDC role trusted only for this repo's main branch, allowed only to upload to the site bucket and invalidate one distribution."
+        }
       }
     },
     {
@@ -583,9 +611,54 @@
       },
       "featured": true,
       "challenge": {
-        "problem": "After a Calico change, pod routing and TCP Services worked but UDP Services silently failed.",
-        "fix": "Traced it to a blanket UDP NOTRACK rule that skipped the NAT Kubernetes Services rely on. Removed the rule and disabled overlay encapsulation for the single-node layout.",
-        "lesson": "Network acceptance tests now run during bootstrap, before Argo CD installs anything."
+        "problem": "If Argo CD starts before pod, Service and DNS networking work, every sync fails in ways that hide the real fault.",
+        "fix": "Bootstrap runs a throwaway pod and Service to test networking and DNS, and stops before installing Argo CD if it fails. Sync waves then deploy storage, ingress, monitoring and apps in order."
+      },
+      "presentation": "architecture",
+      "accomplishments": [
+        "Proxmox VM declared in Terraform, with fmt, validate, TFLint and plan on pull requests.",
+        "Bootstrap blocks Argo CD until a pod, Service and DNS acceptance test passes.",
+        "App-of-apps with sync waves orders storage, ingress, observability and workloads.",
+        "CI renders every Helm application and validates it with kubeconform."
+      ],
+      "evidence": [
+        {
+          "label": "Network acceptance gate",
+          "detail": "Pod/Service/DNS checks; aborts before Argo CD on failure",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/kubernetes/bootstrap/verify-cluster-network.sh#L123-L175"
+        },
+        {
+          "label": "Gate invoked from K3s install",
+          "detail": "install-k3s.sh runs the verification script",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/kubernetes/bootstrap/install-k3s.sh#L206"
+        },
+        {
+          "label": "Argo CD install and root app",
+          "detail": "Waits for CRDs then applies root-app.yaml",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/kubernetes/bootstrap/install-argocd.sh#L30-L42"
+        },
+        {
+          "label": "Kubernetes CI",
+          "detail": "helm template + kubeconform -strict on rendered manifests",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/.github/workflows/k3s-ci.yml#L40-L125"
+        },
+        {
+          "label": "Terraform CI",
+          "detail": "fmt/validate/TFLint/plan; apply on push to main or manual apply",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/.github/workflows/terraform-ci.yml"
+        },
+        {
+          "label": "Bootstrap incident record",
+          "detail": "Design principles and fixes from 2026-09-07 rebuild",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/docs/Bootstrap-Incident-2026-09-07.md"
+        }
+      ],
+      "caseStudy": {
+        "challenge": {
+          "title": "Rebuilds gated on a network test",
+          "problem": "If Argo CD starts before pod, Service and DNS networking work, every sync fails in ways that hide the real fault.",
+          "solution": "Bootstrap runs a throwaway pod and Service to test networking and DNS, and stops before installing Argo CD if it fails. Sync waves then deploy storage, ingress, monitoring and apps in order."
+        }
       }
     },
     {
@@ -624,7 +697,7 @@
         "outcomes": [
           "Money is PostgreSQL NUMERIC(12,2) sent as decimal strings, and balances and card debt are calculated in SQL, not in the browser.",
           "GitHub Actions tests the frontend, the API, and the accounting rules against a throwaway PostgreSQL container, then publishes SHA-tagged images to GHCR.",
-          "Argo CD deploys a new image only after a reviewed change in the homelab-gitops repository. A database restore and a rollback between image SHAs were both tested."
+          "Argo CD deploys a new image only after a CI-checked pull request in the homelab-gitops repository. A database restore and a rollback between image SHAs were both tested."
         ],
         "highlights": [
           "FastAPI with plain, parameterized SQL over four tables.",
@@ -691,7 +764,7 @@
             "description": "How a commit becomes a running deployment: GitHub Actions checks and publishes SHA-tagged images to GHCR, and Argo CD deploys them only after a reviewed change in the separate homelab-gitops repository.",
             "summary": [
               "GitHub Actions runs lint, tests and container builds on every push and pull request, and publishes SHA-tagged frontend and API images to GHCR when main passes.",
-              "Publishing an image does not deploy it: the image SHA in the homelab-gitops manifests has to change first, through a reviewed Git change rather than an automatic CI step.",
+              "Publishing an image does not deploy it: the image SHA in the homelab-gitops manifests has to change first, through a pull request in homelab-gitops that must pass GitOps CI before it auto-merges.",
               "Argo CD watches the homelab-gitops main branch with automated sync, pruning and self-healing, and reconciles the monikey namespace on the k3s cluster."
             ]
           },
@@ -765,9 +838,76 @@
         }
       },
       "challenge": {
-        "problem": "Paying a credit card from a bank account looked like a second expense, so monthly spending was counted twice.",
-        "fix": "Card payments are their own table, separate from expenses. A payment lowers the source balance and the card debt without touching spending totals, and SQL tests guard the rule.",
-        "lesson": "Rules that span two tables cannot be enforced by CHECK constraints alone, so the API validates them too."
+        "problem": "App images are built in one repo, but what runs in the cluster is decided in another. A release must ship exactly the image that passed CI.",
+        "fix": "CI publishes images tagged with the full commit SHA. The homelab-gitops release workflow re-checks the CI run and image tags, backs up the database, then opens a CI-checked pull request that Argo CD syncs. Releases are started manually for now."
+      },
+      "presentation": "screenshots",
+      "accomplishments": [
+        "Full-SHA image tags in GHCR, so Git records exactly what runs.",
+        "Release workflow re-verifies CI provenance and image manifests before promoting.",
+        "Promotion lands as an automated, CI-checked pull request in the GitOps repository."
+      ],
+      "evidence": [
+        {
+          "label": "SHA-tagged GHCR publish",
+          "detail": "Builds and pushes monikey-v2-frontend/api:sha-<SHA>",
+          "url": "https://github.com/Jeysibn/monikey/blob/main/.github/workflows/ci.yml#L65-L87"
+        },
+        {
+          "label": "Cross-repo dispatch",
+          "detail": "Verifies tags, sends repository_dispatch; skips when token unset",
+          "url": "https://github.com/Jeysibn/monikey/blob/main/.github/workflows/deploy.yml#L15-L61"
+        },
+        {
+          "label": "Release verification",
+          "detail": "Checks CI run event/branch/SHA/conclusion and image manifests",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/.github/workflows/monikey-release.yml#L1-L80"
+        },
+        {
+          "label": "Promotion PR and auto-merge",
+          "detail": "SHA-specific branch, CI wait, stale rejection, squash auto-merge",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/.github/workflows/monikey-release.yml#L145-L205"
+        },
+        {
+          "label": "Tag rewrite script",
+          "detail": "Replaces sha- tags in application and migration-runner manifests",
+          "url": "https://github.com/Jeysibn/homelab-gitops/blob/main/scripts/monikey_release.py"
+        },
+        {
+          "label": "Example promotion PR",
+          "detail": "deploy(monikey): promote sha-3461a9d…",
+          "url": "https://github.com/Jeysibn/homelab-gitops/pull/120"
+        }
+      ],
+      "caseStudy": {
+        "challenge": {
+          "title": "Promotion across two repositories",
+          "problem": "App images are built in one repo, but what runs in the cluster is decided in another. A release must ship exactly the image that passed CI.",
+          "solution": "CI publishes images tagged with the full commit SHA. The homelab-gitops release workflow re-checks the CI run and image tags, backs up the database, then opens a CI-checked pull request that Argo CD syncs. Releases are started manually for now."
+        },
+        "screenshots": [
+          {
+            "src": "/screenshots/monikey/kakeibo-plan.webp",
+            "alt": "MoniKey Kakeibo page showing an October 2026 plan with planned income, savings target and four spending envelopes; all figures are fictional.",
+            "caption": "Monthly plan and envelopes, running against the real API with fictional data.",
+            "width": 1280,
+            "height": 900
+          },
+          {
+            "src": "/screenshots/monikey/classify-expenses.webp",
+            "alt": "Classify expenses dialog listing four fictional expenses, with a partial-failure message explaining one change could not be saved.",
+            "caption": "Partial-failure handling while classifying expenses (fictional data).",
+            "width": 1280,
+            "height": 900
+          },
+          {
+            "src": "/screenshots/monikey/kakeibo-envelopes.webp",
+            "alt": "MoniKey envelope view at tablet width with spent and remaining amounts per envelope; fictional data.",
+            "caption": "Envelope budgets at 1024px (fictional data).",
+            "width": 1024,
+            "height": 800
+          }
+        ]
       }
     },
     {
@@ -777,7 +917,7 @@
       "shortTitle": "NOC Report",
       "category": "Personal project · AI-assisted reporting",
       "status": "Active development",
-      "statusLabel": "ACTIVE DEVELOPMENT",
+      "statusLabel": "ACTIVE DEVELOPMENT · PRIVATE REPO",
       "repositoryUrl": "https://github.com/Jeysibn/noc-report",
       "preview": {
         "summary": "A personal side project that turns a NOC shift's incidents and evidence into checked web and DOCX reports.",
@@ -922,9 +1062,24 @@
         }
       },
       "challenge": {
-        "problem": "When the model wrote the whole report, it could drop alerts or cite evidence that did not exist.",
-        "fix": "The app now composes coverage, ordering, and evidence from a frozen snapshot. Claude returns only a narrative plan, and an allow-list rejects any evidence reference it invents.",
-        "lesson": "A queue message should point to frozen evidence rather than copy it."
+        "problem": "A model asked to write a whole report can omit alerts or cite evidence that does not exist, which makes the report unusable for operations review.",
+        "fix": "The application composes coverage, ordering and evidence from a frozen snapshot; the model returns only a narrative plan, and an allow-list rejects evidence references it was not given."
+      },
+      "presentation": "architecture",
+      "repositoryPrivate": true,
+      "accomplishments": [
+        "Report facts derived by the application from a frozen evidence snapshot.",
+        "Jobs and outbox rows committed together before RabbitMQ dispatch.",
+        "One renderer-neutral report document for web preview and DOCX."
+      ],
+      "evidence": [],
+      "caseStudy": {
+        "challenge": {
+          "title": "Keeping AI-written reports tied to real evidence",
+          "problem": "A model asked to write a whole report can omit alerts or cite evidence that does not exist, which makes the report unusable for operations review.",
+          "solution": "The application composes coverage, ordering and evidence from a frozen snapshot; the model returns only a narrative plan, and an allow-list rejects evidence references it was not given."
+        },
+        "verificationNote": "The source repository is private, so these details cannot be checked from this site."
       }
     }
   ]

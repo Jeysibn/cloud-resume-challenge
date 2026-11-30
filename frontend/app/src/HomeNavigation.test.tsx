@@ -58,7 +58,7 @@ describe("home navigation", () => {
   it("keeps every legacy section anchor present in the page", () => {
     render(
       <>
-        <Projects onOpen={vi.fn()} />
+        <Projects />
         <Experience />
         <Skills onOpen={vi.fn()} />
         <Credentials />

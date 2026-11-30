@@ -31,6 +31,14 @@ export interface ExperienceItem {
   highlights: string[];
 }
 
+/** Short project overview. Detailed documentation stays in the repository. */
+export interface CaseStudy {
+  /** Shown only when readers cannot check the claims themselves. */
+  verificationNote?: string;
+  challenge: { title: string; problem: string; solution: string };
+  screenshots?: Array<{ src: string; alt: string; caption: string; width: number; height: number }>;
+}
+
 export interface Project {
   id: string;
   slug: string;
@@ -40,9 +48,16 @@ export interface Project {
   status: string;
   statusLabel: string;
   repositoryUrl: string;
+  /** The repository is not public; hide links that would 404 for readers. */
+  repositoryPrivate?: boolean;
   liveUrl?: string;
   /** Presentation: larger card with an architecture panel. */
   featured?: boolean;
+  /** "screenshots" leads the card with a real UI capture instead of the diagram. */
+  presentation?: "architecture" | "screenshots";
+  /** Engineering accomplishments shown on the card, outcome first. */
+  accomplishments?: string[];
+  caseStudy?: CaseStudy;
   /** Short claims shown on the card, each backed by the case study. */
   proof?: Array<{ label: string; detail: string }>;
   /** One real problem hit while building the project, and how it was solved. */
@@ -65,10 +80,7 @@ export interface Project {
     outcomes: string[];
     highlights: string[];
     technologies: string[];
-    architectureFlows: Array<{
-      label: string;
-      nodes: string[];
-    }>;
+    architectureFlows: Array<{ label: string; nodes: string[] }>;
   };
   architecture: {
     diagrams: Array<{

@@ -13,6 +13,8 @@ This page helps you find the right guide and understand the project vocabulary. 
 | Change the Lambda function or Terraform resources | [Backend deployment guide](backend-cicd.md) |
 | See what was checked and what remains unverified | [Validation record](validation.md) |
 | Review this project as a portfolio case study | [Project case study](project-case-study.md) |
+| Add or edit a portfolio project and its case study page | [Project catalog](project-catalog.md) |
+| See which project claims are backed by evidence | [Project content verification](project-content-verification.md) |
 | Recheck frontend package advisories | [Dependency security check](../frontend/app/DEPENDENCY-SECURITY-REVIEW.md) |
 
 ## Read in this order

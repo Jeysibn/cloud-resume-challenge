@@ -24,3 +24,18 @@ assert.equal(structured.mainEntity.name, "Jerome Christian V. Ibon");
 assert.doesNotMatch(html, /__PORTFOLIO_|jeysibn\.github\.io|Terraform-managed/);
 assert.ok(readFileSync(new URL("../dist/social-preview.png", import.meta.url)).length > 0);
 console.log("Production canonical, Open Graph, social image and structured-data metadata passed.");
+
+// Case study pages carry their own metadata in static HTML (no JavaScript needed).
+const content = JSON.parse(readFileSync(new URL("../../../content/portfolio.json", import.meta.url), "utf8"));
+for (const project of content.projects) {
+  const page = new JSDOM(readFileSync(new URL(`../dist/projects/${project.slug}.html`, import.meta.url), "utf8")).window.document;
+  const url = `${base}projects/${project.slug}`;
+  assert.equal(page.querySelector('link[rel="canonical"]').getAttribute("href"), url);
+  assert.equal(page.querySelector('meta[property="og:url"]').content, url);
+  assert.match(page.title, new RegExp(project.title));
+  assert.match(page.querySelector('meta[property="og:title"]').content, new RegExp(project.title));
+  assert.ok(page.querySelector('meta[name="description"]').content.includes(project.preview.summary));
+  assert.equal(page.querySelector('meta[property="og:image"]').content, `${base}social-preview.png`);
+  for (const script of page.querySelectorAll("script[src]")) assert.match(script.getAttribute("src"), /^\//);
+}
+console.log(`Case study metadata passed for ${content.projects.length} projects.`);
