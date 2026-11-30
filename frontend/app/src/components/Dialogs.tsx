@@ -3,6 +3,7 @@ import type { Project } from "../portfolio";
 import { skillDetails } from "../skill-details";
 import type { SkillSelection } from "./capabilities/SkillGroups";
 import { ArchitectureFlow } from "./projects/ArchitectureFlow";
+import { darkVariant } from "./projects/diagramAssets";
 
 function useDialog(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -101,7 +102,10 @@ export function ProjectDialog({
                       role="region"
                       aria-label={`${diagram.title} diagram; scroll horizontally on smaller screens`}
                     >
-                      <img src={diagram.svg} alt="" aria-hidden="true" loading="lazy" />
+                      {/* Both themes ship; CSS shows the one matching the site toggle, and the
+                          hidden one is never fetched because lazy images skip display:none. */}
+                      <img className="diagram-light" src={diagram.svg} alt="" aria-hidden="true" loading="lazy" />
+                      <img className="diagram-dark" src={darkVariant(diagram.svg)} alt="" aria-hidden="true" loading="lazy" />
                     </div>
                     <details className="architecture-summary">
                       <summary>Read architecture as text</summary>
@@ -113,11 +117,29 @@ export function ProjectDialog({
             </section>
             <section className="project-implementation" aria-labelledby="project-implementation-title">
               <h3 id="project-implementation-title">Implementation</h3>
-              <p>{project.details.summary}</p>
-              <ul>{project.details.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
-              <h4>Full toolkit</h4>
-              <p>{project.details.technologies.join(" · ")}</p>
+              <ul className="project-toolkit" aria-label="Full toolkit">
+                {project.details.technologies.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+              <ul className="project-key-points">
+                {project.details.highlights.map((item) => <li key={item}>{item}</li>)}
+              </ul>
             </section>
+            {project.evidence?.length ? (
+              <section className="project-evidence" aria-labelledby="project-evidence-title">
+                <h3 id="project-evidence-title">Inspect the implementation</h3>
+                <ul>
+                  {project.evidence.map((item) => (
+                    <li key={item.url}>
+                      <a href={item.url} target="_blank" rel="noopener noreferrer">
+                        <span>{item.label} ↗</span>
+                        <span className="project-evidence-detail">{item.detail}</span>
+                        <span className="visually-hidden"> (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             <div className="dialog-actions">
               <a className="action-primary" href={project.repositoryUrl} target="_blank" rel="noopener noreferrer">
                 GitHub repository ↗

@@ -390,7 +390,7 @@ test.describe("quiet motion", () => {
 
   test("traces the case-study flow once, in repository order", async ({ page }) => {
     await page.goto("/?project=homelab-gitops", { waitUntil: "domcontentloaded" });
-    const steps = page.locator(".flow-steps").first().getByRole("listitem");
+    const steps = page.locator(".project-dialog .flow-steps").first().getByRole("listitem");
     await expect(steps).toHaveText(["Terraform", "Proxmox", "Ubuntu VM", "k3s + Calico", "Argo CD", "Workloads"]);
 
     await settleAnimations(page);

@@ -733,7 +733,7 @@ body::after {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 16px;
+  gap: 20px;
   height: 100%;
 }
 .project-list-featured {
@@ -769,6 +769,7 @@ body::after {
   line-height: 1.6;
 }
 .project-summary {
+  max-width: 52ch;
   color: var(--color-text);
 }
 .project-proof {
@@ -817,94 +818,79 @@ body::after {
   --color-sheet-rule: var(--color-rule-strong);
   box-shadow: inset 0 0 0 1px var(--color-rule);
 }
+.project-proof-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+  width: 100%;
+  margin: 8px 0;
+  padding-block: 24px;
+  border-block: 1px solid var(--color-rule);
+}
+.project-proof-points > div {
+  padding-left: 12px;
+  border-left: 2px solid var(--color-rule-strong);
+}
+.project-proof-points dt {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.project-proof-points dd {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.project-visual {
+  justify-content: flex-start;
+}
+.project-visual-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.project-visual-tabs button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: 500 12px/1.3 var(--body);
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+  cursor: pointer;
+}
+.project-visual-tabs button:hover {
+  opacity: 1;
+}
+.project-visual-tabs button[aria-selected="true"] {
+  border-color: var(--color-sheet-rule);
+  opacity: 1;
+}
+.project-visual .flow-steps {
+  --flow-line: var(--color-sheet-rule);
+  width: min(100%, 300px);
+  margin: 0 auto;
+}
+.project-visual .flow-steps li:last-child .flow-step-label::before {
+  border-color: var(--color-sheet-text);
+  background: var(--color-sheet-text);
+  color: var(--color-sheet);
+}
+.project-visual-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+}
 .project-visual figcaption {
   font-size: 13px;
   font-weight: 500;
-  text-align: center;
-}
-.project-preview-flow {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: min(100%, 280px);
-  padding: 0;
-  margin: 0 auto;
-  list-style: none;
-}
-.project-preview-flow li {
-  position: relative;
-  padding: 10px 16px;
-  border: 1px solid var(--color-sheet-rule);
-  border-radius: 6px;
-  font-size: 16px;
-  line-height: 1.3;
-  text-align: center;
-}
-.project-preview-flow li + li::before {
-  content: "";
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  height: 17px;
-  border-left: 1px solid var(--color-sheet-rule);
-}
-.project-preview-flow li + li::after {
-  content: "";
-  position: absolute;
-  top: -6px;
-  left: calc(50% - 3px);
-  width: 6px;
-  height: 6px;
-  border-right: 1px solid var(--color-sheet-rule);
-  border-bottom: 1px solid var(--color-sheet-rule);
-  transform: rotate(45deg);
-}
-.project-runtime-root {
-  position: relative;
-  width: min(100%, 200px);
-  padding: 12px 16px;
-  margin: 0 auto 24px;
-  border: 1px solid var(--color-sheet-rule);
-  border-radius: 6px;
-  text-align: center;
-}
-.project-runtime-root::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  height: 25px;
-  border-left: 1px solid var(--color-sheet-rule);
-}
-.project-preview-branches {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 24px;
-}
-.project-preview-branches::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: calc(25% - 6px);
-  right: calc(25% - 6px);
-  border-top: 1px solid var(--color-sheet-rule);
-}
-.project-preview-branches > div {
-  position: relative;
-  padding-top: 24px;
-}
-.project-preview-branches > div::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  height: 16px;
-  border-left: 1px solid var(--color-sheet-rule);
-}
-.project-preview-branches p {
-  margin: 0 0 12px;
-  font-size: 12px;
   text-align: center;
 }
 .project-link,
@@ -935,6 +921,9 @@ body::after {
   }
   .project-visual {
     padding: 24px;
+  }
+  .project-proof-points {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1688,8 +1677,51 @@ body:has(.inspection-dialog[open]) {
   line-height: 1.05;
   text-transform: none;
 }
-.project-dialog :is(.project-overview, .project-results, .project-implementation) {
-  margin-block: 32px;
+.project-dialog :is(.project-overview, .project-results, .dialog-architecture, .project-implementation, .project-evidence) {
+  margin-block: 0;
+  padding-block: 40px;
+}
+.project-dialog :is(.project-results, .dialog-architecture, .project-implementation, .project-evidence) {
+  border-top: 1px solid var(--color-rule);
+}
+.project-overview > p:not(.dialog-lead) {
+  max-width: 68ch;
+}
+.project-toolkit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.project-toolkit li {
+  padding: 4px 10px;
+  border: 1px solid var(--color-rule);
+  border-radius: 4px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.project-key-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 32px;
+  max-width: 880px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.project-key-points li {
+  padding-left: 14px;
+  border-left: 2px solid var(--color-rule-strong);
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (max-width: 700px) {
+  .project-key-points {
+    grid-template-columns: 1fr;
+  }
 }
 .project-dialog :is(h3, h4) {
   margin: 0 0 16px;
@@ -1700,9 +1732,7 @@ body:has(.inspection-dialog[open]) {
 .project-dialog li {
   line-height: 1.65;
 }
-.project-overview > p,
-.project-implementation > p,
-.project-implementation > ul {
+.project-overview > p {
   margin-block: 12px;
   color: var(--color-muted);
   font-size: 15px;
@@ -1713,24 +1743,27 @@ body:has(.inspection-dialog[open]) {
   line-height: 1.45;
 }
 .project-results ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px 32px;
-  padding-left: 20px;
+  max-width: 72ch;
   margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: result;
   font-size: 15px;
 }
-.project-implementation li + li {
-  margin-top: 12px;
+.project-results li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  padding-block: 16px;
+  border-top: 1px solid var(--color-rule);
+  counter-increment: result;
 }
-.project-implementation h4 {
-  margin-top: 24px;
-  font-size: 16px;
+.project-results li::before {
+  content: counter(result, decimal-leading-zero);
+  color: var(--color-muted);
+  font: 500 12px/2.1 var(--body);
+  letter-spacing: 0.08em;
 }
-.project-dialog .dialog-architecture {
-  margin-block: 32px;
-  border-top: 0;
-}
+
 .project-dialog .dialog-section-heading {
   padding: 0 0 16px;
 }
@@ -1742,6 +1775,40 @@ body:has(.inspection-dialog[open]) {
   margin: 0 0 12px;
   color: var(--color-muted);
   font: 500 11px/1.5 var(--body);
+}
+.project-evidence ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-rule);
+}
+.project-evidence a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 48px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-rule);
+  color: var(--color-text);
+  font-size: 15px;
+  text-decoration: none;
+}
+.project-evidence a:hover span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.project-evidence-detail {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 /* Header: balanced category line, breathing room under the title. */
 .project-dialog article > header p:first-child {
@@ -1841,6 +1908,20 @@ body:has(.inspection-dialog[open]) {
   right: 10px;
   bottom: 8px;
 }
+/* The draw.io diagrams come in a light and a dark export; follow the site toggle.
+   The dark sheet matches the dark export's own background. */
+.architecture-diagram-frame .diagram-dark,
+:root[data-theme="dark"] .architecture-diagram-frame .diagram-light {
+  display: none;
+}
+:root[data-theme="dark"] .architecture-diagram-frame .diagram-dark {
+  display: block;
+}
+:root[data-theme="dark"] .architecture-diagram-frame {
+  --color-sheet: #121212;
+  --color-sheet-text: var(--color-text);
+  --color-sheet-rule: var(--color-rule-strong);
+}
 .architecture-diagram-frame img {
   display: block;
   width: 100%;
@@ -1924,8 +2005,7 @@ body:has(.inspection-dialog[open]) {
     margin-top: 8px;
   }
   .dialog-grid,
-  .skill-inspection-list,
-  .project-results ul {
+  .skill-inspection-list {
     grid-template-columns: 1fr;
   }
   .architecture-figure figcaption {
@@ -2194,7 +2274,7 @@ body:has(.inspection-dialog[open]) {
 }
 .flow-trace {
   display: grid;
-  gap: 24px;
+  gap: 36px;
   padding-bottom: 40px;
 }
 .flow-trace-note {
@@ -2210,52 +2290,152 @@ body:has(.inspection-dialog[open]) {
   text-transform: uppercase;
   color: var(--color-muted);
 }
+/* Flowchart: numbered stations joined by arrows. Horizontal in the case study,
+   vertical on cards and narrow screens. Lines use --flow-line so the card's
+   sheet surface can retint them. */
 .flow-steps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 0;
+  --flow-line: var(--color-rule-strong);
+  --flow-dot: 32px;
+  counter-reset: flow-step;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .flow-steps li {
   position: relative;
-  padding: 8px 14px;
-  border: 1px solid var(--color-rule-strong);
-  border-radius: 999px;
-  font: 500 13px/1.2 var(--body);
+  counter-increment: flow-step;
 }
-.flow-steps li + li {
-  margin-left: 28px;
+.flow-step-label {
+  display: block;
+  font: 500 14px/1.35 var(--body);
 }
-.flow-steps li + li::before {
+/* The number badge; the last station is filled to mark where the flow ends. */
+.flow-step-label::before {
+  content: counter(flow-step, decimal-leading-zero);
+  display: grid;
+  place-items: center;
+  width: var(--flow-dot);
+  height: var(--flow-dot);
+  border: 1px solid var(--flow-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  font: 600 11px/1 var(--body);
+  letter-spacing: 0.04em;
+}
+.flow-steps li:last-child .flow-step-label::before {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+/* Connector: a line from this station to the next, with an arrowhead. */
+.flow-steps li:not(:last-child)::before,
+.flow-steps li:not(:last-child)::after {
   content: "";
   position: absolute;
-  top: 50%;
-  right: 100%;
-  width: 28px;
+}
+.flow-steps li:not(:last-child)::before {
+  background: var(--flow-line);
+}
+.flow-steps li:not(:last-child)::after {
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid var(--flow-line);
+  border-right: 1px solid var(--flow-line);
+}
+
+/* Horizontal: equal columns, badge on the rail, label centred underneath. */
+.flow-steps-horizontal {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 0 8px;
+}
+.flow-steps-horizontal .flow-step-label {
+  text-align: center;
+  text-wrap: balance;
+}
+.flow-steps-horizontal .flow-step-label::before {
+  margin: 0 auto 12px;
+}
+.flow-steps-horizontal li:not(:last-child)::before {
+  top: calc(var(--flow-dot) / 2);
+  left: calc(50% + var(--flow-dot) / 2 + 6px);
+  right: calc(-50% + var(--flow-dot) / 2 + 2px);
   height: 1px;
-  background: var(--color-rule-strong);
   transform-origin: left center;
 }
+.flow-steps-horizontal li:not(:last-child)::after {
+  top: calc(var(--flow-dot) / 2 - 3.5px);
+  right: calc(-50% + var(--flow-dot) / 2 + 2px);
+  transform: rotate(45deg);
+}
+
+/* Vertical: badge in a left rail, label beside it. */
+.flow-steps-vertical li,
+.flow-steps-horizontal li {
+  min-width: 0;
+}
+.flow-steps-vertical li {
+  padding-bottom: 28px;
+}
+.flow-steps-vertical li:last-child {
+  padding-bottom: 0;
+}
+.flow-steps-vertical .flow-step-label {
+  display: grid;
+  grid-template-columns: var(--flow-dot) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+}
+.flow-steps-vertical li:not(:last-child)::before {
+  top: calc(var(--flow-dot) + 4px);
+  bottom: 4px;
+  left: calc(var(--flow-dot) / 2);
+  width: 1px;
+  transform-origin: center top;
+}
+.flow-steps-vertical li:not(:last-child)::after {
+  bottom: 4px;
+  left: calc(var(--flow-dot) / 2 - 3px);
+  transform: rotate(135deg);
+}
+
 @media (max-width: 600px) {
-  .flow-steps {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
+  .flow-steps-horizontal {
+    display: block;
   }
-  .flow-steps li + li {
-    margin: 16px 0 0;
+  .flow-steps-horizontal li {
+    padding-bottom: 24px;
   }
-  .flow-steps li + li::before {
+  .flow-steps-horizontal li:last-child {
+    padding-bottom: 0;
+  }
+  .flow-steps-horizontal .flow-step-label {
+    display: grid;
+    grid-template-columns: var(--flow-dot) minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+  }
+  .flow-steps-horizontal .flow-step-label::before {
+    margin: 0;
+  }
+  .flow-steps-horizontal li:not(:last-child)::before {
+    top: calc(var(--flow-dot) + 4px);
+    bottom: 4px;
+    left: calc(var(--flow-dot) / 2);
+    right: auto;
+    width: 1px;
+    height: auto;
+    transform-origin: center top;
+  }
+  .flow-steps-horizontal li:not(:last-child)::after {
     top: auto;
     right: auto;
-    bottom: 100%;
-    left: 18px;
-    width: 1px;
-    height: 16px;
-    transform-origin: center top;
+    bottom: 4px;
+    left: calc(var(--flow-dot) / 2 - 3px);
+    transform: rotate(135deg);
   }
 }
 
@@ -2355,9 +2535,9 @@ body:has(.inspection-dialog[open]) {
     animation: flow-step 300ms var(--ease-out) backwards;
     animation-delay: calc(var(--i) * 700ms / var(--n) + 100ms);
   }
-  .flow-steps li + li::before {
+  .flow-steps li:not(:last-child)::before {
     animation: flow-connector 200ms var(--ease-out) backwards;
-    animation-delay: calc(var(--i) * 700ms / var(--n));
+    animation-delay: calc(var(--i) * 700ms / var(--n) + 150ms);
   }
   @keyframes flow-step {
     from {
@@ -2370,14 +2550,17 @@ body:has(.inspection-dialog[open]) {
       transform: scaleX(0);
     }
   }
-  @media (max-width: 600px) {
-    .flow-steps li + li::before {
-      animation-name: flow-connector-v;
+  .flow-steps-vertical li:not(:last-child)::before {
+    animation-name: flow-connector-v;
+  }
+  @keyframes flow-connector-v {
+    from {
+      transform: scaleY(0);
     }
-    @keyframes flow-connector-v {
-      from {
-        transform: scaleY(0);
-      }
+  }
+  @media (max-width: 600px) {
+    .flow-steps-horizontal li:not(:last-child)::before {
+      animation-name: flow-connector-v;
     }
   }
 }
