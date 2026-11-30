@@ -38,7 +38,7 @@ describe("skill groups", () => {
     });
   });
 
-  it("draws the four layers bottom-up between the two cross-cutting pillars", () => {
+  it("draws the five layers bottom-up between the two cross-cutting pillars", () => {
     render(<SkillGroups onOpen={vi.fn()} />);
 
     const order = Array.from(document.querySelectorAll(".skill-group"), (group) => [
@@ -48,6 +48,7 @@ describe("skill groups", () => {
     ]);
     expect(order).toEqual([
       ["pillar", "Scripting, security & tools", "Across every layer"],
+      ["layer", "Backend & data", "Layer 5"],
       ["layer", "Infrastructure & delivery", "Layer 4"],
       ["layer", "Containers & orchestration", "Layer 3"],
       ["layer", "Cloud & virtualization", "Layer 2"],

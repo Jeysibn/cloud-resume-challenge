@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "metadata": {
-    "last_updated": "2026-11-04",
-    "purpose": "Canonical approved portfolio content shared by the website and assistant knowledge build.",
+    "last_updated": "2026-11-30",
+    "purpose": "Approved portfolio content rendered by the website.",
     "approved_sources": [
       "profile",
       "career",
@@ -13,7 +13,7 @@
       "current_learning",
       "projects"
     ],
-    "ingestion_boundary": "Only fields named by the backend knowledge builder are approved. Repository files are never auto-ingested."
+    "ingestion_boundary": "Only fields in this file are published. Repository files are never added automatically."
   },
   "navigation": [
     {
@@ -41,7 +41,7 @@
     "name": "Jerome Christian V. Ibon",
     "preferred_name": "Jerome",
     "github_handle": "Jeysibn",
-    "role": "Aspiring Cloud & DevOps Engineer",
+    "role": "Cloud & DevOps Engineer",
     "location": "Malolos, Bulacan, Philippines",
     "email": "jeysibn@gmail.com",
     "portfolio": "https://jeysibn.dev/",
@@ -58,9 +58,9 @@
       "Junior Site Reliability Engineer",
       "Entry-Level Cloud Engineer"
     ],
-    "professional_summary": "Computer Engineering graduate and OCI-certified engineer building production-style cloud and Kubernetes infrastructure from provisioning through GitOps delivery and observability. Brings enterprise SaaS technical-support experience in cloud-based security environments plus current NOC monitoring and escalation experience, and is pursuing entry-level Cloud Support, DevOps, and Cloud Engineering roles.",
+    "professional_summary": "Computer Engineering graduate and Cloud & DevOps engineer with a NOC and enterprise SaaS support background. Builds cloud and Kubernetes infrastructure in personal projects, from Terraform provisioning to GitOps delivery and monitoring, and is looking for entry-level Cloud Support, DevOps, and Cloud Engineering roles.",
     "direction": "Jerome is moving from technical support toward Cloud and DevOps engineering, applying troubleshooting, automation, repeatable infrastructure, and observability in personal projects.",
-    "experience_boundary": "Professional experience includes a current NOC Engineer L1 role at BB Wave Inc., an enterprise SaaS technical-support assignment at TrendAI under the title DevOps Platform Engineer, and an IT helpdesk internship. The NOC role covers monitoring two live sites, triage and escalation, running existing Jenkins pipelines for developer-led releases across QA, UAT, and production, and an internal reporting tool in development. Jerome does not claim to have designed or owned the Jenkins pipelines. Kubernetes, GitOps, Terraform, and production-oriented cloud architecture are primarily demonstrated through personal projects."
+    "experience_boundary": "Professional experience includes a current NOC Engineer L1 role at BB Wave Inc., an enterprise SaaS technical-support assignment at TrendAI under the title DevOps Platform Engineer, and an IT helpdesk internship. The NOC role covers monitoring two live sites, triage and escalation, and running existing Jenkins pipelines for developer-led releases across QA, UAT, and production. Jerome does not claim to have designed or owned the Jenkins pipelines. Kubernetes, GitOps, Terraform, and cloud architecture work is shown through personal projects, including the NOC Report Builder, which is a personal project and not employer work."
   },
   "education": {
     "degree": "Bachelor of Science in Computer Engineering",
@@ -93,10 +93,8 @@
     {
       "label": "Cloud & virtualization",
       "items": [
-        "Azure",
         "AWS",
         "Oracle Cloud Infrastructure",
-        "VMware vSphere",
         "Proxmox"
       ]
     },
@@ -113,18 +111,27 @@
       "items": [
         "Terraform",
         "GitHub Actions",
+        "Jenkins",
         "Argo CD",
-        "Git",
-        "YAML"
+        "Git"
       ]
     },
     {
       "label": "Observability",
       "items": [
-        "Azure Application Insights",
-        "Log Analytics",
+        "Grafana",
+        "Loki",
         "Prometheus",
-        "Grafana"
+        "CloudWatch"
+      ]
+    },
+    {
+      "label": "Backend & data",
+      "items": [
+        "FastAPI",
+        "PostgreSQL",
+        "DynamoDB",
+        "RabbitMQ"
       ]
     },
     {
@@ -158,13 +165,12 @@
       "organization": "BB Wave Inc.",
       "location": "Taguig City",
       "period": "July 2026 – Present",
-      "summary": "Monitor service health across two live sites, triage anomalies, and run existing Jenkins pipelines for developer-led releases while an internal AI-assisted shift-reporting tool is in development.",
+      "summary": "Monitor service health across two live sites, triage anomalies with metrics, logs, and traces, and run existing Jenkins pipelines for developer-led releases.",
       "highlights": [
         "Monitor service health across two live sites and tune Grafana alert thresholds with developers and DevOps engineers to reduce alert noise.",
         "Triage service anomalies using Grafana metrics, Loki logs, and traces. Document findings in Jira for escalation to backend engineers.",
         "Run existing Jenkins pipelines for developer-led deployments across QA, UAT, and production.",
-        "Support database operations in Archery and application configuration in Nacos.",
-        "Develop an internal reporting tool designed to use AI to draft NOC shift reports from exported Loki logs and Grafana screenshots."
+        "Support database operations in Archery and application configuration in Nacos."
       ]
     },
     {
@@ -211,7 +217,7 @@
       "liveUrl": "https://jeysibn.dev/",
       "preview": {
         "summary": "A React portfolio on private S3 and CloudFront, with automatic anonymous browser visit counting through API Gateway, Lambda, and DynamoDB.",
-        "primaryOutcome": "Rebuilt V1 with Terraform; added beginner guides for setup, architecture, and deployment.",
+        "primaryOutcome": "Rebuilt a hand-built V1 as Terraform-managed V2, with keyless OIDC deploys from GitHub Actions.",
         "flow": {
           "label": "CloudFront → API Gateway → Lambda → DynamoDB",
           "nodes": [
@@ -232,13 +238,11 @@
       },
       "details": {
         "summary": "Version 2 is live at jeysibn.dev. A React and TypeScript portfolio served through private Amazon S3 and CloudFront, with automatic anonymous browser visit counting through API Gateway, Python Lambda, and DynamoDB. A rolling 24-hour inactivity window controls aggregate increments; the total retains historical counts from the previous counter implementation. V1 was built manually in an older AWS project that is now closed; V2 is managed through Terraform.",
-        "purpose": "Build a real, understandable serverless AWS deployment, then demonstrate the transition from manual console provisioning to reproducible infrastructure and controlled CI/CD.",
+        "purpose": "Learn AWS by building it by hand first, then rebuild the same system as reviewed, repeatable infrastructure.",
         "outcomes": [
-          "Delivered the portfolio over HTTPS from CloudFront using Origin Access Control to keep the S3 website bucket private.",
-          "Implemented automatic anonymous browser registration through API Gateway, Python Lambda, and DynamoDB. The browser sends a random UUID v4 when the API supports registration; the backend stores an HMAC-SHA256 digest, refreshes a rolling 24-hour inactivity deadline, and retains private visit history for 90 days after activity.",
-          "Defined V2 AWS infrastructure in Terraform with separate remote state, allowing changes to be reviewed as plans.",
-          "Added GitHub Actions pull-request checks and OIDC-based frontend deployment on manual workflow dispatch after merge.",
-          "Reorganized the documentation for new contributors, with a reading path for local setup, architecture, testing, and deployment."
+          "Serves the site over HTTPS from CloudFront, with the S3 bucket kept private through Origin Access Control.",
+          "Counts browser visits through API Gateway, Lambda, and DynamoDB, storing only an HMAC digest of each random browser ID.",
+          "Defines every V2 resource in Terraform and deploys the frontend from GitHub Actions with short-lived OIDC credentials."
         ],
         "highlights": [
           "Each browser gets a random ID; only an HMAC digest of it is stored.",
@@ -413,7 +417,12 @@
           "detail": "Architecture and runbooks",
           "url": "https://github.com/Jeysibn/cloud-resume-challenge/tree/main/docs"
         }
-      ]
+      ],
+      "challenge": {
+        "problem": "Concurrent page loads from the same browser could both read \"not counted yet\" and bump the total twice.",
+        "fix": "Each visit is one DynamoDB transaction with conditional writes on the visitor record and the total. A conflicting write fails, and the Lambda rereads and retries.",
+        "lesson": "A passing CI run is not a deployment. Releases are triggered and checked as a separate step."
+      }
     },
     {
       "id": "homelab-gitops",
@@ -426,7 +435,7 @@
       "repositoryUrl": "https://github.com/Jeysibn/homelab-gitops",
       "preview": {
         "summary": "A single-node Kubernetes (k3s) cluster on a Terraform-provisioned Proxmox VM, kept in sync from Git by Argo CD.",
-        "primaryOutcome": "Bootstrap verifies Calico networking before Argo CD may reconcile workloads from main.",
+        "primaryOutcome": "Bootstrap checks Calico networking before Argo CD is allowed to reconcile workloads from main.",
         "flow": {
           "label": "Terraform → bootstrap → Argo CD → workloads",
           "nodes": [
@@ -447,12 +456,11 @@
       },
       "details": {
         "summary": "A self-managed Kubernetes environment built around declarative infrastructure, GitOps delivery, continuous validation, and operational visibility.",
-        "purpose": "Build a practical environment where infrastructure and application state can be reproduced from code while reducing configuration drift and manual deployment work.",
+        "purpose": "Run a Kubernetes environment that can be rebuilt from code, without hand-applied changes drifting from Git.",
         "outcomes": [
-          "Terraform automates virtual-machine provisioning on Proxmox.",
-          "Argo CD reconciles Git-defined application state and supports self-healing delivery workflows.",
-          "CI quality gates render Helm templates, validate Kubernetes schemas, and catch configuration problems before deployment.",
-          "Prometheus and Grafana provide operational visibility across the cluster and workloads."
+          "Terraform provisions the Ubuntu VM on Proxmox; bootstrap installs k3s and Calico and runs network acceptance tests.",
+          "An Argo CD app-of-apps reconciles DNS, ingress, storage, and monitoring from main in a fixed order.",
+          "CI renders Helm charts and validates Kubernetes schemas and Terraform before a change can merge."
         ],
         "highlights": [
           "One k3s node on a Terraform-built Ubuntu VM in Proxmox.",
@@ -573,7 +581,12 @@
           "last_verified": "2026-09-15"
         }
       },
-      "featured": true
+      "featured": true,
+      "challenge": {
+        "problem": "After a Calico change, pod routing and TCP Services worked but UDP Services silently failed.",
+        "fix": "Traced it to a blanket UDP NOTRACK rule that skipped the NAT Kubernetes Services rely on. Removed the rule and disabled overlay encapsulation for the single-node layout.",
+        "lesson": "Network acceptance tests now run during bootstrap, before Argo CD installs anything."
+      }
     },
     {
       "id": "monikey",
@@ -607,12 +620,11 @@
       },
       "details": {
         "summary": "A personal finance tracker for recording accounts, income, expenses, credit-card purchases and card payments. It calculates balances, card debt, available credit and monthly totals from the ledger. It is a three-tier application that runs in a private homelab and has no authentication.",
-        "purpose": "Build a beginner-friendly three-tier application end to end, from schema and API to frontend, containers, CI and GitOps deployment, with correct credit-card accounting as the central rule.",
+        "purpose": "Build a small three-tier app end to end, from schema to GitOps deployment, with correct credit-card accounting as the core rule.",
         "outcomes": [
-          "Card purchases are categorized expenses and card payments are separate records, so a payment reduces the source account and the card debt without being counted as a second expense.",
-          "Money is stored as PostgreSQL NUMERIC(12,2) and sent as decimal strings; balances, card debt, available credit and monthly totals are calculated in SQL and the API, not in browser JavaScript.",
-          "GitHub Actions runs frontend lint, tests and build, database and API tests against a disposable PostgreSQL container, and container builds; on main it publishes SHA-tagged frontend and API images to GHCR.",
-          "Argo CD deploys the images from the separate homelab-gitops repository only after the image SHA there is changed by a reviewed Git change; the single-node k3s deployment passed readiness checks, a database restore into a temporary database, and rollout to the previous and current image SHAs."
+          "Money is PostgreSQL NUMERIC(12,2) sent as decimal strings, and balances and card debt are calculated in SQL, not in the browser.",
+          "GitHub Actions tests the frontend, the API, and the accounting rules against a throwaway PostgreSQL container, then publishes SHA-tagged images to GHCR.",
+          "Argo CD deploys a new image only after a reviewed change in the homelab-gitops repository. A database restore and a rollback between image SHAs were both tested."
         ],
         "highlights": [
           "FastAPI with plain, parameterized SQL over four tables.",
@@ -751,6 +763,11 @@
           "url": "https://github.com/Jeysibn/monikey",
           "last_verified": "2026-10-26"
         }
+      },
+      "challenge": {
+        "problem": "Paying a credit card from a bank account looked like a second expense, so monthly spending was counted twice.",
+        "fix": "Card payments are their own table, separate from expenses. A payment lowers the source balance and the card debt without touching spending totals, and SQL tests guard the rule.",
+        "lesson": "Rules that span two tables cannot be enforced by CHECK constraints alone, so the API validates them too."
       }
     },
     {
@@ -758,13 +775,13 @@
       "slug": "noc-report",
       "title": "NOC Report Builder",
       "shortTitle": "NOC Report",
-      "category": "Operations evidence & AI workflow",
+      "category": "Personal project · AI-assisted reporting",
       "status": "Active development",
       "statusLabel": "ACTIVE DEVELOPMENT",
       "repositoryUrl": "https://github.com/Jeysibn/noc-report",
       "preview": {
-        "summary": "A report builder that turns a NOC shift's incidents and evidence into validated web and DOCX reports.",
-        "primaryOutcome": "Report facts and order come from frozen evidence; Claude writes only the narrative analysis.",
+        "summary": "A personal side project that turns a NOC shift's incidents and evidence into checked web and DOCX reports.",
+        "primaryOutcome": "The app derives every report fact from frozen evidence. Claude writes only the narrative.",
         "flow": {
           "label": "frozen evidence → queue → analysis → composition",
           "nodes": [
@@ -784,19 +801,18 @@
         ]
       },
       "details": {
-        "summary": "An actively evolving NOC report builder with React and TypeScript, a FastAPI backend, evidence-aware domain models, a host-side Claude Code Bridge, sandboxed skill execution, and renderer-neutral report documents.",
-        "purpose": "Make operational reporting traceable: evidence is frozen and provenance is preserved, AI is bounded to narrative reasoning, and deterministic application code owns mandatory report facts and composition.",
+        "summary": "A report builder I started on my own time. It uses React and TypeScript, a FastAPI backend, RabbitMQ jobs, and a sandboxed Claude skill runner. The repository contains sample data only, never company data.",
+        "purpose": "Keep operational reports traceable: evidence is frozen, every fact has a source, and AI is limited to writing the narrative.",
         "outcomes": [
-          "The API models shifts, incidents, evidence, OCR, jobs, analysis runs, reports, search, analytics, RBAC, and administration around a frozen report snapshot.",
-          "Transactional outbox rows are committed with jobs before dispatch to RabbitMQ; the host-side bridge consumes jobs and runs Claude skills inside a Docker sandbox.",
-          "The canonical Daily Report keeps Claude's plan narrative-only while Report Composition derives alert/log coverage, ordering, provenance, and required evidence from the frozen snapshot.",
-          "A renderer-neutral ReportDocument feeds both the web preview and DOCX output, so presentation formats share the same composed semantic document."
+          "Jobs and their outbox rows commit in one transaction before dispatch to RabbitMQ, so no job is sent without a durable record.",
+          "A host-side bridge runs each Claude skill in a Docker sandbox, pinned by hash and checked against a schema.",
+          "One renderer-neutral report document feeds both the web preview and the DOCX export."
         ],
         "highlights": [
-          "Covers shifts, incidents, evidence, OCR, reports and analytics.",
+          "Covers shifts, incidents, evidence, OCR, reports, and analytics.",
           "PostgreSQL holds state, MinIO holds evidence, RabbitMQ carries jobs.",
-          "Each AI skill run is pinned by hash and checked against a schema.",
-          "An active engineering project, not a production claim."
+          "Personal project, built on my own time with sample data only.",
+          "In active development, not a production service."
         ],
         "technologies": [
           "React",
@@ -860,7 +876,7 @@
       "knowledge": {
         "purpose": "An evolving NOC report builder that keeps operational evidence traceable while bounding AI to supported narrative reasoning.",
         "status_detail": "Active development project; repository maturity and current limitations should be stated rather than implying production deployment.",
-        "experience_boundary": "Personal engineering project.",
+        "experience_boundary": "Personal project, built on Jerome's own time and not assigned by an employer. The repository contains sample data only.",
         "architecture": {
           "frontend": "React and TypeScript with Vite, Vitest, and Tailwind.",
           "api": "FastAPI routes cover authentication/RBAC, shifts, incidents, evidence, OCR, jobs, analysis, reports, search, analytics, and administration.",
@@ -904,6 +920,11 @@
           "url": "https://github.com/Jeysibn/noc-report",
           "last_verified": "2026-09-15"
         }
+      },
+      "challenge": {
+        "problem": "When the model wrote the whole report, it could drop alerts or cite evidence that did not exist.",
+        "fix": "The app now composes coverage, ordering, and evidence from a frozen snapshot. Claude returns only a narrative plan, and an allow-list rejects any evidence reference it invents.",
+        "lesson": "A queue message should point to frozen evidence rather than copy it."
       }
     }
   ]
