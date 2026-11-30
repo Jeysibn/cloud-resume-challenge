@@ -3,6 +3,7 @@ import type { MouseEvent } from "react";
 import type { ThemeOrigin } from "../hooks";
 import type { ThemePreference } from "../portfolio";
 import { JiMark } from "./hero/Monogram";
+import { VisitorCounter } from "./VisitorCounter";
 
 /**
  * One header destination per numbered section (01-05), in page order. A
@@ -116,7 +117,8 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <p className="footer-brand">JEYSIBN · Jerome Christian Ibon</p>
-      <p>React + TypeScript</p>
+      <VisitorCounter />
+      <p>React + TypeScript · AWS Lambda + DynamoDB</p>
     </footer>
   );
 }

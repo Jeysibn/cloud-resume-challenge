@@ -76,9 +76,9 @@ export function VisitorCounter() {
     <div className="visitor-counter" aria-label="Visitor count">
       <p className="visitor-count" role="status" aria-busy={loading}>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
-        <span>{!configured || error && count === null ? "Recorded visits unavailable" : loading && count === null ? "Loading recorded visits" : count === null ? "Recorded visits unavailable" : `${count.toLocaleString()} recorded visits`}</span>
+        <span>{!configured || error && count === null ? "Visits unavailable" : loading && count === null ? "Loading recorded visits" : count === null ? "Visits unavailable" : `${count.toLocaleString()} recorded visits`}</span>
       </p>
-      {error && <div className="visitor-message" role="alert">The visitor count could not be loaded. <button type="button" className="visitor-text-button" onClick={retryCount}>Retry</button></div>}
+      {error && count === null && <button type="button" className="visitor-text-button" onClick={retryCount}>Retry</button>}
     </div>
   );
 }

@@ -2,13 +2,13 @@
 /* Design tokens. The semantic --color-* tokens are the single source of truth;
    see DESIGN.md. Both themes follow the saved or operating-system preference. */
 :root {
-  --color-bg: #f2efe9;
-  --color-surface: #faf8f4;
-  --color-surface-hover: #e9e5de;
+  --color-bg: #eef0f2;
+  --color-surface: #f8f9fa;
+  --color-surface-hover: #e3e6e9;
   --color-text: #0a0a0a;
-  --color-muted: #55524d;
-  --color-rule: #d9d4cb;
-  --color-rule-strong: #b9b3a7;
+  --color-muted: #50555b;
+  --color-rule: #d5d9de;
+  --color-rule-strong: #b3b9c0;
   --color-strong: #0a0a0a;
   --color-focus: #0a0a0a;
   /* The architecture diagrams are standalone SVG files with their own paper palette. */
@@ -152,18 +152,22 @@ body::after {
   pointer-events: none;
 }
 
-/* Small tracked uppercase labels ------------------------------------------ */
-.section-eyebrow,
-.hero-facts dt,
+/* Small tracked uppercase labels: dates and the footer only ------------------------------------------ */
 .experience-list time,
 .credential-layout time,
-.inspection-dialog header p,
-.site-footer,
-.system-status,
-.contact-copy-status {
+.site-footer {
   font: 500 11px/1.5 var(--body);
   letter-spacing: 0.22em;
   text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Quiet sentence-case labels */
+.hero-facts dt,
+.inspection-dialog header p,
+.system-status,
+.contact-copy-status {
+  font: 500 13px/1.5 var(--body);
   color: var(--color-muted);
 }
 
@@ -332,9 +336,6 @@ body::after {
 .section-heading {
   position: relative;
   margin-bottom: var(--space-heading);
-}
-.section-eyebrow {
-  margin: 0 0 14px;
 }
 .section-heading h2 {
   margin: 0;
@@ -735,6 +736,10 @@ body::after {
   justify-content: center;
   gap: 20px;
   height: 100%;
+}
+/* Side-by-side cards share a row height; pin content to the top so headings line up. */
+.project-list-building .project-copy {
+  justify-content: flex-start;
 }
 .project-list-featured {
   grid-template-columns: 1fr;
@@ -1142,11 +1147,6 @@ body::after {
   flex-direction: column;
   gap: 16px;
   padding: 22px 18px;
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0 9px,
-    color-mix(in srgb, var(--color-text) 3.5%, transparent) 9px 10px
-  );
 }
 .skill-group-head {
   display: grid;
@@ -2717,14 +2717,9 @@ html.theme-switching *::after {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 8px 14px;
-  max-width: min(100%, 620px);
-  margin: clamp(16px, 2.2svh, 24px) auto 0;
+  gap: 4px 10px;
+  margin: 0;
   color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
 }
 .visitor-count {
   display: inline-flex;
@@ -2735,7 +2730,6 @@ html.theme-switching *::after {
   font-weight: 600;
 }
 .visitor-count svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-.visitor-message { flex-basis: 100%; margin: 0; }
 .visitor-counter button:disabled { opacity: 0.6; cursor: default; }
 
 .visitor-button {
