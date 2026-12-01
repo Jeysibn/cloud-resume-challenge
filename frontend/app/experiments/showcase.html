@@ -46,7 +46,7 @@ const nav=document.querySelector("#nav"), chapters=document.querySelector("#chap
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const stops=new Map();
 const theme=document.querySelector("#theme");
-function setTheme(dark){document.documentElement.dataset.theme=dark?"dark":"light";theme.textContent=dark?"Light theme":"Dark theme";document.querySelectorAll("img[data-diagram]").forEach(img=>{img.src=dark?img.dataset.diagram.replace(/\.svg$/,"-dark.svg"):img.dataset.diagram})}
+function setTheme(dark){document.documentElement.dataset.theme=dark?"dark":"light";theme.textContent=dark?"Light theme":"Dark theme";document.querySelectorAll("img[data-diagram]").forEach(img=>{img.src=dark?img.dataset.diagram.replace(/\.svg$/,"-dark.svg"):img.dataset.diagram;const anchor=img.closest("a");if(anchor)anchor.href=img.src})}
 theme.addEventListener("click",()=>setTheme(document.documentElement.dataset.theme!=="dark"));
 setTheme(matchMedia("(prefers-color-scheme: dark)").matches);
 for(const [i,p] of projects.entries()){
@@ -62,7 +62,7 @@ for(const [i,p] of projects.entries()){
   const tabButtons=[];
   function showVisual(n){
     const item=items[n];if(!item)return;visual.replaceChildren();tabButtons.forEach((b,j)=>b.setAttribute("aria-pressed",String(j===n)));
-    const figure=make("figure",photos?"photo":"diagram");const img=make("img");
+    const figure=make("figure",photos?"photo":"diagram");const img=make("img");img.loading="lazy";img.decoding="async";
     if(photos){img.src=item.src;img.alt=item.alt;img.width=item.width;img.height=item.height;figure.append(img,make("figcaption","",item.caption))}
     else{img.dataset.diagram=item.svg;img.src=document.documentElement.dataset.theme==="dark"?item.svg.replace(/\.svg$/,"-dark.svg"):item.svg;img.alt=item.description;const link=make("a");link.href=img.src;link.target="_blank";link.rel="noopener noreferrer";link.setAttribute("aria-label","Open full-size "+item.title);link.append(img);figure.append(link)}
     visual.append(figure);
@@ -79,7 +79,7 @@ for(const [i,p] of projects.entries()){
   function advance(){step=(step+1)%modes[mode].nodes.length;draw()}
   function tick(){if(!running)return;advance();if(step===modes[mode].nodes.length-1){stop();return}timer=setTimeout(tick,1500)}
   const play=button(reduced.matches?"Next step":"Play sequence",()=>{if(reduced.matches){stop();advance();return}if(running){stop();return}step=-1;running=true;play.textContent="Pause";tick()});
-  const next=button("Next step",()=>{stop();advance()});const reset=button("Reset",()=>{stop();step=-1;draw()});controls.append(play,next,reset);
+  const next=button("Step forward",()=>{stop();advance()});const reset=button("Reset",()=>{stop();step=-1;draw()});controls.append(play,next,reset);
   const modeControls=[];
   function selectMode(n){stop();mode=n;step=-1;flow.replaceChildren();nodes=modes[n].nodes.map((label,j)=>{const b=button("",()=>{stop();step=j;draw()});b.append(make("span","",String(j+1).padStart(2,"0")),document.createTextNode(label));flow.append(b);return b});modeControls.forEach((b,j)=>b.setAttribute("aria-pressed",String(n===j)));draw()}
   modes.forEach((m,n)=>{const b=button(m.name,()=>selectMode(n));modeControls.push(b);modeButtons.append(b)});selectMode(0);
