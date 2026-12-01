@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Selected work — exhibition experiment</title>
+<style>
+:root{color-scheme:light;--paper:#eef0f2;--ink:#15191d;--muted:#505963;--line:#bbc2c9;--surface:#fafbfc;--accent:#315a82;--stage:#dfe5ea;--ease:cubic-bezier(.22,1,.36,1);font-family:system-ui,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--paper:#141618;--ink:#f1f0ec;--muted:#b1b7bf;--line:#494e54;--surface:#22262a;--accent:#9dc7ef;--stage:#1d232a}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink)}button,a{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}button[aria-pressed=true]{background:var(--ink);color:var(--paper)}a{text-underline-offset:.25em}img{display:block;max-width:100%;height:auto}
+.shell{max-width:1280px;padding:0 clamp(20px,5vw,72px);margin:auto}.mast{padding:32px 0 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line)}.mast p{margin:0;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}.mast a{font-size:.85rem}.intro{padding:clamp(40px,8vw,110px) 0 38px}.intro h1{font-size:clamp(3.8rem,12vw,10rem);font-weight:650;letter-spacing:-.095em;line-height:.85;margin:0 0 24px}.intro p{max-width:58ch;color:var(--muted);line-height:1.6}.nav{position:sticky;top:0;z-index:4;background:var(--paper);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow:auto;padding:12px 0;scrollbar-width:thin}.nav a{flex:0 0 auto;padding:10px 14px;text-decoration:none;border:1px solid transparent;font-size:.85rem;white-space:nowrap}.nav a[aria-current=true]{border-color:var(--ink);font-weight:650}
+.chapter{padding:clamp(46px,8vw,110px) 0;border-bottom:1px solid var(--line);scroll-margin-top:66px}.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.index{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted)}.chapter h2{font-size:clamp(2.2rem,6.5vw,5.9rem);line-height:.95;letter-spacing:-.06em;font-weight:600;margin:14px 0 22px;max-width:19ch}.chapter .lead{color:var(--muted);max-width:72ch;line-height:1.5;margin:0 0 28px}.stage{background:var(--stage);border:1px solid var(--line);padding:clamp(14px,3vw,38px);min-width:0;overflow:hidden;position:relative}.stage-top,.stage-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.stage-top{margin-bottom:20px}.stage-top span,.stage-bottom span{font-size:.78rem;color:var(--muted)}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button,.step-button,.theme{border:1px solid var(--line);background:transparent;padding:10px 13px;font-size:.84rem;min-height:44px}.tools button:hover,.step-button:hover,.theme:hover{border-color:var(--ink)}.diagram{min-height:180px;display:grid;place-items:center;background:var(--surface);padding:12px;margin-bottom:20px}.diagram img{width:100%;max-height:420px;object-fit:contain}.diagram img,.photo img{animation:arrive .55s var(--ease) both}.photo{margin:0 auto 20px;max-width:1000px}.photo img{width:100%;max-height:620px;object-fit:contain;background:var(--surface);border:1px solid var(--line)}.photo figcaption{font-size:.83rem;color:var(--muted);padding:12px 0;line-height:1.5}
+.trace{border-top:1px solid var(--line);padding-top:18px;margin-top:22px}.trace-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.trace-head h3{font-size:1.1rem;margin:0}.trace-head p{font-size:.8rem;color:var(--muted);margin:6px 0}.flow{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin:20px 0}.flow button{position:relative;flex:1 1 106px;min-height:82px;min-width:0;text-align:left;border:1px solid var(--line);background:var(--surface);padding:14px 12px;transition:transform .35s var(--ease),border-color .25s,background .25s}.flow button span{display:block;font-size:.72rem;margin-bottom:12px;color:var(--muted)}.flow button.active{border:2px solid var(--accent);background:var(--paper);transform:translateY(-5px)}.flow button.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);animation:signal 1.1s var(--ease) both}.flow button.done{border-color:var(--accent)}.flow button:hover{border-color:var(--accent)}.readout{min-height:70px;border-left:2px solid var(--accent);padding:3px 0 3px 15px;line-height:1.5}.readout strong{display:block}.readout p{margin:5px 0;color:var(--muted);font-size:.91rem}.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:24px}.foot span{font-size:.8rem;color:var(--muted)}.foot a{font-weight:650}.chapter.entered h2{animation:reveal .8s var(--ease) both}.chapter.entered .stage{animation:arrive .75s var(--ease) both}.outro{padding:50px 0;color:var(--muted);font-size:.85rem;line-height:1.6}
+@keyframes reveal{from{clip-path:inset(0 0 100% 0);transform:translateY(14px)}to{clip-path:inset(0);transform:translateY(0)}}@keyframes arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes signal{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+@media(max-width:600px){.mast{align-items:flex-start}.flow button{flex-basis:42%}.diagram{padding:4px;min-height:120px}.stage{padding:12px}.chapter h2{font-size:clamp(2.2rem,11vw,4rem)}.nav a{padding:10px}.intro h1{font-size:clamp(3.4rem,16vw,6rem)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;transform:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="mast"><p>JEYSIBN / Work lab</p><div class="tools"><a href="/">Original portfolio</a><button class="theme" id="theme" type="button">Dark theme</button></div></header>
+<div class="intro"><h1>Selected<br>work.</h1><p>Four systems, four ways to explore them. A local design experiment: all workflows are illustrative, not live infrastructure operations.</p></div>
+<nav class="nav" id="nav" aria-label="Project index"></nav>
+<div id="chapters"></div>
+<p class="outro">Experimental preview only. Architecture and screenshots are drawn from the portfolio's existing project catalog. No visitor registration, analytics, cloud calls or deployments are initiated by this page.</p>
+</main>
+<script type="module">
+import { projects } from "../src/portfolio.ts";
+const specs = {
+  "aws-cloud-resume-challenge": {short:"AWS", title:"A request, traced.", modes:[
+    {name:"Visitor counter",nodes:["Browser","API Gateway","Lambda","DynamoDB"],notes:["A browser submits a visit registration; static assets use the separate CloudFront and private S3 path.","The HTTP API invokes the Python function.","The function validates the browser identifier and applies the counting rules.","Private browser history and the aggregate are updated atomically."]},
+    {name:"Website delivery",nodes:["Browser","CloudFront","OAC","Private S3"],notes:["The browser requests the portfolio over HTTPS.","CloudFront serves the cached object or requests the origin.","Origin Access Control authorizes CloudFront's request to the private origin.","S3 supplies the static build; it is not a public website bucket."]},
+    {name:"Frontend release",nodes:["PR checks","Merge","Manual workflow","OIDC","S3 / CloudFront"],notes:["Typecheck, lint, tests and build validate the change.","Reviewed changes merge to main.","An operator starts the release workflow.","Short-lived credentials authorize the AWS deployment.","The build is uploaded and CloudFront invalidated."]}]},
+  "homelab-gitops": {short:"Homelab",title:"Infrastructure in motion.",modes:[
+    {name:"Provision & reconcile",nodes:["Terraform","Proxmox","Ubuntu VM","k3s / Calico","Argo CD","Workloads"],notes:["Infrastructure configuration describes the lab.","The hypervisor hosts the virtual machine.","Ubuntu provides the node operating system.","The single-node Kubernetes environment runs workloads.","Argo CD reconciles reviewed desired state.","Applications run in the lab; this is not a high-availability cluster."]},
+    {name:"LAN request",nodes:["LAN client","Pi-hole / Unbound","MetalLB / Traefik","k3s workloads"],notes:["A client on the trusted LAN accesses a service.","Local DNS resolves the service name.","Load balancing and ingress route traffic.","The Kubernetes workload receives the request."]}]},
+  "monikey": {short:"MoniKey",title:"From code to product.",modes:[
+    {name:"Release promotion",nodes:["Commit","CI / GHCR","Verify","Backup","GitOps PR","Argo CD"],notes:["Application code is committed.","CI validates and publishes SHA-tagged images.","The release workflow rechecks provenance and image manifests.","A database backup gates promotion.","Reviewed deployment manifests reference the exact images.","Argo CD reconciles the approved change."]}]},
+  "noc-report": {short:"NOC Report",title:"Evidence into a report.",modes:[
+    {name:"Report pipeline",nodes:["Frozen evidence","Job + outbox","RabbitMQ","Bridge / sandbox","Composition","Report"],notes:["A frozen snapshot establishes the evidence boundary.","The job and outbox event are committed together.","The queue carries references, not evidence bytes.","A bounded AI runner returns validated narrative output.","Application-owned composition determines report facts and ordering.","The semantic document feeds the web preview and DOCX output."]}]}
+};
+const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+function button(text,action,cls=""){const b=make("button",cls,text);b.type="button";b.addEventListener("click",action);return b}
+const nav=document.querySelector("#nav"), chapters=document.querySelector("#chapters");
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const stops=new Map();
+const theme=document.querySelector("#theme");
+function setTheme(dark){document.documentElement.dataset.theme=dark?"dark":"light";theme.textContent=dark?"Light theme":"Dark theme";document.querySelectorAll("img[data-diagram]").forEach(img=>{img.src=dark?img.dataset.diagram.replace(/\.svg$/,"-dark.svg"):img.dataset.diagram})}
+theme.addEventListener("click",()=>setTheme(document.documentElement.dataset.theme!=="dark"));
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches);
+for(const [i,p] of projects.entries()){
+  const s=specs[p.id];if(!s)continue;
+  const chapter=make("section","chapter");chapter.id=p.slug;
+  const jump=make("a","",String(i+1).padStart(2,"0")+" / "+s.short);jump.href="#"+p.slug;nav.append(jump);
+  const head=make("div","head");head.append(make("span","index",String(i+1).padStart(2,"0")+" / "+p.title),make("span","index",p.status));chapter.append(head,make("h2","",s.title),make("p","lead",p.preview.summary));
+  const stage=make("div","stage"), top=make("div","stage-top"), tabs=make("div","tools"), visual=make("div");
+  const shots=p.caseStudy?.screenshots||[];
+  const items=p.id==="monikey"&&shots.length?shots:p.architecture.diagrams;
+  const photos=p.id==="monikey"&&shots.length>0;
+  top.append(make("span","",photos?"Application views / sample data":"Architecture explorer"),tabs);stage.append(top,visual);
+  const tabButtons=[];
+  function showVisual(n){
+    const item=items[n];if(!item)return;visual.replaceChildren();tabButtons.forEach((b,j)=>b.setAttribute("aria-pressed",String(j===n)));
+    const figure=make("figure",photos?"photo":"diagram");const img=make("img");
+    if(photos){img.src=item.src;img.alt=item.alt;img.width=item.width;img.height=item.height;figure.append(img,make("figcaption","",item.caption))}
+    else{img.dataset.diagram=item.svg;img.src=document.documentElement.dataset.theme==="dark"?item.svg.replace(/\.svg$/,"-dark.svg"):item.svg;img.alt=item.description;const link=make("a");link.href=img.src;link.target="_blank";link.rel="noopener noreferrer";link.setAttribute("aria-label","Open full-size "+item.title);link.append(img);figure.append(link)}
+    visual.append(figure);
+  }
+  items.forEach((item,n)=>{const b=button(photos?"View "+(n+1):item.title,()=>showVisual(n));tabButtons.push(b);tabs.append(b)});showVisual(0);
+  const trace=make("div","trace"), traceHead=make("div","trace-head"), traceLabel=make("div"), controls=make("div","tools"), modeButtons=make("div","tools"), flow=make("div","flow"), readout=make("div","readout");
+  traceLabel.append(make("h3","","Explore a workflow"),make("p","","Illustrative simulation · select a step or play the sequence"));traceHead.append(traceLabel,controls);readout.setAttribute("aria-live","polite");
+  let mode=0,step=-1,timer=null,running=false;const modes=s.modes;let nodes=[];
+  function stop(){if(timer!==null)clearTimeout(timer);timer=null;running=false;play.textContent=reduced.matches?"Next step":"Play sequence"}
+  function draw(){
+    nodes.forEach((b,j)=>{b.classList.toggle("active",j===step);b.classList.toggle("done",j<step);b.setAttribute("aria-pressed",String(j===step))});
+    readout.replaceChildren(make("strong","",step<0?"Ready to explore":modes[mode].nodes[step]),make("p","",step<0?"Choose a step to inspect its role in the system.":modes[mode].notes[step]));
+  }
+  function advance(){step=(step+1)%modes[mode].nodes.length;draw()}
+  function tick(){if(!running)return;advance();if(step===modes[mode].nodes.length-1){stop();return}timer=setTimeout(tick,1500)}
+  const play=button(reduced.matches?"Next step":"Play sequence",()=>{if(reduced.matches){stop();advance();return}if(running){stop();return}step=-1;running=true;play.textContent="Pause";tick()});
+  const next=button("Next step",()=>{stop();advance()});const reset=button("Reset",()=>{stop();step=-1;draw()});controls.append(play,next,reset);
+  const modeControls=[];
+  function selectMode(n){stop();mode=n;step=-1;flow.replaceChildren();nodes=modes[n].nodes.map((label,j)=>{const b=button("",()=>{stop();step=j;draw()});b.append(make("span","",String(j+1).padStart(2,"0")),document.createTextNode(label));flow.append(b);return b});modeControls.forEach((b,j)=>b.setAttribute("aria-pressed",String(n===j)));draw()}
+  modes.forEach((m,n)=>{const b=button(m.name,()=>selectMode(n));modeControls.push(b);modeButtons.append(b)});selectMode(0);
+  trace.append(traceHead,modeButtons,flow,readout);stage.append(trace);chapter.append(stage);
+  const foot=make("div","foot");foot.append(make("span","",p.preview.technologies.join(" / ")));const link=make("a","","Read project overview ↗");link.href="/projects/"+p.slug;foot.append(link);chapter.append(foot);chapters.append(chapter);stops.set(chapter,stop);
+}
+if("IntersectionObserver" in window){
+ const reveal=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add("entered");else stops.get(e.target)?.()})},{threshold:0.05});document.querySelectorAll(".chapter").forEach(e=>reveal.observe(e));
+ const current=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){nav.querySelectorAll("a").forEach(a=>a.setAttribute("aria-current",String(a.hash==="#"+e.target.id)))}})},{rootMargin:"-20% 0px -55% 0px"});document.querySelectorAll(".chapter").forEach(e=>current.observe(e));
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stops.forEach(stop=>stop())});
+reduced.addEventListener("change",()=>stops.forEach(stop=>stop()));
+</script>
+</body>
+</html>
