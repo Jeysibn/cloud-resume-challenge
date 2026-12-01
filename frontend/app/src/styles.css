@@ -116,8 +116,8 @@ a {
   outline-offset: 4px;
 }
 ::selection {
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: var(--aqua);
+  color: #0a0a0a;
 }
 ::-webkit-scrollbar {
   width: 10px;
@@ -357,7 +357,7 @@ body::after {
   right: 0;
   bottom: -0.05em;
   font: 700 clamp(3.5rem, 9vw, 7rem)/0.8 var(--display);
-  color: color-mix(in srgb, var(--color-text) 9%, transparent);
+  color: color-mix(in srgb, var(--aqua) 60%, transparent);
   pointer-events: none;
 }
 @media (max-width: 600px) {
@@ -394,7 +394,7 @@ body::after {
   --mono-rim-line: rgba(255, 255, 255, 0.6);
   --mono-grain: 0.16;
   /* Status signal (availability, current role): steel, not neon. */
-  --signal: #3d4c5c;
+  --signal: var(--aqua);
   --mono-glass: 0.7;
   --mono-sweep: rgba(255, 255, 255, 0.85);
   --mono-shadow: drop-shadow(0 18px 22px rgba(40, 44, 50, 0.16)) drop-shadow(0 3px 4px rgba(40, 44, 50, 0.12));
@@ -416,7 +416,7 @@ body::after {
   --mono-bevel: rgba(0, 0, 0, 0.6);
   --mono-rim-line: rgba(196, 212, 228, 0.45);
   --mono-grain: 0.22;
-  --signal: #a9b6c3;
+  --signal: var(--aqua);
   --mono-glass: 0.85;
   --mono-sweep: rgba(214, 228, 242, 0.42);
   --mono-shadow: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.6)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
@@ -3040,4 +3040,57 @@ p.project-tech span {
     z-index: 2;
     margin: 0;
   }
+}
+
+/* Accent (the 10%) on the rest of the site --------------------------------
+   Aqua marks status and position only: the current section, the current role,
+   availability, project status and link underlines. It is never a text colour
+   and never a button hover (hover states stick after a tap on touch screens). */
+.site-nav a::after {
+  height: 3px;
+  bottom: -11px;
+  background: var(--aqua);
+  opacity: 0;
+}
+.site-nav a:hover::after {
+  opacity: 0.7;
+}
+.site-nav a[aria-current="location"]::after {
+  opacity: 1;
+}
+.is-current .experience-node,
+.availability-dot {
+  box-sizing: border-box;
+  border: 1.5px solid var(--color-text);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--aqua) 45%, transparent);
+}
+.experience-now {
+  border-color: var(--color-text);
+  background: var(--aqua);
+  color: #0a0a0a;
+}
+.project-status::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border: 1px solid var(--color-text);
+  border-radius: 50%;
+  background: var(--aqua);
+}
+.text-link,
+.project-link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--aqua);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+@media (hover: hover) {
+  .skill-chip:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--aqua) 30%, var(--color-bg));
+  }
+}
+.case-verification {
+  border-left-color: var(--aqua);
 }
