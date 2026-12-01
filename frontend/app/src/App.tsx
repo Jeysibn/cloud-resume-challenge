@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { navigation } from "./portfolio";
 import { useActiveSection, useScrollReveal, useTheme } from "./hooks";
 import { useLegacyHashRedirect } from "./legacyHash";
@@ -16,6 +16,9 @@ import { SkillDialog } from "./components/Dialogs";
 import { CaseStudyPage, ProjectNotFound } from "./components/projects/CaseStudyPage";
 import type { SkillSelection } from "./components/capabilities/SkillGroups";
 import { legacyRedirect, routeFromLocation } from "./projectNavigation";
+
+/** The interactive models load only on /projects/<slug>/explore, so overview pages stay light. */
+const ExplorePage = lazy(() => import("./components/projects/explore/ExplorePage"));
 
 /** Old `?project=` links and aliased slugs land on the canonical case study URL. */
 function currentRoute() {
@@ -79,6 +82,15 @@ export default function App() {
     return (
       <CaseStudyShell>
         <CaseStudyPage key={route.project.slug} project={route.project} />
+      </CaseStudyShell>
+    );
+  }
+  if (route.kind === "explore") {
+    return (
+      <CaseStudyShell>
+        <Suspense fallback={<p className="case-lead" role="status">Loading the walkthrough…</p>}>
+          <ExplorePage key={route.project.slug} project={route.project} />
+        </Suspense>
       </CaseStudyShell>
     );
   }

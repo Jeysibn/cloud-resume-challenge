@@ -16,6 +16,17 @@ Every project on the portfolio comes from one place: the `projects` array in [`c
 
 A project page is a one-screen summary: intro, the draw.io diagrams, a few highlights, one short engineering challenge and a link to the repository. Detailed documentation belongs in the project's own repository, not here.
 
+## Explore pages (opt-in interactive walkthroughs)
+
+A project with `"explorable": true` gets a second page at `/projects/<slug>/explore`. The project page links to it with one quiet "Explore how it works" button beside the diagram; nothing links to it from the homepage cards, so visitors only reach it from inside a project.
+
+- The page opens on a guided tour (Back / Next, arrow keys) and offers "Free explore", the full interactive model. Both are illustrative simulations that run in the browser and make no requests.
+- The models live in [`frontend/app/src/components/projects/explore/`](../frontend/app/src/components/projects/explore): `*.data.ts` holds each project's layout, steps and node descriptions, `*.tsx` the interactive scene, `registry.ts` maps project id to scene and tour. A project must have an entry in `registry.ts` to set `explorable`; a unit test enforces both directions.
+- Model content must match the real architecture (the `.drawio` sources and `project-content-verification.md`). Use fictional data only and say so on the page.
+- The explore code is a lazy chunk (`ExplorePage-*.js`), so overview pages and the 180 KiB budget on `index-*.js` are unaffected.
+- Static metadata: `generate-case-pages.mjs` also writes `dist/projects/<slug>/explore.html` (title "How <short title> works"), and `npm run test:metadata` checks it. The deploy workflow uploads it to the extensionless key `projects/<slug>/explore`.
+- Aliased slugs and `.html` variants redirect to the canonical explore URL like project pages do.
+
 ## Diagrams (draw.io)
 
 Card and page visuals are the draw.io diagrams in [`diagrams/`](../diagrams). Edit the `.drawio` source, run `diagrams/export.sh` (it exports light and dark SVGs into `frontend/app/public/architecture/`), and list each one in the project's `architecture.diagrams` (`title`, `svg`, `description`, `summary`). Each diagram becomes a tab. `description` is used as the image alt text and the caption. Diagram content must match the real configuration (Terraform, workflows, source).
@@ -61,3 +72,7 @@ npm test -- --run          # unit: routing, cards, overview page, diagram tabs
 npm run build && npm run test:metadata   # static case-study metadata
 PLAYWRIGHT_SKIP_BUILD=1 npm run test:ui  # browser: navigation, back/forward, legacy links, axe
 ```
+
+## Accent colour
+
+`--aqua` (`#85CED1`, PANTONE 14-4812 Aqua Splash, Color of the Year 2027) in `styles.css` is the single accent in a 70 / 20 / 10 scheme: neutral surfaces, ink, accent. It is a light colour, so it is only used as a fill or highlight with ink text and outlines, never as text. Today it appears on the explore entry button and inside the explore pages. The hex is the value commonly published for the TCX swatch; Pantone's own page could not be read automatically, so verify against a swatch or Pantone's colour finder before any print use. See `docs/experiments/engineering-exhibition/COLOR.md` on the experiment branch for the full note.

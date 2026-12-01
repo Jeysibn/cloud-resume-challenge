@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Project } from "../../portfolio";
 import { profile, projects } from "../../portfolio";
-import { caseStudyPath } from "../../projectNavigation";
+import { caseStudyPath, explorePath } from "../../projectNavigation";
 import { Arrow } from "../Arrow";
 import { ProjectVisual } from "./ProjectVisual";
 
@@ -62,7 +62,14 @@ export function CaseStudyPage({ project }: { project: Project }) {
       </header>
 
       <section className="case-showcase" aria-label={`${project.title} architecture`}>
-        <ProjectVisual project={project} />
+        <div className="case-visual">
+          <ProjectVisual project={project} />
+          {project.explorable ? (
+            <a className="explore-btn" href={explorePath(project)}>
+              <span className="explore-dot" aria-hidden="true" />Explore how it works <Arrow dir="right" />
+            </a>
+          ) : null}
+        </div>
       </section>
 
       {shots.length ? (

@@ -37,6 +37,11 @@
   --space-heading: clamp(40px, 4vw, 56px);
 
   --motion-fast: 180ms;
+  /* 70/20/10: neutral surfaces, ink, then one accent. PANTONE 14-4812 Aqua Splash
+     (Color of the Year 2027), #85CED1 as commonly published for the TCX swatch;
+     verify against a physical swatch for print. A light colour: used only as a
+     fill or highlight with ink text and outlines, never as text. */
+  --aqua: #85CED1;
   --motion-medium: 420ms;
   --motion-enter: 650ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -2991,4 +2996,48 @@ p.project-tech span {
   display: grid;
   gap: 16px;
   margin: 0;
+}
+
+/* Entry to the opt-in interactive page, beside the diagram it explains ------- */
+.case-visual {
+  position: relative;
+}
+.explore-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 16px 0 0;
+  padding: 0 18px;
+  border: 1px solid var(--color-strong);
+  border-radius: 999px;
+  background: var(--aqua);
+  color: #0a0a0a;
+  font: 600 12px/1 var(--body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+.explore-btn:hover {
+  background: var(--color-strong);
+  color: var(--color-bg);
+}
+.explore-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0a0a0a;
+}
+.explore-btn:hover .explore-dot {
+  background: var(--aqua);
+}
+@media (min-width: 1000px) {
+  .explore-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 2;
+    margin: 0;
+  }
 }

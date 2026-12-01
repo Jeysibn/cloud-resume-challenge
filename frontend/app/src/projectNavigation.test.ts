@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { projects } from "./portfolio";
-import { caseStudyPath, legacyRedirect, routeFromLocation } from "./projectNavigation";
+import { caseStudyPath, explorePath, legacyRedirect, routeFromLocation } from "./projectNavigation";
 
 describe("project routing", () => {
   it("resolves every published project to its own case study path", () => {
@@ -26,5 +26,21 @@ describe("project routing", () => {
     expect(legacyRedirect("/projects/monikey.html", "")).toBe("/projects/monikey");
     expect(legacyRedirect("/", "?project=not-a-project")).toBeNull();
     expect(legacyRedirect("/projects/monikey", "")).toBeNull();
+  });
+
+  it("resolves /projects/<slug>/explore only for projects that opt in", () => {
+    for (const project of projects) {
+      const route = routeFromLocation(explorePath(project));
+      expect(route).toEqual(project.explorable ? { kind: "explore", project } : { kind: "not-found", slug: project.slug });
+      if (project.explorable) expect(routeFromLocation(`${explorePath(project)}/`)).toEqual(route);
+    }
+    expect(routeFromLocation("/projects/not-a-project/explore")).toEqual({ kind: "not-found", slug: "not-a-project" });
+    expect(routeFromLocation("/projects/monikey/explore/extra")).toEqual({ kind: "home" });
+  });
+
+  it("canonicalises aliased and .html explore URLs", () => {
+    expect(legacyRedirect("/projects/cloud-portfolio/explore", "")).toBe("/projects/aws-cloud-resume-challenge/explore");
+    expect(legacyRedirect("/projects/monikey/explore.html", "")).toBe("/projects/monikey/explore");
+    expect(legacyRedirect("/projects/monikey/explore", "")).toBeNull();
   });
 });

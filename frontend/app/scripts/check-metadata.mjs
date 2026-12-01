@@ -39,3 +39,19 @@ for (const project of content.projects) {
   for (const script of page.querySelectorAll("script[src]")) assert.match(script.getAttribute("src"), /^\//);
 }
 console.log(`Case study metadata passed for ${content.projects.length} projects.`);
+
+// Explore pages (opt-in interactive pages) carry their own static metadata too.
+let exploreCount = 0;
+for (const project of content.projects.filter((item) => item.explorable)) {
+  const page = new JSDOM(readFileSync(new URL(`../dist/projects/${project.slug}/explore.html`, import.meta.url), "utf8")).window.document;
+  const url = `${base}projects/${project.slug}/explore`;
+  assert.equal(page.querySelector('link[rel="canonical"]').getAttribute("href"), url);
+  assert.equal(page.querySelector('meta[property="og:url"]').content, url);
+  assert.match(page.title, new RegExp(`^How ${project.shortTitle} works`));
+  assert.ok(page.querySelector('meta[name="description"]').content.includes("interactive"));
+  assert.equal(page.querySelector('meta[property="og:image"]').content, `${base}social-preview.png`);
+  for (const script of page.querySelectorAll("script[src]")) assert.match(script.getAttribute("src"), /^\//);
+  exploreCount += 1;
+}
+assert.ok(exploreCount > 0, "No explore pages were generated.");
+console.log(`Explore page metadata passed for ${exploreCount} projects.`);

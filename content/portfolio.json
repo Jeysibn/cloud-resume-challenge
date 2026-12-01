@@ -207,6 +207,7 @@
   "projects": [
     {
       "id": "aws-cloud-resume-challenge",
+      "explorable": true,
       "slug": "aws-cloud-resume-challenge",
       "title": "AWS Cloud Resume Challenge",
       "shortTitle": "AWS Cloud Resume",
@@ -454,6 +455,7 @@
     },
     {
       "id": "homelab-gitops",
+      "explorable": true,
       "slug": "homelab-gitops",
       "title": "Homelab GitOps Environment",
       "shortTitle": "Homelab GitOps",
@@ -663,6 +665,7 @@
     },
     {
       "id": "monikey",
+      "explorable": true,
       "slug": "monikey",
       "title": "MoniKey",
       "shortTitle": "MoniKey",
@@ -912,6 +915,7 @@
     },
     {
       "id": "noc-report",
+      "explorable": true,
       "slug": "noc-report",
       "title": "NOC Report Builder",
       "shortTitle": "NOC Report",
