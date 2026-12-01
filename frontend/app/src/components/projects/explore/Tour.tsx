@@ -76,7 +76,7 @@ export default function Tour({ tour }: { tour: ExploreDef["tour"] }) {
     return () => cancelAnimationFrame(id);
   }, [i, narrow, reduced, steps, n]);
 
-  // At the end every step reads as done and nothing is live: no aqua node, edge or packet.
+  // At the end every step reads as done and nothing is live: no highlighted node, edge or packet.
   const view: TraceView = done ? { index: n, local: 0, idle: false } : viewAt(scrubPos(Math.max(0, shown) < 0.0005 && i < 0 ? 0 : shown, n));
   const step = i >= 0 && i < n ? steps[i] : null;
   const layout = narrow ? layouts.narrow : layouts.wide;

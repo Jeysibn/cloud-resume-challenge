@@ -37,13 +37,6 @@
   --space-heading: clamp(40px, 4vw, 56px);
 
   --motion-fast: 180ms;
-  /* 60 / 30 / 10: 60% neutral surfaces, 30% ink and structure, 10% aqua.
-     Aqua marks only where the eye should go: the one main call-to-action per
-     screen, the live point in an explore diagram, and the contact email.
-     PANTONE 14-4812 Aqua Splash (Color of the Year 2027), #85CED1 as commonly
-     published for the TCX swatch; verify against a swatch for print. It is a
-     light colour: fill only, with ink text and outline, never as text. */
-  --aqua: #85CED1;
   --motion-medium: 420ms;
   --motion-enter: 650ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -3061,7 +3054,7 @@ p.project-tech span {
   min-width: min(100%, max-content);
 }
 
-/* Entry to the opt-in interactive page (one of the 10% focus points) -------- */
+/* Entry to the opt-in interactive page -------------------------------------- */
 .explore-btn {
   display: inline-flex;
   flex: 0 0 auto;
@@ -3072,8 +3065,8 @@ p.project-tech span {
   padding: 0 20px;
   border: 1px solid var(--color-strong);
   border-radius: 999px;
-  background: var(--aqua);
-  color: #0a0a0a;
+  background: var(--color-strong);
+  color: var(--color-bg);
   font: 600 12px/1 var(--body);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -3082,8 +3075,7 @@ p.project-tech span {
   transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 .explore-btn:hover {
-  background: var(--color-strong);
-  color: var(--color-bg);
+  background: color-mix(in srgb, var(--color-strong) 85%, var(--color-bg));
 }
 @media (max-width: 700px) {
   .explore-btn {
@@ -3091,25 +3083,6 @@ p.project-tech span {
     justify-content: center;
     margin-left: 0;
   }
-}
-
-/* The 10%: focus only ------------------------------------------------------ */
-.hero-actions .action-primary,
-.contact-actions .action-primary {
-  border-color: var(--color-strong);
-  background: var(--aqua);
-  color: #0a0a0a;
-}
-.hero-actions .action-primary:hover,
-.contact-actions .action-primary:hover {
-  background: var(--color-strong);
-  color: var(--color-bg);
-}
-.contact-email {
-  text-decoration-line: underline;
-  text-decoration-color: var(--aqua);
-  text-decoration-thickness: 0.14em;
-  text-underline-offset: 0.12em;
 }
 
 /* Phones: small labels and tap targets --------------------------------------- */

@@ -73,12 +73,6 @@ npm run build && npm run test:metadata   # static case-study metadata
 PLAYWRIGHT_SKIP_BUILD=1 npm run test:ui  # browser: navigation, back/forward, legacy links, axe
 ```
 
-## Accent colour: 60 / 30 / 10
+## Colour: monochrome
 
-60% neutral surfaces, 30% ink and structure (text, outlines, dark buttons), 10% accent. The accent is `--aqua` (`#85CED1`, PANTONE 14-4812 Aqua Splash, Color of the Year 2027) in `styles.css`, and it marks **only where the visitor should look**:
-
-- the one main call-to-action per screen: "View work" (hero), "Explore how it works" (project page), Start / Next / Restart (guided tour), "Send email" (contact);
-- the live point of an explore diagram: the node the flow is on, the edge being travelled and the moving packet (a selected layer in the homelab layer view);
-- the contact email (an aqua underline).
-
-Nothing else uses it: no decorative numerals, status dots, link underlines, hovers, selected tabs or lists. Aqua is a light colour, so it is always a fill or band with ink text and outline, never text. The hex is the value commonly published for the TCX swatch; Pantone's own page could not be read automatically, so verify against a swatch or Pantone's colour finder before print use.
+The site uses neutral surfaces and ink only; there is no accent colour. Emphasis comes from weight, inversion and position: the main call-to-action on a screen is the solid ink pill (`action-primary`, `.explore-btn`, the tour's Start / Next), and the live point of an explore diagram is an inverted node (ink fill, background-coloured label) with a heavier ink path and packet. An inspected node gets a heavy outline instead, so it never reads as the live point. Error states use the existing danger colour.

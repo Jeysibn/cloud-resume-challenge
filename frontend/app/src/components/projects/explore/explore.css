@@ -1,9 +1,6 @@
 /* Explore pages. Loaded only with the lazy explore chunk.
-   Colour roles follow the site's 60/30/10 rule (src/styles.css): neutral
-   surfaces, ink for every outline, label and stroke, and --aqua only for the
-   live point of a diagram (active node, edge being travelled, moving packet)
-   and the guided tour's one call to action. Aqua is a light colour: always a
-   fill with ink text and outline, never text. */
+   Monochrome like the rest of the site: neutral surfaces and ink only. The live
+   point of a diagram is shown by inversion and weight, not colour. */
 .explore {
   --surface: var(--color-surface);
   --surface-2: var(--color-surface-hover);
@@ -28,8 +25,6 @@
 .explore .btn-primary { background: var(--color-strong); border-color: var(--color-strong); color: var(--bg); }
 .explore .btn-primary:hover { background: color-mix(in srgb, var(--color-strong) 85%, var(--bg)); }
 .explore .btn:disabled { opacity: .4; cursor: default; }
-/* The guided tour's call to action (Start / Next / Finish / Restart) is the aqua 10%. */
-.explore .tour-nav .btn-primary { background: var(--aqua); border-color: var(--color-strong); color: #0a0a0a; }
 .explore .tour-nav .btn-primary:hover { background: var(--color-strong); color: var(--bg); }
 
 /* ---- control groups: a caption beside a joined segmented control ---- */
@@ -87,7 +82,7 @@
 .dg-arrow { fill: var(--edge); }
 .dg-arrow-lit { fill: var(--ink); }
 .dg-lit { fill: none; stroke: none; stroke-linejoin: round; }
-.dg-lit.is-live { stroke: var(--aqua); stroke-width: 8; stroke-linecap: round; }
+.dg-lit.is-live { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
 .dg-lit-core { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
 .dg-edge-label { font: 500 11px var(--body); fill: var(--muted); }
 .dg-node { transition: opacity .3s; }
@@ -103,14 +98,13 @@
 .dg-node:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 .dg-node[role="button"]:hover rect { stroke: var(--ink); stroke-width: 2.6; }
 .dg-node[role="button"]:not(.is-active):not(.is-selected):hover rect { fill: color-mix(in srgb, var(--ink) 9%, var(--surface)); }
-/* Live point: aqua fill, ink outline and label. */
-.dg-node.is-active rect { fill: var(--aqua); stroke: var(--ink); stroke-width: 2.4; }
-.dg-node.is-active .dg-label, .dg-node.is-active .dg-sub { fill: #0a0a0a; }
-/* Inspected node: ink fill, background-coloured label. */
-.dg-node.is-selected rect { fill: var(--ink); stroke: var(--ink); stroke-width: 2.4; }
-.dg-node.is-selected .dg-label, .dg-node.is-selected .dg-sub { fill: var(--bg); }
+/* Live point: inverted (ink fill, background-coloured label). */
+.dg-node.is-active rect { fill: var(--ink); stroke: var(--ink); stroke-width: 2.4; }
+.dg-node.is-active .dg-label, .dg-node.is-active .dg-sub { fill: var(--bg); }
+/* Inspected node: heavy outline, so it never looks like the live point. */
+.dg-node.is-selected rect { stroke: var(--ink); stroke-width: 4; }
 .dg-node.is-failed rect { fill: var(--surface); stroke: var(--danger); stroke-width: 3.5; }
-.dg-packet { fill: var(--aqua); stroke: var(--ink); stroke-width: 2.5; }
+.dg-packet { fill: var(--ink); stroke: var(--bg); stroke-width: 3; }
 .dg-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .dg-legend span { display: inline-flex; align-items: center; }
 .lg-store { display: inline-block; width: 14px; height: 10px; margin-right: 6px; background: var(--store-fill); border: 1.4px solid var(--ink); }
