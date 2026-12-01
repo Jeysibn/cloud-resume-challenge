@@ -66,7 +66,7 @@ export function CaseStudyPage({ project }: { project: Project }) {
           <ProjectVisual project={project} />
           {project.explorable ? (
             <a className="explore-btn" href={explorePath(project)}>
-              <span className="explore-dot" aria-hidden="true" />Explore how it works <Arrow dir="right" />
+              Explore how it works <Arrow dir="right" />
             </a>
           ) : null}
         </div>

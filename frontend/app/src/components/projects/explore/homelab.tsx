@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { GROUPS, PLATES, gitopsLayouts, gitopsSteps, homelabTopology, requestSteps, topoDetails } from "./homelab.data";
 import TracedDiagram from "./TracedDiagram";
 import { useReducedMotion } from "./hooks";
-import { Segmented } from "./Segmented";
+import { Segmented, Toggle } from "./Segmented";
 
 function Cluster({ index, local }: { index: number; local: number }) {
   const reduced = useReducedMotion();
@@ -100,13 +100,10 @@ export default function HomelabScene() {
   return (
     <div className="scene">
       <div className="scene-modes">
-        <Segmented label="Homelab view" value={mode} onChange={setMode}
+        <Segmented label="Homelab view" title="View" value={mode} onChange={setMode}
           options={[{ id: "topology", label: "Network trace" }, { id: "layers", label: "Layers" }, { id: "gitops", label: "GitOps" }]} />
         {mode === "gitops" && (
-          <label className="check">
-            <input type="checkbox" checked={fail} onChange={(e) => setFail(e.target.checked)} />
-            <span>Make the network test fail</span>
-          </label>
+          <Toggle title="Scenario" label="Make the network test fail" checked={fail} onChange={setFail} />
         )}
       </div>
       {mode === "topology" && <TracedDiagram layouts={homelabTopology} steps={requestSteps} label="Homelab network topology: LAN client to workload" details={topoDetails} />}

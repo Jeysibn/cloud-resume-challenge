@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Diagram from "./Diagram";
+import Diagram, { Legend } from "./Diagram";
 import type { Layout, LayoutPair } from "./geometry";
 import { useTrace, scrubPos, viewAt, type TraceStep, type TraceView } from "./trace";
 import { useNarrow, useReducedMotion } from "./hooks";
@@ -19,9 +19,11 @@ interface Props {
   /** When set the diagram is driven by scroll, not by buttons. */
   scrub?: number;
   hideControls?: boolean;
+  /** Scene-specific note shown directly under the diagram. */
+  legend?: string;
 }
 
-export default function TracedDiagram({ layouts, steps, label, dim, haltAt = null, failMessage, details, scrub, hideControls, children }: Props) {
+export default function TracedDiagram({ layouts, steps, label, dim, haltAt = null, failMessage, details, scrub, hideControls, legend, children }: Props) {
   const reduced = useReducedMotion();
   const narrow = useNarrow();
   const t = useTrace(steps.length, reduced, haltAt);
@@ -36,10 +38,11 @@ export default function TracedDiagram({ layouts, steps, label, dim, haltAt = nul
     <div className="traced">
       {!hideControls && (
         <div className="traced-bar">
-          <button type="button" className="btn btn-primary" onClick={t.play} aria-label={reduced ? "Next step" : t.playing ? "Pause" : t.finished ? "Replay" : "Play"}>
+          <span className="ctl-label">Playback</span>
+          <button type="button" className="btn btn-primary" onClick={() => { setSelected(null); t.play(); }} aria-label={reduced ? "Next step" : t.playing ? "Pause" : t.finished ? "Replay" : "Play"}>
             {reduced ? "Next step" : t.playing ? "Pause" : t.finished || blocked ? "Replay" : "Play"}
           </button>
-          {!reduced && <button type="button" className="btn" onClick={t.next}>Step</button>}
+          {!reduced && <button type="button" className="btn" onClick={() => { setSelected(null); t.next(); }}>Step</button>}
           <button type="button" className="btn" onClick={() => { t.reset(); setSelected(null); }}>Reset</button>
           <span className="traced-note">Simulated in your browser · nothing is sent</span>
         </div>
@@ -48,6 +51,7 @@ export default function TracedDiagram({ layouts, steps, label, dim, haltAt = nul
         <Diagram layout={layout} steps={steps} view={view} dim={dim} label={label}
           selected={selected} onSelect={details ? (id) => setSelected((s) => (s === id ? null : id)) : undefined}
           failedNode={blocked ? steps[haltAt ?? 0]?.node : null} />
+        <Legend layout={layout} extra={legend} />
       </div>
       <div className="traced-side">
       <div className="readout" aria-live="polite">

@@ -36,7 +36,6 @@ export default function ExplorePage({ project }: { project: Project }) {
         </nav>
         <div className="explore-titlebar">
           <h1 id="case-title" ref={heading} tabIndex={-1}>How {project.shortTitle} works</h1>
-          <Segmented label="Mode" value={mode} onChange={setMode} options={[{ id: "tour", label: "Guided tour" }, { id: "free", label: "Free explore" }]} />
         </div>
         <p className="explore-sub">
           This illustrative model runs in your browser and sends nothing.
@@ -44,6 +43,7 @@ export default function ExplorePage({ project }: { project: Project }) {
         </p>
       </header>
       <section className="case-showcase explore-main" aria-label={`${project.title} walkthrough`}>
+        <Segmented label="Mode" className="seg-mode" value={mode} onChange={setMode} options={[{ id: "tour", label: "Guided tour" }, { id: "free", label: "Free explore" }]} />
         {mode === "tour" ? <Tour tour={def.tour} /> : <def.Scene />}
       </section>
     </article>

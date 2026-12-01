@@ -52,10 +52,16 @@ describe("explore page", () => {
     expect(screen.getByText(/sends nothing/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start" }));
     expect(screen.getByText(/Step 1 of/)).toBeInTheDocument();
+    (document.activeElement as HTMLElement).blur();
     await user.keyboard("{ArrowRight}");
     expect(screen.getByText(/Step 2 of/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Back/ }));
     expect(screen.getByText(/Step 1 of/)).toBeInTheDocument();
+    for (let k = 0; k < 40 && !screen.queryByText("That's the whole flow"); k++) await user.click(screen.getByRole("button", { name: /Next|Finish/ }));
+    expect(screen.getByText("That's the whole flow")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", screen.getByRole("progressbar").getAttribute("aria-valuemax")!);
+    await user.click(screen.getByRole("button", { name: "Restart" }));
+    expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
   });
 
   it("switches to free explore without any network access", async () => {

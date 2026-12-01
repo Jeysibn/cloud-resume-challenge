@@ -208,7 +208,7 @@
   .tour-card { position: sticky; top: calc(var(--header-h) + 20px); max-width: none; }
   .tour-stage .dg { max-height: none; }
 }
-@media (max-width: 1099px) {
+@media (min-width: 821px) and (max-width: 1099px) {
   .tour-stage .dg { max-height: min(44vh, 460px); margin: 0 auto; }
 }
 
@@ -229,15 +229,11 @@
 .explore .readout, .explore .tour-card { border-left: 4px solid var(--aqua); }
 .explore .readout-n { color: var(--ink); background: var(--aqua); color: #0a0a0a; padding: 1px 7px; margin-right: 10px; font-size: .85em; }
 .explore .tour-count { color: var(--ink); }
-.explore .tour-count::before { content: ""; display: inline-block; width: 10px; height: 10px; background: var(--aqua); border: 1px solid var(--ink); margin-right: 8px; vertical-align: -1px; }
-.explore .tour-bar { height: 6px; background: transparent; border: 1px solid var(--ink); }
-.explore .tour-bar i { background: var(--aqua); }
 .explore .rail button[data-done] { border-color: var(--ink); background: color-mix(in srgb, var(--aqua) 30%, transparent); }
 .explore .rail button[aria-current="step"] { background: var(--aqua); border-color: var(--ink); color: #0a0a0a; }
 .explore .rail button[aria-current="step"] span { color: #0a0a0a; }
-.explore .btn-primary:hover { background: var(--aqua); border-color: var(--color-strong); color: #0a0a0a; }
 .explore .check input, .explore .range input { accent-color: var(--ink); }
-.explore .banner { border-left-color: var(--aqua); border-left-width: 4px; }
+.explore .banner { border-left-color: var(--ink); border-left-width: 4px; }
 .explore .cg.is-syncing { border-color: var(--ink); }
 .explore .cg.is-syncing .pod { border-color: var(--ink); }
 .explore .cg.is-synced { border-color: var(--ink); background: color-mix(in srgb, var(--aqua) 22%, transparent); }
@@ -247,14 +243,60 @@
 @keyframes heal-aqua { 0% { background: var(--aqua); color: #0a0a0a; } 100% { background: transparent; } }
 .explore .plate.is-sel { border-color: var(--ink); background: var(--aqua); }
 .explore .plate.is-sel span { color: #0a0a0a; }
-.explore .plate-list button[aria-pressed="true"] { background: var(--aqua); border-color: var(--ink); color: #0a0a0a; }
-.explore .is-v2 .chip-res { border-color: var(--ink); border-style: solid; background: color-mix(in srgb, var(--aqua) 25%, var(--surface)); }
+.explore .is-v2 .chip-res { border-color: var(--ink); border-style: solid; background: var(--surface-2); }
 .explore .is-v2 .chip-res i { color: var(--ink); }
 .explore .noc-evidence li.is-frozen { border-color: var(--ink); background: color-mix(in srgb, var(--aqua) 22%, transparent); }
 .explore .noc-evidence li.is-frozen::after { color: var(--ink); }
-.explore .envelope { border-color: var(--ink); background: color-mix(in srgb, var(--aqua) 22%, transparent); }
+.explore .envelope { border-color: var(--ink); background: var(--surface-2); }
 .explore .show-owner .ln-ai { border-left-color: var(--ink); background: var(--aqua); color: #0a0a0a; }
 .explore .show-owner .ln-ai i { color: #0a0a0a; }
 .explore .win-bar span { color: var(--muted); }
 .explore .compare-board .chip-res i { color: var(--muted); }
 
+
+
+/* ---- design-review pass: grouped controls, one control style, direction, mobile tour ---- */
+.explore { --edge: color-mix(in srgb, var(--color-text) 45%, var(--color-bg)); }
+.explore .dg-edge { stroke: var(--edge); }
+.explore .dg-arrow { fill: var(--edge); }
+.explore .dg-arrow-lit { fill: var(--ink); }
+.dg-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.dg-legend span { display: inline-flex; align-items: center; }
+.lg-store { display: inline-block; width: 14px; height: 10px; margin-right: 6px; background: var(--surface-2); border: 1.4px solid var(--ink); }
+.ctl { display: grid; gap: 6px; }
+.ctl-label { font: 600 11px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.traced-bar .ctl-label { flex: 0 0 100%; margin-bottom: -2px; }
+.scene-modes { align-items: flex-end; gap: 14px 28px; }
+.explore .seg { gap: 6px; }
+.explore .seg button { display: inline-flex; align-items: center; gap: 0; min-height: 44px; padding: 8px 18px; border: 1px solid var(--color-rule-strong); border-radius: 22px; background: transparent; color: var(--color-text); font: 600 12px/1.25 var(--body); letter-spacing: .1em; text-transform: uppercase; opacity: 1; text-align: left; transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out); }
+.explore .seg button:hover { border-color: var(--color-strong); background: var(--color-surface-hover); opacity: 1; }
+.explore .seg button[aria-pressed="true"], .explore .seg button[aria-checked="true"] { background: var(--color-strong); border-color: var(--color-strong); color: var(--color-bg); }
+.tg-box { flex: none; width: 12px; height: 12px; margin-right: 10px; border: 1.5px solid currentColor; border-radius: 3px; }
+.seg button[aria-checked="true"] .tg-box { background: currentColor; }
+.seg-mode { margin: 0 0 16px; }
+.explore .btn { letter-spacing: .1em; }
+.explore .rail { display: grid; gap: 4px; }
+.explore .rail button { display: flex; width: 100%; align-items: baseline; min-height: 40px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 8px; font: 500 14px/1.3 var(--body); letter-spacing: 0; text-transform: none; }
+.explore .rail button:hover { border-color: var(--color-strong); }
+.explore .rail button span { flex: none; min-width: 2.2em; margin-right: 0; }
+.explore .plate-list button { border-radius: 8px; }
+.explore .plate-list button[aria-pressed="true"] { background: var(--color-strong); border-color: var(--color-strong); color: var(--color-bg); }
+.explore .plate-list button[aria-pressed="true"] span { opacity: .8; }
+.explore .dg-node[role="button"]:hover rect { fill: color-mix(in srgb, var(--ink) 9%, var(--surface)); stroke-width: 2.6; }
+.explore .dg-node.is-active[role="button"]:hover rect, .explore .dg-node.is-selected[role="button"]:hover rect { fill: var(--aqua); }
+.explore .tour-count { text-transform: none; letter-spacing: .06em; font-weight: 600; }
+.explore .tour-bar { height: 4px; border: 0; border-radius: 2px; background: var(--rule); overflow: hidden; }
+.explore .tour-bar i { background: var(--color-strong); }
+.explore .tour-nav { margin-bottom: 0; }
+@media (max-width: 820px) {
+  .explore .dg-sub { font-size: 13px; }
+  .explore .dg-group text { font-size: 12px; }
+  .tour-stage .dg { max-height: none; }
+  .explore .tour-card { position: sticky; bottom: 0; z-index: 5; max-width: none; margin: 0 -4px; padding: 12px 16px 14px; border-left: 0; border-top: 4px solid var(--aqua); border-radius: 12px 12px 0 0; background: var(--color-bg); box-shadow: 0 -6px 18px color-mix(in srgb, var(--color-text) 12%, transparent); }
+  .explore .tour-card h2 { font-size: 1.15rem; margin: 2px 0 4px; }
+  .explore .tour-card p { margin: 0 0 10px; min-height: 0; font-size: 14px; line-height: 1.5; }
+  .explore .tour-card .tour-count { margin: 0; font-size: 12px; }
+  .explore .tour-bar { margin-top: 10px; }
+  .explore .btn { padding: 0 18px; }
+  .traced-note { margin-left: 0; flex: 0 0 100%; }
+}

@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useId } from "react";
 import { pathD, pointAt, routeEdge, type Layout, type Pt } from "./geometry";
 import type { TraceStep, TraceView } from "./trace";
 
@@ -14,7 +14,7 @@ interface Props {
   label: string;
 }
 
-const Static = memo(function Static({ layout, dim = [] }: { layout: Layout; dim?: string[] }) {
+const Static = memo(function Static({ layout, dim = [], marker }: { layout: Layout; dim?: string[]; marker: string }) {
   return (
     <>
       {layout.groups?.map((g) => (
@@ -24,7 +24,7 @@ const Static = memo(function Static({ layout, dim = [] }: { layout: Layout; dim?
         </g>
       ))}
       {layout.edges.map((e) => (
-        <path key={e.id} d={pathD(routeEdge(layout, e))} className={`dg-edge${e.dashed ? " is-dashed" : ""}${dim.includes(e.to) ? " is-dim" : ""}`} />
+        <path key={e.id} d={pathD(routeEdge(layout, e))} className={`dg-edge${e.dashed ? " is-dashed" : ""}${dim.includes(e.to) ? " is-dim" : ""}`} markerEnd={`url(#${marker}-e)`} />
       ))}
       {layout.notes?.map((n, i) => (
         <text key={i} x={n.x} y={n.y} textAnchor={n.anchor ?? "start"} className={`dg-note ${n.cls ?? ""}`}>{n.text}</text>
@@ -35,6 +35,7 @@ const Static = memo(function Static({ layout, dim = [] }: { layout: Layout; dim?
 
 function Diagram({ layout, steps, view, selected, onSelect, dim = [], failedNode, label }: Props) {
   const [w, h] = layout.viewBox;
+  const marker = `ah${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const done = new Set<string>();
   const doneEdges = new Set<string>();
   steps.forEach((s, i) => {
@@ -51,7 +52,11 @@ function Diagram({ layout, steps, view, selected, onSelect, dim = [], failedNode
 
   return (
     <svg className="dg" viewBox={`0 0 ${w} ${h}`} role="group" aria-label={label}>
-      <Static layout={layout} dim={dim} />
+      <defs>
+        <marker id={`${marker}-e`} viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path className="dg-arrow" d="M0 1 L10 5 L0 9 z" /></marker>
+        <marker id={`${marker}-l`} viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path className="dg-arrow-lit" d="M0 1 L10 5 L0 9 z" /></marker>
+      </defs>
+      <Static layout={layout} dim={dim} marker={marker} />
       {layout.edges.map((e) => {
         const isCur = cur?.edge === e.id;
         const full = doneEdges.has(e.id);
@@ -59,7 +64,7 @@ function Diagram({ layout, steps, view, selected, onSelect, dim = [], failedNode
         return (
           <g key={`lit-${e.id}`}>
             <path d={pathD(routeEdge(layout, e))} fill="none" pathLength={1} className="dg-lit" strokeDasharray={1} strokeDashoffset={full ? 0 : 1 - view.local} />
-            <path d={pathD(routeEdge(layout, e))} fill="none" pathLength={1} className="dg-lit-core" strokeDasharray={1} strokeDashoffset={full ? 0 : 1 - view.local} />
+            <path d={pathD(routeEdge(layout, e))} fill="none" pathLength={1} className="dg-lit-core" strokeDasharray={1} strokeDashoffset={full ? 0 : 1 - view.local} markerEnd={full || view.local > 0.985 ? `url(#${marker}-l)` : undefined} />
           </g>
         );
       })}
@@ -78,6 +83,7 @@ function Diagram({ layout, steps, view, selected, onSelect, dim = [], failedNode
         return (
           <g
             key={n.id}
+            data-node={n.id}
             className={`dg-node k-${n.kind ?? "compute"} ${state}${faded}${sel}`}
             role={onSelect ? "button" : undefined}
             tabIndex={onSelect ? 0 : undefined}
@@ -96,6 +102,18 @@ function Diagram({ layout, steps, view, selected, onSelect, dim = [], failedNode
       })}
       {packet && <circle cx={packet.x} cy={packet.y} r={6.5} className="dg-packet" />}
     </svg>
+  );
+}
+
+/** Reads the diagram's visual language: direction, shaded stores, and any scene-specific note. */
+export function Legend({ layout, extra }: { layout: Layout; extra?: string }) {
+  const stores = layout.nodes.some((n) => n.kind === "store");
+  return (
+    <p className="dg-legend">
+      <span>Arrows show the direction of the flow.</span>
+      {stores && <span><i className="lg-store" aria-hidden />Shaded = stores data.</span>}
+      {extra && <span>{extra}</span>}
+    </p>
   );
 }
 

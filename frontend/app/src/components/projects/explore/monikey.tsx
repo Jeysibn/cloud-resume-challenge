@@ -3,10 +3,10 @@ import { projects } from "../../../portfolio";
 import { releaseLayouts, releaseSteps } from "./monikey.data";
 import TracedDiagram from "./TracedDiagram";
 import { useMedia, useReducedMotion } from "./hooks";
-import { Segmented } from "./Segmented";
+import { Segmented, Toggle } from "./Segmented";
 
 const shots = () => projects.find((p) => p.id === "monikey")?.caseStudy?.screenshots ?? [];
-const NAMES = ["Monthly plan", "Classify expenses", "Envelopes · 1024px"];
+const NAMES = ["Monthly plan", "Classify expenses", "Envelope budgets"];
 
 /** Layered real screenshots (fictional data). Pointer parallax, click to bring forward. */
 export function Windows({ front, onFront, progress }: { front: number; onFront: (i: number) => void; progress?: number }) {
@@ -50,9 +50,9 @@ export default function MonikeyScene() {
   return (
     <div className="scene">
       <div className="scene-modes">
-        <Segmented label="MoniKey view" value={mode} onChange={setMode} options={[{ id: "app", label: "The application" }, { id: "release", label: "Release promotion" }]} />
+        <Segmented label="MoniKey view" title="View" value={mode} onChange={setMode} options={[{ id: "app", label: "The application" }, { id: "release", label: "Release promotion" }]} />
         {mode === "release" && (
-          <label className="check"><input type="checkbox" checked={bad} onChange={(e) => setBad(e.target.checked)} /><span>Try an image that did not pass CI</span></label>
+          <Toggle title="Scenario" label="Try an image that did not pass CI" checked={bad} onChange={setBad} />
         )}
       </div>
       {mode === "app" ? (

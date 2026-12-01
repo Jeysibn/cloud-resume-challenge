@@ -52,7 +52,7 @@ function Compare() {
   const [v, setV] = useState<"v1" | "v2">("v2");
   return (
     <div className="compare">
-      <Segmented label="Version" value={v} onChange={setV} options={[{ id: "v1", label: "V1 · by hand" }, { id: "v2", label: "V2 · Terraform" }]} />
+      <Segmented label="Version" title="Version" value={v} onChange={setV} options={[{ id: "v1", label: "V1 · by hand" }, { id: "v2", label: "V2 · Terraform" }]} />
       <div className={`compare-board is-${v}`} aria-live="polite">
         {["CloudFront", "S3 (private)", "API Gateway", "Lambda", "DynamoDB", "IAM role"].map((n) => (
           <div key={n} className="chip-res"><span>{n}</span><i aria-hidden>{v === "v2" ? "main.tf" : "console"}</i></div>
@@ -78,10 +78,10 @@ export default function AwsScene() {
   return (
     <div className="scene">
       <div className="scene-modes">
-        <Segmented label="Architecture view" value={mode} onChange={setMode}
+        <Segmented label="Architecture view" title="View" value={mode} onChange={setMode}
           options={[{ id: "runtime", label: "Runtime" }, { id: "release", label: "Deployment" }, { id: "iac", label: "V1 → V2" }]} />
-        {mode === "runtime" && <Segmented label="Request" value={lane} onChange={setLane} options={[{ id: "page", label: "Load the page" }, { id: "visit", label: "Register a visit" }]} />}
-        {mode === "release" && <Segmented label="Release path" value={flow} onChange={setFlow} options={[{ id: "frontend", label: "Frontend" }, { id: "infra", label: "Infrastructure & backend" }]} />}
+        {mode === "runtime" && <Segmented label="Request" title="Request" value={lane} onChange={setLane} options={[{ id: "page", label: "Load the page" }, { id: "visit", label: "Register a visit" }]} />}
+        {mode === "release" && <Segmented label="Release path" title="Pipeline" value={flow} onChange={setFlow} options={[{ id: "frontend", label: "Frontend" }, { id: "infra", label: "Infrastructure & backend" }]} />}
       </div>
       {mode === "runtime" && (
         <div className="scene-split">

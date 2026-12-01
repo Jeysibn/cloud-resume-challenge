@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { nocLayouts, nocSteps } from "./noc.data";
 import TracedDiagram from "./TracedDiagram";
+import { Toggle } from "./Segmented";
 
 const EVIDENCE = ["E-01 · Sample alert", "E-02 · Sample alert", "E-03 · Sample note", "E-04 · Sample capture"];
 const LINES: Array<{ who: "app" | "ai"; text: string }> = [
@@ -32,7 +33,7 @@ export function Companions({ index, local, reject, show, setShow }: { index: num
       <div className="noc-doc">
         <div className="cluster-head">
           <strong>Report (sample)</strong>
-          <label className="check"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /><span>Show who wrote what</span></label>
+          <Toggle label="Show who wrote what" checked={show} onChange={setShow} />
         </div>
         <div className={`paper${show ? " show-owner" : ""}`}>
           {blocked ? (
@@ -56,14 +57,13 @@ export default function NocScene() {
     <div className="scene">
       <p className="banner"><strong>Personal project · active development.</strong> Built on my own time with sample data. Not an employer-owned or production service. The repository is private, so these details can’t be checked from this site.</p>
       <div className="scene-modes">
-        <label className="check"><input type="checkbox" checked={reject} onChange={(e) => setReject(e.target.checked)} /><span>Make the model cite unknown evidence</span></label>
+        <Toggle title="Scenario" label="Make the model cite unknown evidence" checked={reject} onChange={setReject} />
       </div>
       <TracedDiagram key={`n-${reject}`} layouts={nocLayouts} steps={nocSteps} label="NOC Report Builder: evidence to report pipeline"
-        haltAt={reject ? 6 : null}
+        haltAt={reject ? 6 : null} legend="Dashed nodes are where a model runs; solid nodes are application code."
         failMessage="Validation rejects the result: it references evidence that is not in the frozen snapshot, so the report is never composed from it.">
         {(view) => <Companions index={reject && view.index > 6 ? 6 : view.index} local={view.local} reject={reject} show={show} setShow={setShow} />}
       </TracedDiagram>
-      <p className="sim-fine">Dashed nodes are where a model runs; solid nodes are application code.</p>
     </div>
   );
 }

@@ -194,6 +194,7 @@ test.describe("portfolio release browser gate", () => {
     await expect(page).toHaveTitle(/How Homelab GitOps works/);
     await page.getByRole("button", { name: "Start" }).click();
     await expect(page.getByText("Step 1 of 6")).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     await page.keyboard.press("ArrowRight");
     await expect(page.getByText("Step 2 of 6")).toBeVisible();
     const tourAxe = await new AxeBuilder({ page }).analyze();
@@ -220,6 +221,7 @@ test.describe("portfolio release browser gate", () => {
     await page.goto("/projects/monikey/explore", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1, name: "How MoniKey works" })).toBeVisible();
     await page.getByRole("button", { name: "Start" }).click();
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     await page.keyboard.press("ArrowRight");
     await expect(page.getByText("Step 2 of 8")).toBeVisible();
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
