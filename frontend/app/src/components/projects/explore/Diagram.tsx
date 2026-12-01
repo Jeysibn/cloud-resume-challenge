@@ -63,7 +63,7 @@ function Diagram({ layout, steps, view, selected, onSelect, dim = [], failedNode
         if (!full && !isCur) return null;
         return (
           <g key={`lit-${e.id}`}>
-            <path d={pathD(routeEdge(layout, e))} fill="none" pathLength={1} className="dg-lit" strokeDasharray={1} strokeDashoffset={full ? 0 : 1 - view.local} />
+            <path d={pathD(routeEdge(layout, e))} fill="none" pathLength={1} className={isCur && !full ? "dg-lit is-live" : "dg-lit"} strokeDasharray={1} strokeDashoffset={full ? 0 : 1 - view.local} />
             <path d={pathD(routeEdge(layout, e))} fill="none" pathLength={1} className="dg-lit-core" strokeDasharray={1} strokeDashoffset={full ? 0 : 1 - view.local} markerEnd={full || view.local > 0.985 ? `url(#${marker}-l)` : undefined} />
           </g>
         );

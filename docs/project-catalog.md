@@ -73,6 +73,12 @@ npm run build && npm run test:metadata   # static case-study metadata
 PLAYWRIGHT_SKIP_BUILD=1 npm run test:ui  # browser: navigation, back/forward, legacy links, axe
 ```
 
-## Accent colour
+## Accent colour: 60 / 30 / 10
 
-`--aqua` (`#85CED1`, PANTONE 14-4812 Aqua Splash, Color of the Year 2027) in `styles.css` is the single accent in a 70 / 20 / 10 scheme: neutral surfaces, ink, accent. It is a light colour, so it is only used as a fill or highlight with ink text and outlines, never as text. Today it appears on the explore entry button and inside the explore pages. The hex is the value commonly published for the TCX swatch; Pantone's own page could not be read automatically, so verify against a swatch or Pantone's colour finder before any print use. See `docs/experiments/engineering-exhibition/COLOR.md` on the experiment branch for the full note.
+60% neutral surfaces, 30% ink and structure (text, outlines, dark buttons), 10% accent. The accent is `--aqua` (`#85CED1`, PANTONE 14-4812 Aqua Splash, Color of the Year 2027) in `styles.css`, and it marks **only where the visitor should look**:
+
+- the one main call-to-action per screen: "View work" (hero), "Explore how it works" (project page), Start / Next / Restart (guided tour), "Send email" (contact);
+- the live point of an explore diagram: the node the flow is on, the edge being travelled and the moving packet (a selected layer in the homelab layer view);
+- the contact email (an aqua underline).
+
+Nothing else uses it: no decorative numerals, status dots, link underlines, hovers, selected tabs or lists. Aqua is a light colour, so it is always a fill or band with ink text and outline, never text. The hex is the value commonly published for the TCX swatch; Pantone's own page could not be read automatically, so verify against a swatch or Pantone's colour finder before print use.

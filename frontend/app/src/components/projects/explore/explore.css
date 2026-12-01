@@ -216,40 +216,43 @@
    Aqua is a fill or highlight, never a text or hairline colour: it is a light
    colour (about 1.6:1 on the light paper), so ink carries every outline, label
    and stroke and aqua marks what is active. Dark text on aqua is about 11:1. */
-.explore { --accent: var(--aqua); }
+.explore { --accent: var(--color-text); --on-accent: var(--color-bg); }
 .explore .dg-node rect { stroke: var(--ink); }
-.explore .dg-node.is-done rect { stroke: var(--ink); fill: color-mix(in srgb, var(--aqua) 30%, var(--surface)); }
-.explore .dg-node.is-active rect, .explore .dg-node.is-selected rect { fill: var(--aqua); stroke: var(--ink); stroke-width: 2.4; }
+.explore .dg-node.is-done rect { stroke: var(--ink); fill: var(--surface); }
+.explore .dg-node.is-active rect { fill: var(--aqua); stroke: var(--ink); stroke-width: 2.4; }
+.explore .dg-node.is-selected rect { fill: var(--ink); stroke: var(--ink); stroke-width: 2.4; }
+.explore .dg-node.is-selected .dg-label, .explore .dg-node.is-selected .dg-sub { fill: var(--bg); }
 .explore .dg-node.is-active .dg-label, .explore .dg-node.is-selected .dg-label, .explore .dg-node.is-active .dg-sub, .explore .dg-node.is-selected .dg-sub { fill: #0a0a0a; }
 .explore .dg-node[role="button"]:hover rect { stroke: var(--ink); stroke-width: 2.4; }
-.explore .dg-lit { stroke: var(--aqua); stroke-width: 8; stroke-linecap: round; }
+.explore .dg-lit { stroke: none; }
+.explore .dg-lit.is-live { stroke: var(--aqua); stroke-width: 8; stroke-linecap: round; }
 .explore .dg-lit-core { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
 .explore .dg-packet { fill: var(--aqua); stroke: var(--ink); stroke-width: 2.5; }
 .explore .dg-node.is-failed rect { stroke: var(--danger); }
-.explore .readout, .explore .tour-card { border-left: 4px solid var(--aqua); }
-.explore .readout-n { color: var(--ink); background: var(--aqua); color: #0a0a0a; padding: 1px 7px; margin-right: 10px; font-size: .85em; }
+.explore .readout, .explore .tour-card { border-left: 3px solid var(--ink); }
+.explore .readout-n { color: var(--ink); border: 1px solid var(--ink); padding: 0 6px; margin-right: 10px; font-size: .85em; }
 .explore .tour-count { color: var(--ink); }
-.explore .rail button[data-done] { border-color: var(--ink); background: color-mix(in srgb, var(--aqua) 30%, transparent); }
-.explore .rail button[aria-current="step"] { background: var(--aqua); border-color: var(--ink); color: #0a0a0a; }
+.explore .rail button[data-done] { border-color: var(--ink); background: transparent; }
+.explore .rail button[aria-current="step"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .explore .rail button[aria-current="step"] span { color: #0a0a0a; }
 .explore .check input, .explore .range input { accent-color: var(--ink); }
 .explore .banner { border-left-color: var(--ink); border-left-width: 4px; }
 .explore .cg.is-syncing { border-color: var(--ink); }
 .explore .cg.is-syncing .pod { border-color: var(--ink); }
-.explore .cg.is-synced { border-color: var(--ink); background: color-mix(in srgb, var(--aqua) 22%, transparent); }
+.explore .cg.is-synced { border-color: var(--ink); background: var(--surface-2); }
 .explore .cg.is-synced .pod { border-color: var(--ink); }
-.explore .pod:not(:disabled):hover { background: var(--aqua); color: #0a0a0a; }
+.explore .pod:not(:disabled):hover { background: var(--ink); color: var(--bg); }
 .explore .pod.is-healed { animation: heal-aqua 1.2s var(--ease); }
-@keyframes heal-aqua { 0% { background: var(--aqua); color: #0a0a0a; } 100% { background: transparent; } }
+@keyframes heal-aqua { 0% { background: var(--ink); color: var(--bg); } 100% { background: transparent; } }
 .explore .plate.is-sel { border-color: var(--ink); background: var(--aqua); }
 .explore .plate.is-sel span { color: #0a0a0a; }
 .explore .is-v2 .chip-res { border-color: var(--ink); border-style: solid; background: var(--surface-2); }
 .explore .is-v2 .chip-res i { color: var(--ink); }
-.explore .noc-evidence li.is-frozen { border-color: var(--ink); background: color-mix(in srgb, var(--aqua) 22%, transparent); }
+.explore .noc-evidence li.is-frozen { border-color: var(--ink); background: var(--surface-2); }
 .explore .noc-evidence li.is-frozen::after { color: var(--ink); }
 .explore .envelope { border-color: var(--ink); background: var(--surface-2); }
-.explore .show-owner .ln-ai { border-left-color: var(--ink); background: var(--aqua); color: #0a0a0a; }
-.explore .show-owner .ln-ai i { color: #0a0a0a; }
+.explore .show-owner .ln-ai { border-left: 3px dashed var(--ink); background: var(--surface-2); color: var(--ink); }
+.explore .show-owner .ln-ai i { color: var(--ink); }
 .explore .win-bar span { color: var(--muted); }
 .explore .compare-board .chip-res i { color: var(--muted); }
 
@@ -283,7 +286,7 @@
 .explore .plate-list button[aria-pressed="true"] { background: var(--color-strong); border-color: var(--color-strong); color: var(--color-bg); }
 .explore .plate-list button[aria-pressed="true"] span { opacity: .8; }
 .explore .dg-node[role="button"]:hover rect { fill: color-mix(in srgb, var(--ink) 9%, var(--surface)); stroke-width: 2.6; }
-.explore .dg-node.is-active[role="button"]:hover rect, .explore .dg-node.is-selected[role="button"]:hover rect { fill: var(--aqua); }
+.explore .dg-node.is-active[role="button"]:hover rect { fill: var(--aqua); }
 .explore .tour-count { text-transform: none; letter-spacing: .06em; font-weight: 600; }
 .explore .tour-bar { height: 4px; border: 0; border-radius: 2px; background: var(--rule); overflow: hidden; }
 .explore .tour-bar i { background: var(--color-strong); }
@@ -292,7 +295,7 @@
   .explore .dg-sub { font-size: 13px; }
   .explore .dg-group text { font-size: 12px; }
   .tour-stage .dg { max-height: none; }
-  .explore .tour-card { position: sticky; bottom: 0; z-index: 5; max-width: none; margin: 0 -4px; padding: 12px 16px 14px; border-left: 0; border-top: 4px solid var(--aqua); border-radius: 12px 12px 0 0; background: var(--color-bg); box-shadow: 0 -6px 18px color-mix(in srgb, var(--color-text) 12%, transparent); }
+  .explore .tour-card { position: sticky; bottom: 0; z-index: 5; max-width: none; margin: 0 -4px; padding: 12px 16px 14px; border-left: 0; border-top: 1px solid var(--ink); border-radius: 12px 12px 0 0; background: var(--color-bg); box-shadow: 0 -6px 18px color-mix(in srgb, var(--color-text) 12%, transparent); }
   .explore .tour-card h2 { font-size: 1.15rem; margin: 2px 0 4px; }
   .explore .tour-card p { margin: 0 0 10px; min-height: 0; font-size: 14px; line-height: 1.5; }
   .explore .tour-card .tour-count { margin: 0; font-size: 12px; }
@@ -300,3 +303,7 @@
   .explore .btn { padding: 0 18px; }
   .traced-note { margin-left: 0; flex: 0 0 100%; }
 }
+
+/* The one call-to-action in the guided tour (Start / Next / Restart). */
+.explore .tour-nav .btn-primary { background: var(--aqua); border-color: var(--color-strong); color: #0a0a0a; }
+.explore .tour-nav .btn-primary:hover { background: var(--color-strong); color: var(--color-bg); }
