@@ -44,6 +44,8 @@ export function SiteHeader({
 
   useEffect(() => {
     if (!open) return;
+    // Opening the menu moves focus to its first link, so Tab walks the links next.
+    headerRef.current?.querySelector<HTMLAnchorElement>("#primary-nav a")?.focus();
 
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;

@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { navigation } from "./portfolio";
 import { useActiveSection, useScrollReveal, useTheme } from "./hooks";
-import { useLegacyHashRedirect } from "./legacyHash";
+import { useInitialHashScroll, useLegacyHashRedirect } from "./legacyHash";
 import { SiteHeader, SiteFooter } from "./components/SiteChrome";
 import {
   Hero,
@@ -32,6 +32,7 @@ function HomePage() {
   const { preference, switchTheme } = useTheme();
   useScrollReveal();
   useLegacyHashRedirect();
+  useInitialHashScroll();
   const [skill, setSkill] = useState<SkillSelection | null>(null);
   return (
     <>
@@ -88,7 +89,7 @@ export default function App() {
   if (route.kind === "explore") {
     return (
       <CaseStudyShell>
-        <Suspense fallback={<p className="case-lead" role="status">Loading the walkthrough…</p>}>
+        <Suspense fallback={<p className="case-lead explore-loading" role="status">Loading the walkthrough…</p>}>
           <ExplorePage key={route.project.slug} project={route.project} />
         </Suspense>
       </CaseStudyShell>
