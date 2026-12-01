@@ -23,6 +23,9 @@ assert.equal(structured.mainEntity.url, base);
 assert.equal(structured.mainEntity.name, "Jerome Christian V. Ibon");
 assert.doesNotMatch(html, /__PORTFOLIO_|jeysibn\.github\.io|Terraform-managed/);
 assert.ok(readFileSync(new URL("../dist/social-preview.png", import.meta.url)).length > 0);
+assert.equal(document.querySelector('link[rel="apple-touch-icon"]').getAttribute("href"), "/apple-touch-icon.png");
+assert.ok(readFileSync(new URL("../dist/apple-touch-icon.png", import.meta.url)).length > 0);
+assert.equal(document.querySelector('meta[name="theme-color"]').content, "#eef0f2");
 console.log("Production canonical, Open Graph, social image and structured-data metadata passed.");
 
 // Case study pages carry their own metadata in static HTML (no JavaScript needed).

@@ -23,7 +23,7 @@ function applyTheme(theme: ThemePreference) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (themeColor) themeColor.content = theme === "dark" ? "#0a0a0a" : "#f2efe9";
+  if (themeColor) themeColor.content = theme === "dark" ? "#0a0a0a" : "#eef0f2";
 }
 
 /** Viewport point the theme change spreads from (the switch's centre). */

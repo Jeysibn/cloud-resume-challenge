@@ -16,6 +16,24 @@ function usePageEntry(title: string) {
   return heading;
 }
 
+/** Keeps search engines from indexing a not-found state while it is shown. */
+function useNoIndex() {
+  useEffect(() => {
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const previous = meta?.getAttribute("content") ?? null;
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "robots";
+      document.head.append(meta);
+    }
+    meta.setAttribute("content", "noindex");
+    return () => {
+      if (previous === null) meta.remove();
+      else meta.setAttribute("content", previous);
+    };
+  }, []);
+}
+
 function ExternalLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   return (
     <a className={className} href={href} target="_blank" rel="noopener noreferrer">
@@ -120,6 +138,7 @@ export function CaseStudyPage({ project }: { project: Project }) {
 
 export function ProjectNotFound({ slug }: { slug: string }) {
   const heading = usePageEntry(`Project not found | ${profile.name}`);
+  useNoIndex();
   return (
     <article className="case-study case-not-found" aria-labelledby="case-title">
       <p className="project-status">404 · Project not found</p>
