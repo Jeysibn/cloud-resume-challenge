@@ -9,11 +9,12 @@ export const releaseLayouts: LayoutPair = linearLayouts([
   { id: "backup", label: "Database backup", sub: "Before promotion" },
   { id: "pr", label: "Pull request", sub: "Pins image SHAs\nGitOps CI checked" },
   { id: "argo", label: "Argo CD", sub: "Auto-sync · self-heal" },
-  { id: "k3s", label: "k3s · monikey", sub: "Frontend + API\nPostgreSQL", kind: "store" },
+  { id: "k3s", label: "k3s · monikey", sub: "Frontend + API\nPostgreSQL" },
 ], 3, () => [
   { id: "r1", label: "BUILD + PUBLISH · Jeysibn/monikey", x: 4, y: 10, w: 992, h: 132, tone: "dashed" },
   { id: "r2", label: "PROMOTE · Jeysibn/homelab-gitops", x: 4, y: 168, w: 992, h: 132, tone: "dashed" },
-  { id: "r3", label: "DEPLOY · homelab cluster", x: 4, y: 326, w: 992, h: 132, tone: "dashed" },
+  // Label on the right: the hand-off from the PROMOTE row enters this row on the left.
+  { id: "r3", label: "DEPLOY · homelab cluster", x: 4, y: 326, w: 992, h: 132, tone: "dashed", labelAnchor: "end" },
 ]);
 export const releaseSteps: TraceStep[] = [
   { node: "commit", title: "Commit", text: "Application code is committed to the monikey repository." },

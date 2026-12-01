@@ -20,7 +20,7 @@ const Static = memo(function Static({ layout, dim = [], marker }: { layout: Layo
       {layout.groups?.map((g) => (
         <g key={g.id} className={`dg-group dg-${g.tone ?? "solid"}`}>
           <rect x={g.x} y={g.y} width={g.w} height={g.h} />
-          <text x={g.x + 14} y={g.y + 22}>{g.label}</text>
+          <text x={g.labelAnchor === "end" ? g.x + g.w - 14 : g.x + 14} y={g.y + 22} textAnchor={g.labelAnchor ?? "start"}>{g.label}</text>
         </g>
       ))}
       {layout.edges.map((e) => (

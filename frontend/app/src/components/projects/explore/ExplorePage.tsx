@@ -46,6 +46,20 @@ export default function ExplorePage({ project }: { project: Project }) {
         <Segmented label="Mode" className="seg-mode" value={mode} onChange={setMode} options={[{ id: "tour", label: "Guided tour" }, { id: "free", label: "Free explore" }]} />
         {mode === "tour" ? <Tour tour={def.tour} /> : <def.Scene />}
       </section>
+      <section className="tour-print" aria-label="Steps (print)">
+        <p className="print-only">
+          Printed from an interactive page. The live model is at jeysibn.dev{`/projects/${project.slug}/explore`}.
+        </p>
+        <h2>The flow, step by step</h2>
+        <ol>
+          {def.tour.steps.map((step, index) => (
+            <li key={index}>
+              <strong>{step.title}</strong>
+              <span>{step.text}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
     </article>
   );
 }

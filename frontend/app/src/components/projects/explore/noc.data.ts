@@ -10,7 +10,7 @@ export const nocLayouts = linearLayouts([
   { id: "sandbox", label: "Docker sandbox", sub: "Skill + schema", kind: "ghost" },
   { id: "valid", label: "Validated result", sub: "Checked on accept", kind: "gate" },
   { id: "compose", label: "Report Composition", sub: "Evidence + order" },
-  { id: "doc", label: "ReportDocument", sub: "Application-owned", kind: "store" },
+  { id: "doc", label: "ReportDocument", sub: "Application-owned" },
   { id: "out", label: "Web + DOCX", sub: "Two renderers" },
 ], 5);
 

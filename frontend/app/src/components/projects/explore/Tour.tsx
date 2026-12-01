@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { Arrow } from "../../Arrow";
 import Diagram, { Legend } from "./Diagram";
 import type { ExploreDef } from "./registry";
-import { scrubPos, viewAt } from "./trace";
+import { scrubPos, viewAt, type TraceView } from "./trace";
 import { useNarrow, useReducedMotion } from "./hooks";
 
 /**
@@ -44,10 +45,14 @@ export default function Tour({ tour }: { tour: ExploreDef["tour"] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at, n, reduced]);
 
-  // Arrow keys step the tour, except while a control or field has focus.
+  // Arrow keys step the tour from the page itself or from the tour's own
+  // Back / Next buttons; other controls and fields keep their arrow keys.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest("input, textarea, select, button, a, [role='button'], [role='switch']")) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target = e.target as HTMLElement;
+      const inTourNav = target instanceof HTMLButtonElement && target.closest(".tour-nav");
+      if (!inTourNav && target.closest("input, textarea, select, button, a, [role='button'], [role='switch'], [role='group'], [contenteditable]")) return;
       if (e.key === "ArrowRight") setI((v) => Math.min(n, v + 1));
       if (e.key === "ArrowLeft") setI((v) => Math.max(-1, v - 1));
     };
@@ -71,7 +76,8 @@ export default function Tour({ tour }: { tour: ExploreDef["tour"] }) {
     return () => cancelAnimationFrame(id);
   }, [i, narrow, reduced, steps, n]);
 
-  const view = viewAt(scrubPos(Math.max(0, shown) < 0.0005 && i < 0 ? 0 : shown, n));
+  // At the end every step reads as done and nothing is live: no aqua node, edge or packet.
+  const view: TraceView = done ? { index: n, local: 0, idle: false } : viewAt(scrubPos(Math.max(0, shown) < 0.0005 && i < 0 ? 0 : shown, n));
   const step = i >= 0 && i < n ? steps[i] : null;
   const layout = narrow ? layouts.narrow : layouts.wide;
   const pct = i < 0 ? 0 : done ? 100 : ((i + 1) / (n + 1)) * 100;
@@ -86,8 +92,8 @@ export default function Tour({ tour }: { tour: ExploreDef["tour"] }) {
         <h2>{done ? "That's the whole flow" : step ? step.title : "Guided walkthrough"}</h2>
         <p>{done ? `You have followed all ${n} steps from start to finish. Restart to walk through it again, or switch to Free explore to play it at your own pace.` : step ? step.text : intro}</p>
         <div className="tour-nav">
-          {i >= 0 && <button type="button" className="btn" onClick={() => setI(i - 1)}>← Back</button>}
-          <button type="button" className="btn btn-primary" onClick={() => setI(done ? -1 : i + 1)}>{i < 0 ? "Start" : done ? "Restart" : i === n - 1 ? "Finish" : "Next →"}</button>
+          {i >= 0 && <button type="button" className="btn" onClick={() => setI(i - 1)}><Arrow dir="left" /> Back</button>}
+          <button type="button" className="btn btn-primary" onClick={() => setI(done ? -1 : i + 1)}>{i < 0 ? "Start" : done ? "Restart" : i === n - 1 ? "Finish" : <>Next <Arrow dir="right" /></>}</button>
         </div>
         <div className="tour-bar" role="progressbar" aria-label="Tour progress" aria-valuemin={0} aria-valuemax={n + 1} aria-valuenow={i < 0 ? 0 : done ? n + 1 : i + 1}><i style={{ width: `${pct}%` }} /></div>
       </div>

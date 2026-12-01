@@ -35,7 +35,7 @@ export function Segmented<T extends string>({ label, title, value, options, onCh
 /** An on/off option drawn like the other selectable controls. */
 export function Toggle({ title, label, checked, onChange }: { title?: string; label: string; checked: boolean; onChange: (v: boolean) => void }) {
   const btn = (
-    <div className="seg">
+    <div className="seg seg-toggle">
       <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}>
         <span className="tg-box" aria-hidden />{label}
       </button>

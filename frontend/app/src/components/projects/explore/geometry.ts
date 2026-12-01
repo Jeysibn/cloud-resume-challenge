@@ -10,7 +10,7 @@ export interface NodeDef {
   /** Visual role, drives stroke style. */
   kind?: "user" | "edge" | "store" | "compute" | "gate" | "ghost";
 }
-export interface GroupDef { id: string; label: string; x: number; y: number; w: number; h: number; tone?: "solid" | "dashed" | "plain" }
+export interface GroupDef { id: string; label: string; x: number; y: number; w: number; h: number; tone?: "solid" | "dashed" | "plain"; labelAnchor?: "start" | "end" }
 export interface EdgeDef { id: string; from: string; to: string; fromSide?: Side; toSide?: Side; label?: string; labelAt?: Pt; dashed?: boolean }
 export interface Layout {
   viewBox: [number, number];

@@ -60,7 +60,8 @@ function Cluster({ index, local }: { index: number; local: number }) {
 }
 
 function Layers() {
-  const [open, setOpen] = useState(0.0);
+  // Opens part-way apart so every layer label is readable before any interaction.
+  const [open, setOpen] = useState(0.6);
   const [sel, setSel] = useState(1);
   const reduced = useReducedMotion();
   return (
@@ -69,7 +70,7 @@ function Layers() {
         <div className="layers-stack" aria-hidden>
           {PLATES.map((p, i) => (
             <div key={p.id} className={`plate${i === sel ? " is-sel" : ""}`} style={{ "--i": i } as React.CSSProperties}>
-              <span>{p.t}</span>
+              <span><i>{String(i + 1).padStart(2, "0")}</i>{p.t}</span>
             </div>
           ))}
         </div>
@@ -79,11 +80,12 @@ function Layers() {
           <span>Pull the layers apart</span>
           <input type="range" min={0} max={1} step={0.01} value={reduced ? 1 : open} disabled={reduced} onChange={(e) => setOpen(Number(e.target.value))} />
         </label>
-        <ol className="plate-list">
-          {PLATES.map((p, i) => (
+        {/* Listed top-down like the stack, numbered bottom-up: 01 is the Proxmox host. */}
+        <ol className="plate-list" reversed>
+          {PLATES.map((p, i) => ({ p, i })).reverse().map(({ p, i }) => (
             <li key={p.id}>
               <button type="button" aria-pressed={i === sel} onClick={() => { setSel(i); if (!reduced && open < 0.6) setOpen(1); }}>
-                <span>{String(PLATES.length - i).padStart(2, "0")}</span>{p.t}
+                <span>{String(i + 1).padStart(2, "0")}</span>{p.t}
               </button>
             </li>
           ))}

@@ -52,16 +52,33 @@ describe("explore page", () => {
     expect(screen.getByText(/sends nothing/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start" }));
     expect(screen.getByText(/Step 1 of/)).toBeInTheDocument();
-    (document.activeElement as HTMLElement).blur();
+    // Focus is still on the tour's own button after the click: arrows keep working.
+    expect(document.activeElement?.closest(".tour-nav")).not.toBeNull();
     await user.keyboard("{ArrowRight}");
     expect(screen.getByText(/Step 2 of/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Back/ }));
     expect(screen.getByText(/Step 1 of/)).toBeInTheDocument();
     for (let k = 0; k < 40 && !screen.queryByText("That's the whole flow"); k++) await user.click(screen.getByRole("button", { name: /Next|Finish/ }));
     expect(screen.getByText("That's the whole flow")).toBeInTheDocument();
+    // The end state clears the live highlight.
+    expect(document.querySelector(".tour-stage .dg-node.is-active, .tour-stage .dg-packet, .tour-stage .dg-lit.is-live")).toBeNull();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", screen.getByRole("progressbar").getAttribute("aria-valuemax")!);
     await user.click(screen.getByRole("button", { name: "Restart" }));
     expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
+  });
+
+  it("ignores arrow keys while another control has focus", async () => {
+    const user = userEvent.setup();
+    render(<ExplorePage project={explorable[0]} />);
+    await user.click(screen.getByRole("button", { name: "Start" }));
+    await user.click(screen.getByRole("button", { name: /Next/ }));
+    expect(screen.getByText(/Step 2 of/)).toBeInTheDocument();
+    screen.getByRole("button", { name: "Guided tour" }).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByText(/Step 2 of/)).toBeInTheDocument();
+    (document.activeElement as HTMLElement).blur();
+    await user.keyboard("{ArrowLeft}");
+    expect(screen.getByText(/Step 1 of/)).toBeInTheDocument();
   });
 
   it("switches to free explore without any network access", async () => {
@@ -74,6 +91,22 @@ describe("explore page", () => {
     expect(document.querySelector(".scene")).not.toBeNull();
     globalThis.fetch = original;
     expect(calls).toBe(0);
+  });
+});
+
+describe("diagram legend", () => {
+  it("shades exactly the nodes that keep data, the same way in wide and narrow layouts", () => {
+    const stores = new Set<string>();
+    for (const { tour, } of Object.values(exploreRegistry)) {
+      const kinds = new Map(tour.layouts.wide.nodes.map((n) => [n.id, n.kind]));
+      for (const n of tour.layouts.narrow.nodes) expect(n.kind ?? "compute", n.id).toBe(kinds.get(n.id) ?? "compute");
+    }
+    for (const layout of [homelabTopology.wide, awsRuntime.wide, ...Object.values(exploreRegistry).map((d) => d.tour.layouts.wide)]) {
+      for (const n of layout.nodes) if (n.kind === "store") stores.add(n.label);
+    }
+    expect([...stores].sort()).toEqual(
+      ["Amazon DynamoDB", "Amazon S3", "CloudWatch", "GHCR", "Job + Outbox", "Longhorn", "Loki", "Prometheus"].sort(),
+    );
   });
 });
 

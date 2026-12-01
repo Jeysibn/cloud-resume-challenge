@@ -17,7 +17,7 @@ export const awsRuntime: LayoutPair = {
       { id: "apigw", label: "API Gateway", sub: "HTTP API · /visits", x: 270, y: 345, w: 200, h: 84, kind: "edge", detail: "GET /visits returns the aggregate count. POST /visits registers the browser ID." },
       { id: "lambda", label: "AWS Lambda", sub: "Python 3.14", x: 530, y: 345, w: 170, h: 84, kind: "compute", detail: "Stores an HMAC-SHA256 digest of the browser ID, never the ID itself. Its role can only reach one DynamoDB table." },
       { id: "dynamodb", label: "Amazon DynamoDB", sub: "Aggregate + browser history", x: 760, y: 345, w: 200, h: 84, kind: "store", detail: "An atomic transaction records browser history and the aggregate together. TTL cleanup is asynchronous, so expired history is also reset on the next registration." },
-      { id: "cloudwatch", label: "CloudWatch", sub: "Lambda logs", x: 530, y: 462, w: 170, h: 56, kind: "compute", detail: "Receives Lambda logs." },
+      { id: "cloudwatch", label: "CloudWatch", sub: "Lambda logs", x: 530, y: 462, w: 170, h: 56, kind: "store", detail: "Receives and keeps the Lambda logs." },
     ],
     edges: [
       { id: "b>cf", from: "browser", to: "cloudfront", fromSide: "t", toSide: "l" },
@@ -41,7 +41,7 @@ export const awsRuntime: LayoutPair = {
       { id: "apigw", label: "API Gateway", sub: "HTTP API", x: 175, y: 325, w: 150, h: 64, kind: "edge" },
       { id: "lambda", label: "Lambda", sub: "Python", x: 175, y: 440, w: 150, h: 64, kind: "compute" },
       { id: "dynamodb", label: "DynamoDB", sub: "history + total", x: 175, y: 555, w: 150, h: 64, kind: "store" },
-      { id: "cloudwatch", label: "CloudWatch", x: 20, y: 440, w: 100, h: 50, kind: "compute" },
+      { id: "cloudwatch", label: "CloudWatch", x: 20, y: 440, w: 100, h: 50, kind: "store" },
     ],
     edges: [
       { id: "b>cf", from: "browser", to: "cloudfront", fromSide: "t", toSide: "l" },
@@ -87,7 +87,7 @@ export const awsInfra = linearLayouts([
   { id: "tf", label: "Terraform config", sub: "Remote state in a\nseparate S3 backend" },
   { id: "plan", label: "terraform plan", sub: "Review the changes" },
   { id: "apply", label: "Manual apply", sub: "Only after review", kind: "gate" },
-  { id: "res", label: "AWS resources", sub: "+ Lambda package", kind: "store" },
+  { id: "res", label: "AWS resources", sub: "+ Lambda package" },
   { id: "smoke", label: "API smoke test", sub: "Read-only check" },
 ], 5);
 export const awsInfraSteps: TraceStep[] = [
