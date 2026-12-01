@@ -13,14 +13,14 @@ for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]
 }
 for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
   const description = document.querySelector(selector).content;
-  assert.match(description, /AWS Cloud Resume Challenge Version 2/);
-  assert.match(description, /Terraform and GitHub Actions OIDC/);
+  assert.match(description, /^Jerome Christian Ibon, Cloud & DevOps Engineer\./);
+  assert.match(description, /Terraform and GitOps/);
   assert.doesNotMatch(description, /manually configured infrastructure|Azure/);
 }
 const structured = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
 assert.equal(structured.url, base);
 assert.equal(structured.mainEntity.url, base);
-assert.equal(structured.mainEntity.name, "Jerome Christian V. Ibon");
+assert.equal(structured.mainEntity.name, "Jerome Christian Ibon");
 assert.doesNotMatch(html, /__PORTFOLIO_|jeysibn\.github\.io|Terraform-managed/);
 assert.ok(readFileSync(new URL("../dist/social-preview.png", import.meta.url)).length > 0);
 assert.equal(document.querySelector('link[rel="apple-touch-icon"]').getAttribute("href"), "/apple-touch-icon.png");

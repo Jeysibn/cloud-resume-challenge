@@ -16,7 +16,8 @@ describe("AWS production metadata", () => {
     }
     expect(template).not.toContain("jeysibn.github.io");
     expect(template).toContain("Terraform");
-    expect(template).toContain("GitHub Actions OIDC");
+    // The homepage describes the person; project details live on the project pages.
+    expect(template).toContain("Jerome Christian Ibon, Cloud &amp; DevOps Engineer");
     expect(template).not.toContain("manually configured infrastructure");
   });
 

@@ -69,7 +69,7 @@ export function SiteHeader({
 
   return (
     <header className="site-header" ref={headerRef}>
-      <a className="wordmark" href={`${homeHref}#top`} aria-label="Jerome Ibon, home">
+      <a className="wordmark" href={`${homeHref}#top`} aria-label="Jerome Christian Ibon, home">
         <JiMark className="wordmark-mark" />
         <small>JEYSIBN</small>
       </a>

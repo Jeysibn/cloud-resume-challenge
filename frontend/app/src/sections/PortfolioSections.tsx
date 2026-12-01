@@ -477,7 +477,7 @@ export function Contact() {
 export function PrintResume() {
   return (
     <article className="print-resume">
-      <h1>Jerome Christian V. Ibon</h1>
+      <h1>{profile.name}</h1>
       <p>{profile.role}</p>
       <p>
         {profile.location} · {profile.email} · {profile.linkedin}

@@ -54,7 +54,7 @@ test.describe("portfolio release browser gate", () => {
   test("keeps the desktop composition readable and contained", async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("desktop"), "Desktop layout coverage only");
 
-    await expect(page).toHaveTitle(/Jerome Christian V\. Ibon \| Cloud & DevOps Engineer/);
+    await expect(page).toHaveTitle(/Jerome Christian Ibon \| Cloud & DevOps Engineer/);
     await expect(page.getByRole("heading", { name: "Jerome Christian Ibon" })).toBeVisible();
     await expect(
       page.getByRole("heading", { level: 3, name: "DevOps Platform Engineer (Technical Support Assignment)" }),

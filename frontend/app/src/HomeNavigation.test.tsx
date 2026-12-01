@@ -17,7 +17,7 @@ describe("home navigation", () => {
   it("keeps the wordmark as a relative link to the top anchor", () => {
     render(<SiteHeader activeSection="" theme="light" onTheme={vi.fn()} />);
 
-    const wordmark = screen.getByRole("link", { name: "Jerome Ibon, home" });
+    const wordmark = screen.getByRole("link", { name: "Jerome Christian Ibon, home" });
     expect(wordmark).toHaveAttribute("href", "#top");
     expect(wordmark).not.toHaveAttribute("href", "https://jeysibn.github.io/");
   });
