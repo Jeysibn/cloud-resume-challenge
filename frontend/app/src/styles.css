@@ -3046,16 +3046,29 @@ p.project-tech span {
   margin: 0;
 }
 
-/* Entry to the opt-in interactive page, beside the diagram it explains ------- */
-.case-visual {
-  position: relative;
+/* Toolbar above a diagram: tabs on the left, an optional action on the right.
+   Both are in normal flow, so they wrap instead of overlapping. */
+.project-visual-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
+.project-visual-bar .project-visual-tabs {
+  /* Never narrower than the tabs need; if there is no room, the action wraps below. */
+  flex: 1 1 auto;
+  min-width: min(100%, max-content);
+}
+
+/* Entry to the opt-in interactive page (one of the 10% focus points) -------- */
 .explore-btn {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  margin: 16px 0 0;
+  margin-left: auto;
   padding: 0 20px;
   border: 1px solid var(--color-strong);
   border-radius: 999px;
@@ -3065,23 +3078,18 @@ p.project-tech span {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
   transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
 }
 .explore-btn:hover {
   background: var(--color-strong);
   color: var(--color-bg);
 }
-@media (min-width: 1000px) {
+@media (max-width: 700px) {
   .explore-btn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    z-index: 2;
-    margin: 0;
-  }
-  /* Leave room beside the diagram tabs for the explore button. */
-  .case-visual:has(.explore-btn) .project-visual-tabs {
-    margin-right: 216px;
+    width: 100%;
+    justify-content: center;
+    margin-left: 0;
   }
 }
 

@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { type ReactNode, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Project } from "../../portfolio";
 import { Arrow } from "../Arrow";
 import { darkVariant, diagramSize } from "./diagramAssets";
@@ -8,7 +8,8 @@ import { darkVariant, diagramSize } from "./diagramAssets";
  * diagrams/export.sh), one at a time behind tabs (WAI-ARIA tabs pattern).
  * Both theme variants ship; CSS shows the one matching the site theme.
  */
-export function ProjectVisual({ project }: { project: Project }) {
+/** `action` renders in the toolbar row beside the diagram tabs (e.g. the explore link). */
+export function ProjectVisual({ project, action }: { project: Project; action?: ReactNode }) {
   const diagrams = project.architecture.diagrams;
   const [active, setActive] = useState(0);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -37,6 +38,8 @@ export function ProjectVisual({ project }: { project: Project }) {
   const multiple = diagrams.length > 1;
   return (
     <div className="project-visual">
+      {(multiple || action) && (
+      <div className="project-visual-bar">
       {multiple && (
         <div className="project-visual-tabs" role="tablist" aria-label={`${project.title} architecture`}>
           {diagrams.map((item, index) => (
@@ -58,6 +61,9 @@ export function ProjectVisual({ project }: { project: Project }) {
             </button>
           ))}
         </div>
+      )}
+      {action}
+      </div>
       )}
       <div
         className="project-visual-panel"

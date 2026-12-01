@@ -80,14 +80,14 @@ export function CaseStudyPage({ project }: { project: Project }) {
       </header>
 
       <section className="case-showcase" aria-label={`${project.title} architecture`}>
-        <div className="case-visual">
-          <ProjectVisual project={project} />
-          {project.explorable ? (
+        <ProjectVisual
+          project={project}
+          action={project.explorable ? (
             <a className="explore-btn" href={explorePath(project)}>
               Explore how it works <Arrow dir="right" />
             </a>
-          ) : null}
-        </div>
+          ) : undefined}
+        />
       </section>
 
       {shots.length ? (
