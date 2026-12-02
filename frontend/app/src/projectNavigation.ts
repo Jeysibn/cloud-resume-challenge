@@ -21,9 +21,14 @@ export function caseStudyPath(project: Pick<Project, "slug">) {
   return `/projects/${project.slug}`;
 }
 
+export function explorePath(project: Pick<Project, "slug">) {
+  return `${caseStudyPath(project)}/explore`;
+}
+
 export type Route =
   | { kind: "home" }
   | { kind: "project"; project: Project }
+  | { kind: "explore"; project: Project }
   | { kind: "not-found"; slug: string };
 
 /**
@@ -31,6 +36,17 @@ export type Route =
  * slug under /projects is a not-found page, never a silent homepage.
  */
 export function routeFromLocation(pathname: string): Route {
+  const explore = /^\/projects\/([^/]+?)\/explore(?:\.html)?\/?$/.exec(pathname);
+  if (explore) {
+    let slug: string;
+    try {
+      slug = decodeURIComponent(explore[1]);
+    } catch {
+      return { kind: "not-found", slug: explore[1] };
+    }
+    const project = projectBySlug(slug);
+    return project?.explorable ? { kind: "explore", project } : { kind: "not-found", slug };
+  }
   const match = /^\/projects\/([^/]+?)(?:\.html)?\/?$/.exec(pathname);
   if (!match) return { kind: "home" };
   let slug: string;
@@ -54,6 +70,12 @@ export function legacyRedirect(pathname: string, search: string): string | null 
     params.delete("project");
     const rest = params.toString();
     if (project) return caseStudyPath(project) + (rest ? `?${rest}` : "");
+    return null;
+  }
+  const exploreMatch = /^\/projects\/([^/]+?)\/explore(?:\.html)?\/?$/.exec(pathname);
+  if (exploreMatch) {
+    const project = projectBySlug(exploreMatch[1]);
+    if (project?.explorable && pathname !== explorePath(project)) return explorePath(project) + search;
     return null;
   }
   const match = /^\/projects\/([^/]+?)(?:\.html)?\/?$/.exec(pathname);

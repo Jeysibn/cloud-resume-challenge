@@ -54,7 +54,7 @@ test.describe("portfolio release browser gate", () => {
   test("keeps the desktop composition readable and contained", async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("desktop"), "Desktop layout coverage only");
 
-    await expect(page).toHaveTitle(/Jerome Christian V\. Ibon \| Cloud & DevOps Engineer/);
+    await expect(page).toHaveTitle(/Jerome Christian Ibon \| Cloud & DevOps Engineer/);
     await expect(page.getByRole("heading", { name: "Jerome Christian Ibon" })).toBeVisible();
     await expect(
       page.getByRole("heading", { level: 3, name: "DevOps Platform Engineer (Technical Support Assignment)" }),
@@ -183,6 +183,48 @@ test.describe("portfolio release browser gate", () => {
     await expect(page.locator(".case-showcase img:visible")).toHaveAttribute("src", "/architecture/portfolio/delivery.svg");
     await page.getByRole("link", { name: "All projects" }).click();
     await expect(page).toHaveURL(/\/#projects$/);
+  });
+
+  test("opens the opt-in explore page from a project page and tours it by keyboard", async ({ page }) => {
+    await page.goto("/projects/homelab-gitops", { waitUntil: "domcontentloaded" });
+    await page.getByRole("link", { name: /Explore how it works/ }).click();
+    await expect(page).toHaveURL(/\/projects\/homelab-gitops\/explore$/);
+    const heading = page.getByRole("heading", { level: 1, name: "How Homelab GitOps works" });
+    await expect(heading).toBeFocused();
+    await expect(page).toHaveTitle(/How Homelab GitOps works/);
+    await page.getByRole("button", { name: "Start" }).click();
+    await expect(page.getByText("Step 1 of 6")).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText("Step 2 of 6")).toBeVisible();
+    const tourAxe = await new AxeBuilder({ page }).analyze();
+    expect(tourAxe.violations).toEqual([]);
+    await page.getByRole("button", { name: "Free explore" }).click();
+    await expect(page.locator(".scene")).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await page.getByRole("link", { name: /Back to the project/ }).click();
+    await expect(page).toHaveURL(/\/projects\/homelab-gitops$/);
+  });
+
+  test("answers an explore URL directly and rejects unknown projects", async ({ page }) => {
+    await page.goto("/projects/aws-cloud-resume-challenge/explore", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { level: 1, name: "How AWS Cloud Resume works" })).toBeVisible();
+    await page.getByRole("button", { name: "Free explore" }).click();
+    await page.getByRole("button", { name: "Register a visit" }).first().click();
+    await expect(page.locator(".sim")).toBeVisible();
+    await page.goto("/projects/not-a-project/explore", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/not-a-project/);
+  });
+
+  test("keeps the explore page free of running animations under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/projects/monikey/explore", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { level: 1, name: "How MoniKey works" })).toBeVisible();
+    await page.getByRole("button", { name: "Start" }).click();
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText("Step 2 of 8")).toBeVisible();
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   });
 
   test("spreads the new theme from the switch like a drop and cleans up after", async ({ page }) => {

@@ -44,6 +44,8 @@ export function SiteHeader({
 
   useEffect(() => {
     if (!open) return;
+    // Opening the menu moves focus to its first link, so Tab walks the links next.
+    headerRef.current?.querySelector<HTMLAnchorElement>("#primary-nav a")?.focus();
 
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -67,7 +69,7 @@ export function SiteHeader({
 
   return (
     <header className="site-header" ref={headerRef}>
-      <a className="wordmark" href={`${homeHref}#top`} aria-label="Jerome Ibon, home">
+      <a className="wordmark" href={`${homeHref}#top`} aria-label="Jerome Christian Ibon, home">
         <JiMark className="wordmark-mark" />
         <small>JEYSIBN</small>
       </a>

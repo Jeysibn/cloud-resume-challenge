@@ -11,10 +11,10 @@
   --color-rule-strong: #b3b9c0;
   --color-strong: #0a0a0a;
   --color-focus: #0a0a0a;
-  /* The architecture diagrams are standalone SVG files with their own paper palette. */
-  --color-sheet: #ededea;
-  --color-sheet-text: #171717;
-  --color-sheet-rule: #8a8a86;
+  /* Panel behind the architecture diagrams: the same cool neutrals as the page. */
+  --color-sheet: #f8f9fa;
+  --color-sheet-text: #0a0a0a;
+  --color-sheet-rule: #868c93;
   --shadow-overlay: 0 12px 40px rgba(0, 0, 0, 0.14);
   --grain-opacity: 0.45;
 
@@ -247,6 +247,11 @@ body::after {
 }
 .theme-switch,
 .nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   border: 0;
   background: none;
   padding: 10px;
@@ -299,7 +304,7 @@ body::after {
     padding: 10px;
   }
   .nav-toggle {
-    display: block;
+    display: inline-flex;
   }
 }
 @media (max-width: 600px) {
@@ -828,6 +833,7 @@ body::after {
   background: var(--color-sheet);
   color: var(--color-sheet-text);
   border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--color-rule);
 }
 /* The dialog's SVG diagrams need the light sheet, but the card previews are
    plain HTML, so in dark mode they take the dark surface instead of glaring. */
@@ -864,30 +870,42 @@ body::after {
 .project-visual {
   justify-content: flex-start;
 }
+/* Diagram tabs: one joined row of equal tabs; it scrolls sideways if it runs out of room. */
 .project-visual-tabs {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
+  gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 24px;
+  background: var(--color-surface-hover);
+  scrollbar-width: none;
 }
 .project-visual-tabs button {
+  flex: 1 1 0;
+  min-width: max-content;
   min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: 6px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 22px;
   background: transparent;
-  color: inherit;
-  font: 500 12px/1.3 var(--body);
-  letter-spacing: 0.04em;
-  opacity: 0.72;
+  color: var(--color-muted);
+  font: 500 13px/1.25 var(--body);
+  text-align: center;
   cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
 }
 .project-visual-tabs button:hover {
-  opacity: 1;
+  color: var(--color-text);
 }
 .project-visual-tabs button[aria-selected="true"] {
-  border-color: var(--color-sheet-rule);
-  opacity: 1;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--color-text);
 }
 .project-visual .flow-steps {
   --flow-line: var(--color-sheet-rule);
@@ -1496,12 +1514,18 @@ body::after {
 .contact-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 28px;
+  gap: 4px 28px;
   width: 100%;
   margin: 0;
   padding: 24px 0 0;
   border-top: 1px solid var(--color-rule);
   list-style: none;
+}
+.contact-links .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
 }
 .contact-card {
   padding: 8px 24px;
@@ -1647,9 +1671,26 @@ body:has(.inspection-dialog[open]) {
 .inspection-dialog header button {
   grid-column: 2;
   grid-row: 1/3;
-  background: none;
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font: 600 12px/1 var(--body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+.inspection-dialog header button:hover {
+  border-color: var(--color-strong);
+  background: var(--color-surface-hover);
 }
 .project-dialog-toolbar {
   position: sticky;
@@ -2298,8 +2339,16 @@ body:has(.inspection-dialog[open]) {
 
 /* Arrows and the case-study flow ------------------------------------------ */
 .arrow {
-  display: inline-block;
+  display: inline-flex;
+  flex: none;
+  vertical-align: -0.125em;
   transition: transform var(--motion-fast) var(--ease-out);
+}
+.arrow svg {
+  display: block;
+  width: 1.05em;
+  height: 1.05em;
+  overflow: visible;
 }
 .flow-trace {
   display: grid;
@@ -2679,40 +2728,6 @@ html.theme-switching *::after {
     transform: scale(1);
   }
 }
-@media print {
-  body > *:not(#root) {
-    display: none;
-  }
-  #root > *:not(.print-resume) {
-    display: none !important;
-  }
-  .print-resume {
-    display: block !important;
-    color: #111;
-    font:
-      10pt Arial,
-      sans-serif;
-  }
-  .print-resume h1 {
-    font-size: 20pt;
-  }
-  .print-resume h2 {
-    font-size: 12pt;
-    border-bottom: 1px solid #222;
-    padding-bottom: 3px;
-  }
-  .print-resume h3 {
-    font-size: 10pt;
-  }
-  .print-resume p,
-  .print-resume li {
-    line-height: 1.35;
-  }
-  .print-resume section {
-    break-inside: avoid;
-  }
-}
-
 .visitor-counter {
   display: flex;
   flex-wrap: wrap;
@@ -2820,22 +2835,34 @@ p.project-tech span {
 .project-visual {
   padding: 20px;
 }
-.project-diagram-link {
-  display: block;
-  border-radius: 6px;
-  overflow: hidden;
-}
-.project-diagram-link img {
+.project-diagram-image {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 6px;
 }
 .project-visual .diagram-dark,
 :root[data-theme="dark"] .project-visual .diagram-light {
   display: none;
 }
-:root[data-theme="dark"] .project-visual .diagram-dark {
+:root[data-theme="dark"] .project-visual img.diagram-dark {
   display: block;
+}
+/* The full-size SVG in a new tab: on a phone the diagram is too small to read in place. */
+.project-diagram-open {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--color-text);
+  font: 500 12px/1.4 var(--body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-underline-offset: 0.3em;
+}
+:root[data-theme="dark"] .project-visual a.diagram-dark {
+  display: inline-flex;
 }
 .project-visual figcaption {
   font-size: 13px;
@@ -2856,6 +2883,14 @@ p.project-tech span {
   height: auto;
   border: 1px solid var(--color-rule);
   border-radius: 8px;
+}
+.case-shot {
+  align-content: start;
+}
+.case-shot img {
+  aspect-ratio: 1280 / 900;
+  object-fit: contain;
+  background: var(--color-surface);
 }
 .project-shot figcaption,
 .case-shot figcaption {
@@ -2985,10 +3020,208 @@ p.project-tech span {
 }
 .case-not-found-list {
   margin: 0 0 32px;
-  line-height: 2;
+  padding-left: 1.2em;
+}
+.case-not-found-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+/* Keeps the footer from jumping while the explore chunk loads. */
+.explore-loading {
+  min-height: 70vh;
 }
 .project-diagram {
   display: grid;
   gap: 16px;
   margin: 0;
+}
+
+/* Toolbar above a diagram: tabs on the left, an optional action on the right.
+   Both are in normal flow, so they wrap instead of overlapping. */
+.project-visual-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.project-visual-bar .project-visual-tabs {
+  /* Never narrower than the tabs need; if there is no room, the action wraps below. */
+  flex: 1 1 auto;
+  min-width: min(100%, max-content);
+}
+
+/* Entry to the opt-in interactive page -------------------------------------- */
+.explore-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 20px;
+  border: 1px solid var(--color-strong);
+  border-radius: 999px;
+  background: var(--color-strong);
+  color: var(--color-bg);
+  font: 600 12px/1 var(--body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+.explore-btn:hover {
+  background: color-mix(in srgb, var(--color-strong) 85%, var(--color-bg));
+}
+@media (max-width: 700px) {
+  .explore-btn {
+    width: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
+}
+
+/* Phones: small labels and tap targets --------------------------------------- */
+@media (max-width: 700px) {
+  /* Small tracked labels stay at 12px or more on phones. */
+  .experience-list time,
+  .experience-list aside time,
+  .credential-layout time,
+  .credential-kicker,
+  .skill-group-place,
+  .contact-card dt,
+  .flow-trace-label,
+  .project-dialog .flow-trace-label,
+  p.project-tech span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .site-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 12px;
+  }
+}
+
+/* Print: the résumé on the homepage, the page content elsewhere -------------- */
+.print-only {
+  display: none;
+}
+@page {
+  margin: 16mm 14mm;
+}
+@media print {
+  /* Paper is always white with ink text, whichever theme is on screen. */
+  :root,
+  :root[data-theme="dark"] {
+    --color-bg: #fff;
+    --color-surface: #fff;
+    --color-surface-hover: #f1f3f5;
+    --color-text: #0a0a0a;
+    --color-muted: #444;
+    --color-rule: #ccc;
+    --color-rule-strong: #999;
+    --color-strong: #0a0a0a;
+    --color-sheet: #fff;
+    --color-sheet-text: #0a0a0a;
+    /* Beats the inline colour-scheme set by the theme switch; it tints the page margins. */
+    color-scheme: light !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #0a0a0a !important;
+  }
+  body::after,
+  body > *:not(#root) {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  /* Homepage: the résumé only. */
+  #root:has(> .print-resume) > *:not(.print-resume) {
+    display: none !important;
+  }
+  /* Project and explore pages: the page content without the site chrome. */
+  #root > :is(.skip-link, .site-header, .site-footer),
+  .portfolio-assistant,
+  .case-breadcrumb,
+  .project-actions,
+  .explore-btn,
+  .case-shots,
+  .case-nav,
+  .project-visual-tabs,
+  .project-diagram-open,
+  .explore-sub a {
+    display: none !important;
+  }
+  main.case-main {
+    padding: 0;
+  }
+  .case-study h1 {
+    margin: 0 0 10pt;
+    font-size: 26pt;
+  }
+  .case-lead {
+    font-size: 11.5pt;
+  }
+  .case-showcase {
+    margin: 12pt 0;
+  }
+  .project-visual {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .project-visual img.diagram-light {
+    display: block !important;
+  }
+  .project-visual img.diagram-dark {
+    display: none !important;
+  }
+  .case-summary {
+    display: block;
+    padding-block: 12pt 0;
+  }
+  .case-summary section {
+    margin-bottom: 14pt;
+    break-inside: avoid;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .print-resume {
+    display: block !important;
+    color: #111;
+    font:
+      10pt Arial,
+      sans-serif;
+  }
+  .print-resume h1 {
+    font-size: 20pt;
+  }
+  .print-resume h2 {
+    font-size: 12pt;
+    border-bottom: 1px solid #222;
+    padding-bottom: 3px;
+  }
+  .print-resume h3 {
+    font-size: 10pt;
+  }
+  .print-resume p,
+  .print-resume li {
+    line-height: 1.35;
+  }
+  .print-resume section {
+    break-inside: avoid;
+  }
 }

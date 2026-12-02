@@ -51,6 +51,8 @@ export interface Project {
   /** The repository is not public; hide links that would 404 for readers. */
   repositoryPrivate?: boolean;
   liveUrl?: string;
+  /** Has an opt-in interactive page at /projects/<slug>/explore. */
+  explorable?: boolean;
   /** Presentation: larger card with an architecture panel. */
   featured?: boolean;
   /** "screenshots" leads the card with a real UI capture instead of the diagram. */

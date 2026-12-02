@@ -102,6 +102,17 @@ jobs:
               --cache-control "no-cache"
           done
 
+      - name: Upload explore pages at clean URLs
+        # Same rule as above, one level deeper: /projects/<slug>/explore.
+        run: |
+          for page in dist/projects/*/explore.html; do
+            slug=$(basename "$(dirname "$page")")
+            aws s3 cp "$page" \
+              "s3://cloud-resume-v2-website-665514296439-ap-southeast-2/projects/$slug/explore" \
+              --content-type "text/html; charset=utf-8" \
+              --cache-control "no-cache"
+          done
+
       - name: Upload index.html last
         run: |
           aws s3 cp dist/index.html \

@@ -16,6 +16,17 @@ Every project on the portfolio comes from one place: the `projects` array in [`c
 
 A project page is a one-screen summary: intro, the draw.io diagrams, a few highlights, one short engineering challenge and a link to the repository. Detailed documentation belongs in the project's own repository, not here.
 
+## Explore pages (opt-in interactive walkthroughs)
+
+A project with `"explorable": true` gets a second page at `/projects/<slug>/explore`. The project page links to it with one quiet "Explore how it works" button beside the diagram; nothing links to it from the homepage cards, so visitors only reach it from inside a project.
+
+- The page opens on a guided tour (Back / Next, arrow keys) and offers "Free explore", the full interactive model. Both are illustrative simulations that run in the browser and make no requests.
+- The models live in [`frontend/app/src/components/projects/explore/`](../frontend/app/src/components/projects/explore): `*.data.ts` holds each project's layout, steps and node descriptions, `*.tsx` the interactive scene, `registry.ts` maps project id to scene and tour. A project must have an entry in `registry.ts` to set `explorable`; a unit test enforces both directions.
+- Model content must match the real architecture (the `.drawio` sources and `project-content-verification.md`). Use fictional data only and say so on the page.
+- The explore code is a lazy chunk (`ExplorePage-*.js`), so overview pages and the 180 KiB budget on `index-*.js` are unaffected.
+- Static metadata: `generate-case-pages.mjs` also writes `dist/projects/<slug>/explore.html` (title "How <short title> works"), and `npm run test:metadata` checks it. The deploy workflow uploads it to the extensionless key `projects/<slug>/explore`.
+- Aliased slugs and `.html` variants redirect to the canonical explore URL like project pages do.
+
 ## Diagrams (draw.io)
 
 Card and page visuals are the draw.io diagrams in [`diagrams/`](../diagrams). Edit the `.drawio` source, run `diagrams/export.sh` (it exports light and dark SVGs into `frontend/app/public/architecture/`), and list each one in the project's `architecture.diagrams` (`title`, `svg`, `description`, `summary`). Each diagram becomes a tab. `description` is used as the image alt text and the caption. Diagram content must match the real configuration (Terraform, workflows, source).
@@ -61,3 +72,7 @@ npm test -- --run          # unit: routing, cards, overview page, diagram tabs
 npm run build && npm run test:metadata   # static case-study metadata
 PLAYWRIGHT_SKIP_BUILD=1 npm run test:ui  # browser: navigation, back/forward, legacy links, axe
 ```
+
+## Colour: monochrome
+
+The site uses neutral surfaces and ink only; there is no accent colour. Emphasis comes from weight, inversion and position: the main call-to-action on a screen is the solid ink pill (`action-primary`, `.explore-btn`, the tour's Start / Next), and the live point of an explore diagram is an inverted node (ink fill, background-coloured label) with a heavier ink path and packet. An inspected node gets a heavy outline instead, so it never reads as the live point. Error states use the existing danger colour.

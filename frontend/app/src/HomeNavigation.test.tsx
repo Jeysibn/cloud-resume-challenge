@@ -1,4 +1,5 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SiteHeader } from "./components/SiteChrome";
 import {
@@ -16,7 +17,7 @@ describe("home navigation", () => {
   it("keeps the wordmark as a relative link to the top anchor", () => {
     render(<SiteHeader activeSection="" theme="light" onTheme={vi.fn()} />);
 
-    const wordmark = screen.getByRole("link", { name: "Jerome Ibon, home" });
+    const wordmark = screen.getByRole("link", { name: "Jerome Christian Ibon, home" });
     expect(wordmark).toHaveAttribute("href", "#top");
     expect(wordmark).not.toHaveAttribute("href", "https://jeysibn.github.io/");
   });
@@ -118,5 +119,26 @@ describe("hero", () => {
     render(<Hero />);
 
     expect(screen.queryByText(/API (checking|online|unavailable)/)).not.toBeInTheDocument();
+  });
+});
+
+describe("mobile menu", () => {
+  it("moves focus into the menu, tabs through the links and returns to the toggle on Escape", async () => {
+    const user = userEvent.setup();
+    render(<SiteHeader activeSection="" theme="light" onTheme={vi.fn()} homeHref="/" />);
+    const toggle = screen.getByRole("button", { name: "Menu" });
+    await user.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const links = within(screen.getByRole("navigation", { name: "Primary navigation" })).getAllByRole("link");
+    expect(links[0]).toHaveFocus();
+    await user.tab();
+    expect(links[1]).toHaveFocus();
+    await user.tab();
+    expect(links[2]).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
   });
 });

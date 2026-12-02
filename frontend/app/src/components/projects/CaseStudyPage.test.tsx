@@ -33,3 +33,24 @@ describe("project overview page", () => {
     }
   });
 });
+
+describe("not-found metadata", () => {
+  it("asks search engines not to index the page while it is shown, then restores the tag", () => {
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "index,follow";
+    document.head.append(meta);
+    const { unmount } = render(<ProjectNotFound slug="nope" />);
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    unmount();
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "index,follow");
+    meta.remove();
+  });
+
+  it("adds and later removes a robots tag when the page has none", () => {
+    const { unmount } = render(<ProjectNotFound slug="nope" />);
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    unmount();
+    expect(document.querySelector('meta[name="robots"]')).toBeNull();
+  });
+});
