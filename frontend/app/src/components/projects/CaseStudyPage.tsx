@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Project } from "../../portfolio";
 import { profile, projects } from "../../portfolio";
-import { caseStudyPath } from "../../projectNavigation";
+import { caseStudyPath, explorePath } from "../../projectNavigation";
 import { Arrow } from "../Arrow";
 import { ProjectVisual } from "./ProjectVisual";
 
@@ -14,6 +14,24 @@ function usePageEntry(title: string) {
     window.scrollTo(0, 0);
   }, [title]);
   return heading;
+}
+
+/** Keeps search engines from indexing a not-found state while it is shown. */
+function useNoIndex() {
+  useEffect(() => {
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const previous = meta?.getAttribute("content") ?? null;
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "robots";
+      document.head.append(meta);
+    }
+    meta.setAttribute("content", "noindex");
+    return () => {
+      if (previous === null) meta.remove();
+      else meta.setAttribute("content", previous);
+    };
+  }, []);
 }
 
 function ExternalLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
@@ -62,7 +80,14 @@ export function CaseStudyPage({ project }: { project: Project }) {
       </header>
 
       <section className="case-showcase" aria-label={`${project.title} architecture`}>
-        <ProjectVisual project={project} />
+        <ProjectVisual
+          project={project}
+          action={project.explorable ? (
+            <a className="explore-btn" href={explorePath(project)}>
+              Explore how it works <Arrow dir="right" />
+            </a>
+          ) : undefined}
+        />
       </section>
 
       {shots.length ? (
@@ -113,6 +138,7 @@ export function CaseStudyPage({ project }: { project: Project }) {
 
 export function ProjectNotFound({ slug }: { slug: string }) {
   const heading = usePageEntry(`Project not found | ${profile.name}`);
+  useNoIndex();
   return (
     <article className="case-study case-not-found" aria-labelledby="case-title">
       <p className="project-status">404 · Project not found</p>

@@ -1,13 +1,15 @@
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { type ReactNode, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Project } from "../../portfolio";
-import { darkVariant } from "./diagramAssets";
+import { Arrow } from "../Arrow";
+import { darkVariant, diagramSize } from "./diagramAssets";
 
 /**
  * The project's draw.io architecture diagrams (diagrams/*.drawio, exported by
  * diagrams/export.sh), one at a time behind tabs (WAI-ARIA tabs pattern).
  * Both theme variants ship; CSS shows the one matching the site theme.
  */
-export function ProjectVisual({ project }: { project: Project }) {
+/** `action` renders in the toolbar row beside the diagram tabs (e.g. the explore link). */
+export function ProjectVisual({ project, action }: { project: Project; action?: ReactNode }) {
   const diagrams = project.architecture.diagrams;
   const [active, setActive] = useState(0);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -32,9 +34,12 @@ export function ProjectVisual({ project }: { project: Project }) {
   };
 
   const diagram = diagrams[active];
+  const size = diagramSize(diagram.svg);
   const multiple = diagrams.length > 1;
   return (
     <div className="project-visual">
+      {(multiple || action) && (
+      <div className="project-visual-bar">
       {multiple && (
         <div className="project-visual-tabs" role="tablist" aria-label={`${project.title} architecture`}>
           {diagrams.map((item, index) => (
@@ -57,6 +62,9 @@ export function ProjectVisual({ project }: { project: Project }) {
           ))}
         </div>
       )}
+      {action}
+      </div>
+      )}
       <div
         className="project-visual-panel"
         id={`${baseId}-panel`}
@@ -64,17 +72,18 @@ export function ProjectVisual({ project }: { project: Project }) {
         aria-labelledby={multiple ? `${baseId}-tab-${active}` : undefined}
       >
         <figure className="project-diagram">
-        <a
-          className="project-diagram-link"
-          href={diagram.svg}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${diagram.title}: open full-size diagram (opens in a new tab)`}
-        >
-          <img className="diagram-light" src={diagram.svg} alt={diagram.description} loading="lazy" decoding="async" />
-          <img className="diagram-dark" src={darkVariant(diagram.svg)} alt={diagram.description} loading="lazy" decoding="async" />
-        </a>
-        <figcaption>{multiple ? diagram.description : `${diagram.title}. ${diagram.description}`}</figcaption>
+          <img className="project-diagram-image diagram-light" src={diagram.svg} alt={diagram.description} width={size.width} height={size.height} loading="lazy" decoding="async" />
+          <img className="project-diagram-image diagram-dark" src={darkVariant(diagram.svg)} alt={diagram.description} width={size.width} height={size.height} loading="lazy" decoding="async" />
+          <figcaption>{multiple ? diagram.description : `${diagram.title}. ${diagram.description}`}</figcaption>
+          {/* One link per theme; CSS shows the one matching the diagram on screen. */}
+          <a className="project-diagram-open diagram-light" href={diagram.svg} target="_blank" rel="noopener noreferrer">
+            Open full-size diagram <Arrow dir="out" />
+            <span className="visually-hidden">: {diagram.title} (opens in a new tab)</span>
+          </a>
+          <a className="project-diagram-open diagram-dark" href={darkVariant(diagram.svg)} target="_blank" rel="noopener noreferrer">
+            Open full-size diagram <Arrow dir="out" />
+            <span className="visually-hidden">: {diagram.title} (opens in a new tab)</span>
+          </a>
         </figure>
       </div>
     </div>

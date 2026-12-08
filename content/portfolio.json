@@ -38,7 +38,7 @@
     }
   ],
   "profile": {
-    "name": "Jerome Christian V. Ibon",
+    "name": "Jerome Christian Ibon",
     "preferred_name": "Jerome",
     "github_handle": "Jeysibn",
     "role": "Cloud & DevOps Engineer",
@@ -50,7 +50,7 @@
     "identity_boundary": "This assistant represents and explains Jerome's portfolio; it is not Jerome."
   },
   "career": {
-    "current_status": "Actively job hunting while continuously upskilling through hands-on projects.",
+    "current_status": "Working as a NOC Engineer while building cloud and DevOps skills through hands-on projects.",
     "availability": "Available to start immediately.",
     "target_roles": [
       "Cloud Support Engineer",
@@ -165,7 +165,7 @@
       "organization": "BB Wave Inc.",
       "location": "Taguig City",
       "period": "July 2026 – Present",
-      "summary": "Monitor service health across two live sites, triage anomalies with metrics, logs, and traces, and run existing Jenkins pipelines for developer-led releases.",
+      "summary": "First-line operations for two live sites: I watch service health, investigate anomalies, and hand clear findings to the engineers who own the fix.",
       "highlights": [
         "Monitor service health across two live sites and tune Grafana alert thresholds with developers and DevOps engineers to reduce alert noise.",
         "Triage service anomalies using Grafana metrics, Loki logs, and traces. Document findings in Jira for escalation to backend engineers.",
@@ -199,14 +199,15 @@
     }
   ],
   "current_learning": [
-    "Practicing Terraform through infrastructure-as-code projects.",
+    "Deepening my Terraform skills beyond the AWS and homelab stacks I already manage with it.",
     "Advanced cloud networking and hybrid-cloud topologies.",
     "Improving Kubernetes deployments and GitOps workflows with Helm and Argo CD.",
-    "Continuing to improve the AWS Cloud Resume Challenge and Homelab GitOps environment while job hunting."
+    "Continuing to improve the AWS Cloud Resume Challenge and the Homelab GitOps environment alongside my NOC role."
   ],
   "projects": [
     {
       "id": "aws-cloud-resume-challenge",
+      "explorable": true,
       "slug": "aws-cloud-resume-challenge",
       "title": "AWS Cloud Resume Challenge",
       "shortTitle": "AWS Cloud Resume",
@@ -454,6 +455,7 @@
     },
     {
       "id": "homelab-gitops",
+      "explorable": true,
       "slug": "homelab-gitops",
       "title": "Homelab GitOps Environment",
       "shortTitle": "Homelab GitOps",
@@ -663,6 +665,7 @@
     },
     {
       "id": "monikey",
+      "explorable": true,
       "slug": "monikey",
       "title": "MoniKey",
       "shortTitle": "MoniKey",
@@ -912,6 +915,7 @@
     },
     {
       "id": "noc-report",
+      "explorable": true,
       "slug": "noc-report",
       "title": "NOC Report Builder",
       "shortTitle": "NOC Report",
