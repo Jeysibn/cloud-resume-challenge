@@ -10,6 +10,7 @@ from pathlib import Path
 from threading import Lock
 from types import ModuleType, SimpleNamespace
 import unittest
+import uuid
 from unittest.mock import Mock, patch
 
 import boto3
@@ -24,6 +25,7 @@ ENV = {
     "VISITOR_RETENTION_SECONDS": "7776000",
 }
 VISITOR_ID = "8f14e45f-ea8d-4e9b-8e5d-2b3f9d822f10"
+SOURCE_IP = "192.0.2.1"
 
 
 class TransactionCanceled(Exception):
@@ -37,6 +39,7 @@ class AtomicDynamoDB:
     def __init__(self, count):
         self.count = count
         self.records = {}
+        self.quotas = {}
         self.lock = Lock()
         self.fail_next_transaction = False
         self.commit_reset_before_next_reset = False
@@ -76,12 +79,16 @@ class AtomicDynamoDB:
             if self.fail_next_transaction:
                 self.fail_next_transaction = False
                 raise RuntimeError("temporary DynamoDB failure")
-            first, aggregate = TransactItems
+            first, aggregate, quota_item = TransactItems
             aggregate_key = aggregate["Update"]["Key"]["id"]["S"]
             if aggregate_key != "visitors" or self.count is None:
                 raise TransactionCanceled([
                     {"Code": "None"}, {"Code": "ConditionalCheckFailed"}
                 ])
+
+            quota = quota_item["Put"]["Item"]
+            quota_key = quota["id"]["S"]
+            quota_conflict = {"Code": "ConditionalCheckFailed" if quota_key in self.quotas else "None"}
 
             if "Put" in first:
                 action = first["Put"]
@@ -103,7 +110,7 @@ class AtomicDynamoDB:
                     )
                 if not allowed:
                     raise TransactionCanceled([
-                        {"Code": "ConditionalCheckFailed"}, {"Code": "None"}
+                        {"Code": "ConditionalCheckFailed"}, {"Code": "None"}, quota_conflict
                     ])
                 replacement = {
                     "id": key,
@@ -115,14 +122,6 @@ class AtomicDynamoDB:
                     "is_returning": raw["is_returning"]["BOOL"],
                     "expires_at": int(raw["expires_at"]["N"]),
                 }
-                if self.commit_reset_before_next_reset and ":previous_expiry" in values:
-                    self.commit_reset_before_next_reset = False
-                    self.records[key] = replacement
-                    self.count += 1
-                    raise TransactionCanceled([
-                        {"Code": "ConditionalCheckFailed"}, {"Code": "None"}
-                    ])
-                self.records[key] = replacement
             else:
                 action = first["Update"]
                 key = action["Key"]["id"]["S"]
@@ -134,8 +133,16 @@ class AtomicDynamoDB:
                     or item.get("last_seen_at", 0) > now
                 ):
                     raise TransactionCanceled([
-                        {"Code": "ConditionalCheckFailed"}, {"Code": "None"}
+                        {"Code": "ConditionalCheckFailed"}, {"Code": "None"}, quota_conflict
                     ])
+                replacement = None
+
+            if quota_key in self.quotas:
+                raise TransactionCanceled([{"Code": "None"}, {"Code": "None"}, quota_conflict])
+
+            if replacement is not None:
+                self.records[key] = replacement
+            else:
                 item["last_seen_at"] = now
                 item["active_until"] = int(
                     action["ExpressionAttributeValues"][":active"]["N"]
@@ -148,6 +155,14 @@ class AtomicDynamoDB:
                 item["is_returning"] = True
 
             self.count += 1
+            self.quotas[quota_key] = int(quota["expires_at"]["N"])
+            if self.commit_reset_before_next_reset and replacement is not None:
+                self.commit_reset_before_next_reset = False
+                raise TransactionCanceled([
+                    {"Code": "ConditionalCheckFailed"},
+                    {"Code": "None"},
+                    {"Code": "ConditionalCheckFailed"},
+                ])
 
 
 class V2HandlerTests(unittest.TestCase):
@@ -174,8 +189,8 @@ class V2HandlerTests(unittest.TestCase):
         return module
 
     @staticmethod
-    def post_event(visitor_id=VISITOR_ID):
-        event = {"requestContext": {"http": {"method": "POST"}}}
+    def post_event(visitor_id=VISITOR_ID, source_ip=SOURCE_IP):
+        event = {"requestContext": {"http": {"method": "POST", "sourceIp": source_ip}}}
         if visitor_id is not ...:
             event["body"] = json.dumps({"visitorId": visitor_id})
         return event
@@ -187,9 +202,9 @@ class V2HandlerTests(unittest.TestCase):
         self.table.update_item.side_effect = fake.update_item
         return fake
 
-    def post_at(self, module, timestamp, visitor_id=VISITOR_ID):
+    def post_at(self, module, timestamp, visitor_id=VISITOR_ID, source_ip=SOURCE_IP):
         with patch.object(module.time, "time", return_value=timestamp):
-            return module.lambda_handler(self.post_event(visitor_id), None)
+            return module.lambda_handler(self.post_event(visitor_id, source_ip), None)
 
     def payload(self, result):
         return json.loads(result["body"])
@@ -234,6 +249,9 @@ class V2HandlerTests(unittest.TestCase):
 
         module.table.get_item = Mock(side_effect=[{}, {"Item": {"count": 43}}])
         digest = hmac.new(b"test-secret", VISITOR_ID.encode(), hashlib.sha256).hexdigest()
+        quota_digest = hmac.new(
+            b"test-secret", b"source-quota:day:19675:192.0.2.1", hashlib.sha256
+        ).hexdigest()
         expected = {
             "ClientRequestToken": "a" * 32,
             "TransactItems": [
@@ -262,6 +280,17 @@ class V2HandlerTests(unittest.TestCase):
                         "ConditionExpression": "attribute_exists(#id)",
                         "ExpressionAttributeNames": {"#count": "count", "#id": "id"},
                         "ExpressionAttributeValues": {":one": {"N": "1"}},
+                    }
+                },
+                {
+                    "Put": {
+                        "TableName": ENV["TABLE_NAME"],
+                        "Item": {
+                            "id": {"S": f"quota#{quota_digest}"},
+                            "expires_at": {"N": "1700006400"},
+                        },
+                        "ConditionExpression": "attribute_not_exists(#id)",
+                        "ExpressionAttributeNames": {"#id": "id"},
                     }
                 },
             ],
@@ -373,7 +402,7 @@ class V2HandlerTests(unittest.TestCase):
             return original_transaction(*args, **kwargs)
 
         self.client.transact_write_items.side_effect = delete_then_transact
-        result = self.post_at(module, 1002)
+        result = self.post_at(module, 1002, source_ip="192.0.2.2")
 
         record = next(iter(fake.records.values()))
         self.assertTrue(deleted)
@@ -408,8 +437,14 @@ class V2HandlerTests(unittest.TestCase):
                      "page_loads": 5, "counted_visits": 2, "is_returning": True,
                      "expires_at": 1001})
 
-        with ThreadPoolExecutor(max_workers=10) as pool:
-            results = list(pool.map(lambda _: self.post_at(module, 1001), range(25)))
+        with (
+            patch.object(module, "time", SimpleNamespace(time=lambda: 1001)),
+            ThreadPoolExecutor(max_workers=10) as pool,
+        ):
+            results = list(pool.map(
+                lambda _: module.lambda_handler(self.post_event(source_ip="192.0.2.2"), None),
+                range(25),
+            ))
 
         bodies = [self.payload(result) for result in results]
         record = next(iter(fake.records.values()))
@@ -430,7 +465,7 @@ class V2HandlerTests(unittest.TestCase):
                      "expires_at": 1001})
         fake.commit_reset_before_next_reset = True
 
-        result = self.post_at(module, 1001)
+        result = self.post_at(module, 1001, source_ip="192.0.2.2")
 
         record = next(iter(fake.records.values()))
         self.assertFalse(self.payload(result)["counted"])
@@ -443,8 +478,11 @@ class V2HandlerTests(unittest.TestCase):
     def test_concurrent_requests_count_first_eligible_visit_once(self):
         module = self.load_handler()
         fake = self.use_atomic_fake(20)
-        with ThreadPoolExecutor(max_workers=12) as pool:
-            results = list(pool.map(lambda _: self.post_at(module, 1_800_000_000), range(40)))
+        with (
+            patch.object(module, "time", SimpleNamespace(time=lambda: 1_800_000_000)),
+            ThreadPoolExecutor(max_workers=12) as pool,
+        ):
+            results = list(pool.map(lambda _: module.lambda_handler(self.post_event(), None), range(40)))
         bodies = [self.payload(result) for result in results]
         self.assertEqual(sum(body["counted"] for body in bodies), 1)
         self.assertTrue(all(body["count"] == 21 for body in bodies))
@@ -456,8 +494,11 @@ class V2HandlerTests(unittest.TestCase):
         module = self.load_handler()
         fake = self.use_atomic_fake(2)
         self.post_at(module, 1_800_000_000)
-        with ThreadPoolExecutor(max_workers=10) as pool:
-            results = list(pool.map(lambda _: self.post_at(module, 1_800_086_400), range(25)))
+        with (
+            patch.object(module, "time", SimpleNamespace(time=lambda: 1_800_086_400)),
+            ThreadPoolExecutor(max_workers=10) as pool,
+        ):
+            results = list(pool.map(lambda _: module.lambda_handler(self.post_event(), None), range(25)))
         bodies = [self.payload(result) for result in results]
         self.assertEqual(sum(body["counted"] for body in bodies), 1)
         self.assertTrue(all(body["count"] == 4 for body in bodies))
@@ -472,12 +513,61 @@ class V2HandlerTests(unittest.TestCase):
         self.assertEqual(self.payload(result)["count"], 1285)
         self.assertEqual(fake.count, 1285)
 
+    def test_shared_source_quota_resets_at_utc_midnight_and_skips_active_revisits(self):
+        module = self.load_handler()
+        fake = self.use_atomic_fake(0)
+        first, second, third = [str(uuid.UUID(int=i, version=4)) for i in range(3)]
+        self.assertEqual(self.post_at(module, 1, first)["statusCode"], 200)
+
+        blocked = self.post_at(module, 86_399, second, "::ffff:192.0.2.1")
+        self.assertEqual(blocked["statusCode"], 429)
+        self.assertEqual(blocked["headers"]["retry-after"], "1")
+        self.assertEqual(fake.count, 1)
+        self.assertEqual(len(fake.records), 1)
+        self.assertEqual(list(fake.quotas.values()), [86_400])
+
+        repeat = self.post_at(module, 86_399, first)
+        self.assertEqual(self.payload(repeat), {"counted": False, "count": 1, "returning": True})
+        self.assertEqual(self.post_at(module, 86_399, third, "192.0.2.2")["statusCode"], 200)
+        self.assertEqual(self.post_at(module, 86_400, second)["statusCode"], 200)
+        self.assertEqual(fake.count, 3)
+
+    def test_concurrent_registrations_share_ipv6_prefix_quota(self):
+        module = self.load_handler()
+        fake = self.use_atomic_fake(0)
+        with (
+            patch.object(module, "time", SimpleNamespace(time=lambda: 3600)),
+            ThreadPoolExecutor(max_workers=10) as pool,
+        ):
+            results = list(pool.map(
+                lambda i: module.lambda_handler(
+                    self.post_event(str(uuid.UUID(int=i, version=4)), f"2001:db8::{i:x}"),
+                    None,
+                ),
+                range(1, 21),
+            ))
+        self.assertEqual([result["statusCode"] for result in results].count(200), 1)
+        self.assertEqual([result["statusCode"] for result in results].count(429), 19)
+        self.assertEqual(fake.count, 1)
+        self.assertEqual(len(fake.records), 1)
+        self.assertEqual(list(fake.quotas.values()), [86_400])
+
+    def test_invalid_gateway_source_cannot_be_replaced_by_forwarded_header(self):
+        module = self.load_handler()
+        for source_ip in (None, "not-an-ip", "2001:db8::1%eth0"):
+            event = self.post_event(source_ip=source_ip)
+            event["headers"] = {"x-forwarded-for": SOURCE_IP}
+            self.assertEqual(module.lambda_handler(event, None)["statusCode"], 503)
+        self.table.get_item.assert_not_called()
+        self.client.transact_write_items.assert_not_called()
+
     def test_missing_aggregate_cancels_new_visitor_transaction(self):
         module = self.load_handler()
         fake = self.use_atomic_fake(None)
         result = self.post_at(module, 1_800_000_000)
         self.assertEqual(result["statusCode"], 404)
         self.assertEqual(fake.records, {})
+        self.assertEqual(fake.quotas, {})
 
     def test_invalid_payloads_are_rejected_without_database_access(self):
         module = self.load_handler()
@@ -502,6 +592,7 @@ class V2HandlerTests(unittest.TestCase):
         self.assertNotIn("counted", self.payload(result))
         self.assertEqual(fake.count, 0)
         self.assertEqual(fake.records, {})
+        self.assertEqual(fake.quotas, {})
 
     def test_active_visit_write_failure_returns_503_without_success_claim(self):
         module = self.load_handler()

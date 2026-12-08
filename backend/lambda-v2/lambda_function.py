@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import re
@@ -26,6 +27,7 @@ UUID_V4_PATTERN = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
 )
 MAX_CONFLICT_RETRIES = 5
+SOURCE_QUOTA_WINDOW_SECONDS = 86400
 
 
 def json_response(status_code, payload):
@@ -53,6 +55,33 @@ def visitor_key(visitor_id):
         visitor_id_hmac_secret, visitor_id.encode("ascii"), hashlib.sha256
     ).hexdigest()
     return f"visitor#{digest}"
+
+
+def source_quota_put(source_ip, now):
+    address = ipaddress.ip_address(source_ip)
+    if isinstance(address, ipaddress.IPv6Address):
+        if address.ipv4_mapped is not None:
+            address = address.ipv4_mapped
+        else:
+            address = ipaddress.IPv6Network((address, 64), strict=False)
+
+    day = now // SOURCE_QUOTA_WINDOW_SECONDS
+    digest = hmac.new(
+        visitor_id_hmac_secret,
+        f"source-quota:day:{day}:{address}".encode("ascii"),
+        hashlib.sha256,
+    ).hexdigest()
+    return {
+        "Put": {
+            "TableName": table.name,
+            "Item": {
+                "id": {"S": f"quota#{digest}"},
+                "expires_at": {"N": str((day + 1) * SOURCE_QUOTA_WINDOW_SECONDS)},
+            },
+            "ConditionExpression": "attribute_not_exists(#id)",
+            "ExpressionAttributeNames": {"#id": "id"},
+        }
+    }
 
 
 def request_visitor_id(event):
@@ -264,42 +293,18 @@ def _eligible_visit_transaction(key, now):
     }
 
 
-def register_visitor(visitor_id, now):
+def register_visitor(visitor_id, now, quota_put):
     key = visitor_key(visitor_id)
     for _ in range(MAX_CONFLICT_RETRIES):
         response = table.get_item(Key={"id": key}, ConsistentRead=True)
         item = response.get("Item")
         if item is None:
-            try:
-                _transact_write_items(_new_visitor_transaction(key, now))
-                return True, False
-            except Exception as error:
-                if not _transaction_canceled(error):
-                    raise
-                reasons = _cancellation_reasons(error)
-                if len(reasons) > 1 and reasons[1].get("Code") == "ConditionalCheckFailed":
-                    raise CounterMissingError from error
-                if reasons and reasons[0].get("Code") == "ConditionalCheckFailed":
-                    continue
-                raise
-
-        active_until = int(item.get("active_until", 0))
-        expires_at = int(item.get("expires_at", 0))
-        if expires_at <= now:
-            try:
-                _transact_write_items(_expired_visitor_transaction(key, now, item))
-                return True, False
-            except Exception as error:
-                if not _transaction_canceled(error):
-                    raise
-                reasons = _cancellation_reasons(error)
-                if len(reasons) > 1 and reasons[1].get("Code") == "ConditionalCheckFailed":
-                    raise CounterMissingError from error
-                if reasons and reasons[0].get("Code") == "ConditionalCheckFailed":
-                    continue
-                raise
-
-        if active_until > now:
+            transaction = _new_visitor_transaction(key, now)
+            returning = False
+        elif int(item.get("expires_at", 0)) <= now:
+            transaction = _expired_visitor_transaction(key, now, item)
+            returning = False
+        elif int(item.get("active_until", 0)) > now:
             try:
                 _active_visit_update(key, now, item)
                 return False, True
@@ -307,10 +312,14 @@ def register_visitor(visitor_id, now):
                 if error.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
                     continue
                 raise
+        else:
+            transaction = _eligible_visit_transaction(key, now)
+            returning = True
 
+        transaction["TransactItems"].append(quota_put)
         try:
-            _transact_write_items(_eligible_visit_transaction(key, now))
-            return True, True
+            _transact_write_items(transaction)
+            return True, returning
         except Exception as error:
             if not _transaction_canceled(error):
                 raise
@@ -319,6 +328,8 @@ def register_visitor(visitor_id, now):
                 raise CounterMissingError from error
             if reasons and reasons[0].get("Code") == "ConditionalCheckFailed":
                 continue
+            if len(reasons) > 2 and reasons[2].get("Code") == "ConditionalCheckFailed":
+                raise SourceQuotaExceededError from error
             raise
     raise VisitorConflictError
 
@@ -331,8 +342,13 @@ class VisitorConflictError(Exception):
     pass
 
 
+class SourceQuotaExceededError(Exception):
+    pass
+
+
 def lambda_handler(event, context):
-    method = event.get("requestContext", {}).get("http", {}).get("method")
+    http = event.get("requestContext", {}).get("http", {})
+    method = http.get("method")
     if method == "GET":
         try:
             count = current_count()
@@ -364,11 +380,24 @@ def lambda_handler(event, context):
         return json_response(400, {"error": "A valid visitor ID is required"})
 
     now = int(time.time())
+    source_ip = http.get("sourceIp")
+    if not isinstance(source_ip, str) or "%" in source_ip:
+        return json_response(503, {"error": "Visitor registration is temporarily unavailable"})
     try:
-        counted, returning = register_visitor(visitor_id, now)
+        quota_put = source_quota_put(source_ip, now)
+    except ValueError:
+        return json_response(503, {"error": "Visitor registration is temporarily unavailable"})
+
+    try:
+        counted, returning = register_visitor(visitor_id, now, quota_put)
         count = current_count()
     except CounterMissingError:
         return json_response(404, {"error": "Visitor counter not found"})
+    except SourceQuotaExceededError:
+        response = json_response(429, {"error": "Source visit limit reached"})
+        seconds_remaining = SOURCE_QUOTA_WINDOW_SECONDS - now % SOURCE_QUOTA_WINDOW_SECONDS
+        response["headers"]["retry-after"] = str(seconds_remaining)
+        return response
     except VisitorConflictError:
         return json_response(503, {"error": "Visitor registration is temporarily unavailable"})
     except Exception:

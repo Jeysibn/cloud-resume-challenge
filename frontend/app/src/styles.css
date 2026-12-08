@@ -1598,10 +1598,10 @@ body::after {
   font: 700 1.125rem/1 var(--display);
   letter-spacing: 0.04em;
 }
-.site-footer p {
+.site-footer > p {
   margin: 0;
 }
-.site-footer p,
+.site-footer > p,
 .site-footer .system-status {
   letter-spacing: 0.14em;
 }
@@ -2744,19 +2744,102 @@ html.theme-switching *::after {
   color: var(--color-text);
   font-weight: 600;
 }
-.visitor-count svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.visitor-privacy-trigger {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.visitor-privacy-trigger:hover { color: var(--color-strong); }
+.visitor-privacy-trigger svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.visitor-privacy-dialog {
+  max-width: 31rem;
+  font: 400 1rem/1.55 var(--body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.visitor-privacy-dialog article { padding: clamp(20px, 5vw, 32px); }
+.visitor-privacy-dialog header {
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.visitor-privacy-dialog h2 { font-size: clamp(1.75rem, 5vw, 2.25rem); text-transform: none; }
+.visitor-privacy-dialog header button {
+  min-height: 44px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  color: var(--color-muted);
+}
+.visitor-privacy-dialog header button:hover { background: var(--color-surface-hover); }
+.visitor-privacy-intro { margin: 10px 0 8px; }
+.visitor-privacy-details {
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--color-rule);
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+.visitor-privacy-details summary {
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--color-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.visitor-privacy-details p { margin: 0 0 12px; }
+.visitor-privacy-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.visitor-privacy-options legend { margin-bottom: 8px; font-weight: 600; }
+.visitor-privacy-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.visitor-privacy-options label:has(input:checked) {
+  border-color: var(--color-text);
+  background: var(--color-surface-hover);
+}
+.visitor-privacy-options input {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  accent-color: var(--color-strong);
+}
 .visitor-counter button:disabled { opacity: 0.6; cursor: default; }
 
 .visitor-button {
-  border: 1px solid var(--color-rule);
-  background: transparent;
-  color: var(--color-text);
-  padding: 7px 11px;
-  min-height: 40px;
-  font: 500 12px/1.4 var(--body);
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--color-strong);
+  color: var(--color-bg);
+  font-weight: 600;
   cursor: pointer;
 }
-.visitor-button:hover:not(:disabled) { background: var(--color-surface-hover); }
+.visitor-button:hover:not(:disabled) { opacity: 0.85; }
+.visitor-privacy-note {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
 .visitor-text-button {
   min-height: 40px;
   padding: 6px 2px;
