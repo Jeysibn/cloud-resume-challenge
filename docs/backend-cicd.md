@@ -15,7 +15,7 @@ python3 backend/lambda-v2/package.py
 
 ## Safe rollout sequence
 
-The enhanced backend advertises `registrationSupported: true` in `GET /visits`. The enhanced frontend reads that capability before sending a UUID registration. An older backend does not advertise the capability, so the enhanced frontend displays its count through GET and sends no POST. The enhanced backend accepts only a validated UUID v4 for registration. A legacy bodyless POST receives the current count with `counted: false`; it creates no browser history and performs no IP-derived tracking. This lets already-open legacy pages keep displaying the count during rollout, with a temporary registration gap for those clients.
+The enhanced backend advertises `registrationSupported: true` in `GET /visits`. The enhanced frontend reads that capability before sending a UUID registration. An older backend does not advertise the capability, so the enhanced frontend displays its count through GET and sends no POST. The enhanced backend accepts only a validated UUID v4 for registration. Eligible visits exceeding the daily source quota receive `429` with `Retry-After`. A legacy bodyless POST receives the current count with `counted: false` and creates neither a browser record nor a quota record. This lets already-open legacy pages keep displaying the count during rollout, with a temporary registration gap for those clients.
 
 ### Stage A — Preparation
 
@@ -38,7 +38,7 @@ The enhanced backend advertises `registrationSupported: true` in `GET /visits`. 
      --query 'Item.count.N' --output text
    ```
 
-   Use the read-only API GET to confirm the aggregate. Do not load the live site as a smoke test unless a production registration is authorized, because page load automatically sends a registration POST when supported. Capture the currently deployed Lambda metadata without printing environment values:
+   Use the read-only API GET to confirm the aggregate. Do not load the live site as a smoke test unless a production registration is authorized, because a browser with saved Allow can send a registration POST on page load. Capture the currently deployed Lambda metadata without printing environment values:
 
    ```bash
    aws lambda get-function-configuration \
@@ -87,13 +87,13 @@ The enhanced backend advertises `registrationSupported: true` in `GET /visits`. 
 
 ### Stage C — Frontend enhancement
 
-8. After backend compatibility and the production privacy review are complete and the change is approved/merged, deploy the frontend from `main` using **V2 Portfolio CI/CD** as described in the [frontend runbook](deployment-runbook.md). The frontend automatically creates or reuses a UUID and registers when the enhanced backend supports it and browser storage is available. Verify aggregate GET works independently, registration failures leave the fetched count visible, storage errors remain display-only, and the hero counter layout remains correct.
+8. After backend compatibility and the production privacy review are complete and the change is approved/merged, deploy the frontend from `main` using **V2 Portfolio CI/CD** as described in the [frontend runbook](deployment-runbook.md). The frontend creates or reuses a UUID and registers after the visitor saves Allow, the enhanced backend supports it, and browser storage is available. Verify aggregate GET works independently, registration failures leave the fetched count visible, storage errors remain display-only, and the eye icon reopens privacy settings.
 
 ### Stage D — Production verification
 
-9. Only with explicit authorization, use one test browser for this small smoke sequence. Loading the page automatically sends a registration POST. Record the aggregate privately immediately before the test.
+9. Only with explicit authorization, use one test browser for this small smoke sequence. Saving Allow can send a registration POST. Record the aggregate privately immediately before the test.
 
-   1. Open the deployed page after confirming the automatic behavior has passed privacy review. Confirm the aggregate GET displays and the automatic UUID registration succeeds once; DynamoDB should have one `visitor#<HMAC digest>` record with `first_seen_at`, `last_seen_at`, `active_until`, `page_loads`, `counted_visits`, `is_returning`, and `expires_at`. Inspect only the digest and fields; never expose the browser UUID.
+   1. Open the deployed page after confirming the behavior has passed privacy review. Confirm the privacy dialog appears on the first visit, save Allow, and verify the UUID registration succeeds once; DynamoDB should have one `visitor#<HMAC digest>` record with `first_seen_at`, `last_seen_at`, `active_until`, `page_loads`, `counted_visits`, `is_returning`, and `expires_at`. Inspect only the digest and fields; never expose the browser UUID.
    2. Reload the page within 24 hours. Confirm `counted:false`, `returning:true`, updated activity/deadline fields, and no aggregate increment. A public GET continues to return the aggregate and does not modify it.
    3. Check CloudWatch Lambda `Errors` and API Gateway 5xx metrics for the test period. Compare the count against the private baseline plus the single expected registration.
 

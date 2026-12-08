@@ -45,6 +45,15 @@ async function settleAnimations(page: import("@playwright/test").Page) {
   );
 }
 
+test.beforeEach(async ({ page }, testInfo) => {
+  if (!testInfo.tags.includes("@visitor-privacy")) {
+    await page.addInitScript(() => {
+      const key = "jeysibn.visitor-counting-consent.v2";
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, "declined");
+    });
+  }
+});
+
 test.describe("portfolio release browser gate", () => {
   test.beforeEach(async ({ page }) => {
     await stubPublicApi(page);
@@ -437,7 +446,7 @@ test.describe("quiet motion", () => {
 
 test.describe("mobile portfolio interactions", () => {
   test.beforeEach(async ({ page }, testInfo) => {
-    test.skip(!testInfo.project.name.includes("mobile"), "Mobile project coverage only");
+    test.skip(!testInfo.project.name.includes("mobile") && !testInfo.tags.includes("@visitor-privacy"), "Mobile project coverage only");
     await stubPublicApi(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
   });
@@ -480,32 +489,44 @@ test.describe("mobile portfolio interactions", () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test("shows the public count in the hero and registers automatically", async ({ page }) => {
-    const counter = page.locator(".visitor-counter");
+  test("asks on the first visit with Allow selected and remembers a decline", { tag: "@visitor-privacy" }, async ({ page }) => {
+    const counter = page.locator(".site-footer .visitor-counter");
+    const privacy = page.getByRole("dialog", { name: "Visitor privacy" });
+    await expect(privacy).toBeVisible();
+    await expect(privacy.getByRole("radio", { name: "Allow" })).toBeChecked();
+    await expect(privacy.getByText(/Allow this portfolio to count/)).toHaveCSS("text-transform", "none");
+    const retention = privacy.getByText(/90 days after your last recorded visit/);
+    await expect(retention).toBeHidden();
+    await privacy.getByText("What we store", { exact: true }).click();
+    await expect(retention).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await expect.poll(() => publicApiStubs.get(page)?.methods).toEqual(["GET"]);
+    expect((await new AxeBuilder({ page }).include(".visitor-privacy-dialog").analyze()).violations).toEqual([]);
+    await privacy.getByRole("radio", { name: "Keep off" }).check();
+    await privacy.getByRole("button", { name: "Save choice" }).click();
     await expect(counter.getByRole("status")).toHaveText("42 recorded visits");
-    await expect(counter).toBeVisible();
-    await expect(page.locator(".site-footer .visitor-counter")).toHaveCount(0);
-    await expect(counter.getByRole("button")).toHaveCount(0);
-    await expect.poll(() => publicApiStubs.get(page)?.methods).toEqual(["GET", "POST"]);
-    await expect(page.getByText("Privacy Settings")).toHaveCount(0);
-    expect((await new AxeBuilder({ page }).include(".visitor-counter").analyze()).violations).toEqual([]);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(counter.getByRole("status")).toHaveText("42 recorded visits");
+    await expect(privacy).toBeHidden();
+    await expect.poll(() => publicApiStubs.get(page)?.methods).toEqual(["GET", "GET"]);
   });
 
-  test("keeps the hero counter readable and contained at representative widths", async ({ page }, testInfo) => {
+  test("keeps the footer counter readable and contained at representative widths", async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.includes("mobile"), "Viewport sweep runs in one browser project");
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       const counter = page.locator(".visitor-counter");
       await expect(counter).toBeVisible();
+      await counter.scrollIntoViewIfNeeded();
       await expect(counter).toBeInViewport();
       await expect(counter.getByRole("status")).toBeVisible();
       await expectNoHorizontalOverflow(page);
-      const inHero = await counter.evaluate((node) => Boolean(node.closest(".hero")));
-      expect(inHero).toBe(true);
+      await expect(page.locator(".site-footer .visitor-counter")).toHaveCount(1);
     }
   });
 
-  test("registers automatically and reuses a stable UUID", async ({ page }) => {
+  test("registers after saving Allow and reuses a stable UUID", { tag: "@visitor-privacy" }, async ({ page }) => {
+    await page.getByRole("button", { name: "Save choice" }).click();
     await expect.poll(() => page.evaluate(() => localStorage.getItem("jeysibn.visitor-id.v1"))).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     );
@@ -515,14 +536,20 @@ test.describe("mobile portfolio interactions", () => {
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect.poll(() => publicApiStubs.get(page)?.methods).toEqual(["GET", "POST", "GET", "POST"]);
     expect(await page.evaluate(() => localStorage.getItem("jeysibn.visitor-id.v1"))).toBe(visitorId);
+    await page.getByRole("button", { name: "Visitor privacy settings" }).click();
+    await page.getByRole("radio", { name: "Keep off" }).check();
+    await page.getByRole("button", { name: "Save choice" }).click();
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator(".visitor-counter").getByRole("status")).toHaveText("42 recorded visits");
+    await expect.poll(() => publicApiStubs.get(page)?.methods).toEqual(["GET", "POST", "GET", "POST", "GET"]);
+    expect(await page.evaluate(() => localStorage.getItem("jeysibn.visitor-id.v1"))).toBeNull();
   });
 
-  test("keeps the GET count visible when automatic registration fails", async ({ page }) => {
+  test("keeps the GET count visible when registration fails", { tag: "@visitor-privacy" }, async ({ page }) => {
     const stub = publicApiStubs.get(page)!;
-    stub.methods.length = 0;
     stub.failNextPost = true;
     const counter = page.locator(".visitor-counter");
-    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Save choice" }).click();
     await expect(counter.getByRole("status")).toHaveText("42 recorded visits");
     await expect.poll(() => stub.methods).toEqual(["GET", "POST"]);
     expect((await new AxeBuilder({ page }).include(".visitor-counter").analyze()).violations).toEqual([]);

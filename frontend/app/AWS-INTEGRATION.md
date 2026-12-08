@@ -1,10 +1,10 @@
 # Visitor counter behavior and privacy
 
-The portfolio reads the public aggregate with `GET /visits`. When the enhanced backend advertises browser registration and localStorage is available, the frontend automatically creates or reuses a random UUID v4 and sends it to `POST /visits`. Legacy consent preference values are ignored. The backend uses a keyed HMAC digest as its DynamoDB key and stores limited timestamps and counters. The UUID recognizes a browser token, not a person. The aggregate is recorded eligible visits, not unique people.
+The portfolio reads the public aggregate with `GET /visits`. The first visit opens a privacy dialog with Allow selected. The frontend creates or reuses a random UUID v4 and sends it to `POST /visits` only after the visitor saves Allow, the API advertises support, and browser storage is available. Earlier consent values do not enable registration. The backend uses a keyed HMAC digest as its DynamoDB key and stores limited timestamps and counters. The UUID recognizes a browser token, not a person. The aggregate is recorded eligible visits, not unique people.
 
-There is no visitor-facing enable/disable control or opt-in build policy. If browser storage is blocked, the aggregate still loads and registration is skipped. Existing backend records have a 90-day inactivity deadline, with asynchronous DynamoDB TTL cleanup. The global aggregate is retained.
+The eye icon beside the total reopens privacy settings. Saving Keep off removes the browser UUID and stops future registrations. If browser storage is blocked, the aggregate still loads. Existing backend records have a 90-day inactivity deadline, with asynchronous DynamoDB TTL cleanup. The global aggregate is retained.
 
-**Production privacy review:** automatic UUID creation and use must be assessed for applicable notice, lawful basis, consent, and retention requirements before release. First-party storage and HMAC pseudonymization do not by themselves resolve those requirements. See the [architecture privacy checkpoint](../../docs/architecture.md#privacy-and-interpretation).
+**Production privacy review:** UUID use after the visitor's saved choice and source IP processing for rate limiting must be assessed for applicable notice, lawful basis, consent, and retention requirements before release. See the [architecture privacy checkpoint](../../docs/architecture.md#privacy-and-interpretation).
 
 ## Retention and counting
 
@@ -16,8 +16,9 @@ The existing table, API Gateway HTTP API, Python Lambda, HMAC secret, and Terraf
 
 - `GET /visits` returns `count` and, on the enhanced backend, `registrationSupported: true`. A legacy backend without the capability marker is display-only.
 - `POST /visits` sends `{"visitorId":"<canonical UUID v4>"}` and returns `counted`, `count`, and `returning`.
-- A successful GET count remains visible if registration fails. An initial GET failure offers a read-only retry; it does not trigger a registration retry.
-- StrictMode effect replay shares in-flight registration work. A later page load/remount registers again to refresh the inactivity deadline.
+- The server allows one counted visit per UTC day from each IPv4 address or IPv6 /64 prefix. It stores a keyed digest for the day with an expiration at the next UTC midnight, and returns `429` when an eligible visit exceeds the allowance. People on shared networks share the allowance. Active-window revisits do not consume quota.
+- A successful GET count remains visible if registration fails. An initial GET failure offers Retry. If GET then reports registration support, a browser with saved permission can register.
+- The frontend cancels pending work on unmount. A later page load can register again while permission remains enabled.
 - The aggregate contains historical IP-derived counts and newer browser-token counts, so it is not a historical unique-browser or human count.
 
 ## Local checks
@@ -33,4 +34,4 @@ npm run build
 npm run test:ui
 ```
 
-Tests use mocks and do not update AWS. Do not load the live website as a smoke test unless a production registration is authorized: page load automatically attempts a POST. For rollout and rollback steps, see the [deployment runbook](../../docs/deployment-runbook.md) and [backend deployment guide](../../docs/backend-cicd.md).
+Tests use mocks and do not update AWS. Do not load the live website as a smoke test unless a production registration is authorized: a browser with saved Allow can send a POST on page load. For rollout and rollback steps, see the [deployment runbook](../../docs/deployment-runbook.md) and [backend deployment guide](../../docs/backend-cicd.md).
