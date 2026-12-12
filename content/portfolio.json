@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "metadata": {
-    "last_updated": "2026-11-30",
+    "last_updated": "2026-12-12",
     "purpose": "Approved portfolio content rendered by the website.",
     "approved_sources": [
       "profile",
@@ -60,7 +60,7 @@
     ],
     "professional_summary": "Computer Engineering graduate and Cloud & DevOps engineer with a NOC and enterprise SaaS support background. Builds cloud and Kubernetes infrastructure in personal projects, from Terraform provisioning to GitOps delivery and monitoring, and is looking for entry-level Cloud Support, DevOps, and Cloud Engineering roles.",
     "direction": "Jerome is moving from technical support toward Cloud and DevOps engineering, applying troubleshooting, automation, repeatable infrastructure, and observability in personal projects.",
-    "experience_boundary": "Professional experience includes a current NOC Engineer L1 role at BB Wave Inc., an enterprise SaaS technical-support assignment at TrendAI under the title DevOps Platform Engineer, and an IT helpdesk internship. The NOC role covers monitoring two live sites, triage and escalation, and running existing Jenkins pipelines for developer-led releases across QA, UAT, and production. Jerome does not claim to have designed or owned the Jenkins pipelines. Kubernetes, GitOps, Terraform, and cloud architecture work is shown through personal projects, including the NOC Report Builder, which is a personal project and not employer work."
+    "experience_boundary": "Professional experience includes a current NOC Engineer L1 role at BB Wave Inc., an enterprise SaaS technical-support assignment at TrendAI under the title DevOps Platform Engineer, and an IT helpdesk internship. The NOC role covers monitoring two live sites, triage and escalation, and running existing Jenkins pipelines for developer-led releases across QA, UAT, and production. Jerome does not claim to have designed or owned the Jenkins pipelines. Kubernetes, GitOps, Terraform, and cloud architecture work is shown through personal projects. NOC Operations Hub is also a personal project."
   },
   "education": {
     "degree": "Bachelor of Science in Computer Engineering",
@@ -914,79 +914,139 @@
       }
     },
     {
-      "id": "noc-report",
+      "id": "noc-operations-hub",
       "explorable": true,
-      "slug": "noc-report",
-      "title": "NOC Report Builder",
-      "shortTitle": "NOC Report",
-      "category": "Personal project · AI-assisted reporting",
+      "slug": "noc-operations-hub",
+      "title": "NOC Operations Hub",
+      "shortTitle": "NOC Operations Hub",
+      "category": "Personal project · NOC tooling",
       "status": "Active development",
       "statusLabel": "ACTIVE DEVELOPMENT · PRIVATE REPO",
-      "repositoryUrl": "https://github.com/Jeysibn/noc-report",
+      "repositoryUrl": "",
       "preview": {
-        "summary": "A personal side project that turns a NOC shift's incidents and evidence into checked web and DOCX reports.",
-        "primaryOutcome": "The app derives every report fact from frozen evidence. Claude writes only the narrative.",
+        "summary": "A self-hosted workspace where NOC engineers investigate recurring errors, hand off shifts, and check daily risks against the original logs.",
+        "primaryOutcome": "Weekly and monthly reports trace findings back to shift records and show where monitoring coverage was incomplete.",
         "flow": {
-          "label": "frozen evidence → queue → analysis → composition",
+          "label": "Logs → shifts → risk → reports",
           "nodes": [
-            "EVIDENCE",
-            "QUEUE",
-            "ANALYZE",
-            "COMPOSE"
+            "LOGS",
+            "SHIFTS",
+            "RISK",
+            "REPORTS"
           ],
-          "accessible": "Frozen evidence enters the job and RabbitMQ path, the bridge and sandbox run validated analysis, and application-owned composition creates the ReportDocument."
+          "accessible": "Log analysis feeds error history and shift reports. Daily risk checks connect those reports to weekly and monthly reviews."
         },
         "technologies": [
-          "FastAPI",
-          "RabbitMQ",
+          "Go",
           "PostgreSQL",
+          "RabbitMQ",
           "React",
-          "MinIO"
+          "TypeScript"
         ]
       },
       "details": {
-        "summary": "A report builder I started on my own time. It uses React and TypeScript, a FastAPI backend, RabbitMQ jobs, and a sandboxed Claude skill runner. The repository contains sample data only, never company data.",
-        "purpose": "Keep operational reports traceable: evidence is frozen, every fact has a source, and AI is limited to writing the narrative.",
+        "summary": "A self-hosted workspace where NOC engineers investigate recurring errors, hand off shifts, and check daily risks against the original logs.",
+        "purpose": "Give the next shift a reliable count of what happened and a way to check the original logs.",
         "outcomes": [
-          "Jobs and their outbox rows commit in one transaction before dispatch to RabbitMQ, so no job is sent without a durable record.",
-          "A host-side bridge runs each Claude skill in a Docker sandbox, pinned by hash and checked against a schema.",
-          "One renderer-neutral report document feeds both the web preview and the DOCX export."
+          "Linked alerts to log findings and error history so the next shift can investigate recurring problems.",
+          "Added a knowledge base that reuses validated explanations and requests AI assistance for unresolved cases in knowledge-assisted mode.",
+          "Built daily risk checks and weekly and monthly reports with bilingual offline exports.",
+          "Connected schedules and report events to background jobs with a recorded run history."
         ],
         "highlights": [
-          "Covers shifts, incidents, evidence, OCR, reports, and analytics.",
-          "PostgreSQL holds state, MinIO holds evidence, RabbitMQ carries jobs.",
-          "Personal project, built on my own time with sample data only.",
-          "In active development, not a production service."
+          "Linked alerts to log findings and error history so the next shift can investigate recurring problems.",
+          "Added a knowledge base that reuses validated explanations and requests AI assistance for unresolved cases in knowledge-assisted mode.",
+          "Built daily risk checks and weekly and monthly reports with bilingual offline exports.",
+          "Connected schedules and report events to background jobs with a recorded run history."
         ],
         "technologies": [
           "React",
           "TypeScript",
-          "FastAPI",
+          "Go",
           "PostgreSQL",
-          "MinIO",
           "RabbitMQ",
-          "Claude Code Bridge",
-          "Docker Sandbox"
+          "MinIO",
+          "Caddy",
+          "Docker Compose",
+          "AI"
         ],
         "architectureFlows": [
           {
-            "label": "Application runtime",
+            "label": "Overview",
             "nodes": [
-              "Operator",
-              "React web",
-              "FastAPI",
-              "PostgreSQL / MinIO"
+              "Log analysis",
+              "Shift reports",
+              "Daily risk",
+              "Period reports",
+              "Error history",
+              "Knowledge base",
+              "Automation",
+              "Report access"
             ]
           },
           {
-            "label": "Evidence → analysis → report",
+            "label": "Log analysis",
             "nodes": [
-              "Frozen evidence",
-              "Job + outbox",
+              "Log upload",
+              "File identity",
+              "Analysis run",
+              "Pattern grouping",
+              "Shift evidence",
+              "Repeat upload",
+              "Occurrences",
+              "Error history"
+            ]
+          },
+          {
+            "label": "Knowledge & AI",
+            "nodes": [
+              "Parsed findings",
+              "Knowledge lookup",
+              "Unresolved case",
+              "AI model",
+              "Local analysis",
+              "Existing explanation",
+              "Knowledge base",
+              "Validation"
+            ]
+          },
+          {
+            "label": "Reports",
+            "nodes": [
+              "Shift reports",
+              "Daily assessment",
+              "Period analysis",
+              "Report snapshot",
+              "Original evidence",
+              "Risk findings",
+              "Error history",
+              "Two views"
+            ]
+          },
+          {
+            "label": "Automation",
+            "nodes": [
+              "Schedule",
+              "Trigger identity",
+              "PostgreSQL",
               "RabbitMQ",
-              "Bridge / sandbox",
-              "Report Composition",
-              "ReportDocument"
+              "Report event",
+              "Run history",
+              "Delivery intent",
+              "Go worker"
+            ]
+          },
+          {
+            "label": "Runtime",
+            "nodes": [
+              "Browser",
+              "Caddy",
+              "Go API",
+              "Object storage",
+              "Scheduler",
+              "PostgreSQL",
+              "Go worker",
+              "RabbitMQ"
             ]
           }
         ]
@@ -994,96 +1054,134 @@
       "architecture": {
         "diagrams": [
           {
-            "id": "noc-report-system",
-            "title": "Application & evidence architecture",
-            "svg": "/architecture/noc-report/system.svg",
-            "description": "Container-level view of the NOC Report Builder application, its evidence and persistence boundaries, and the report presentation surfaces.",
+            "id": "noc-overview",
+            "title": "Overview",
+            "svg": "/architecture/noc-operations-hub/overview.svg",
+            "description": "Log analysis feeds error history and shift reports. Daily risk checks connect those reports to weekly and monthly reviews.",
             "summary": [
-              "Operators use the React web application to access FastAPI endpoints for shifts, incidents, evidence, analysis, reports, search, analytics, and administration.",
-              "PostgreSQL stores domain state, provenance, jobs, snapshots, and report metadata; MinIO stores immutable evidence and generated artifacts.",
-              "The composed semantic ReportDocument is consumed by both the web preview and the DOCX adapter, keeping presentation separate from report policy."
+              "A shift report records a claim. The original evidence lets the next engineer check it."
             ]
           },
           {
-            "id": "noc-report-pipeline",
-            "title": "Evidence → AI analysis → report pipeline",
-            "svg": "/architecture/noc-report/ai-report-pipeline.svg",
-            "description": "Sequence-oriented delivery view showing transactional job creation, RabbitMQ dispatch, host-side bridge execution in a Docker sandbox, validated results, and deterministic report composition.",
+            "id": "noc-intake",
+            "title": "Log analysis",
+            "svg": "/architecture/noc-operations-hub/intake.svg",
+            "description": "Exact replays retain their upload history. The analysis keeps individual observations separate from recurring error patterns.",
             "summary": [
-              "The API freezes the report snapshot and commits the Job plus OutboxEvent together; the outbox dispatcher publishes only after the transaction is durable.",
-              "RabbitMQ carries references rather than evidence bytes; the host-side Claude Code Bridge resolves the exact SkillSnapshot and runs it in a constrained Docker sandbox.",
-              "Validated results are persisted, then application-owned Report Composition materializes mandatory evidence and narrative into ReportDocument for web and DOCX output."
+              "Two uploads of the same file can reference the same observations without increasing the count."
+            ]
+          },
+          {
+            "id": "noc-knowledge",
+            "title": "Knowledge & AI",
+            "svg": "/architecture/noc-operations-hub/knowledge.svg",
+            "description": "The Hub can analyze logs locally, request an AI explanation, or look up a validated interpretation first. Both assisted modes can add knowledge.",
+            "summary": [
+              "AI-assisted analysis requests a fresh interpretation. Knowledge-assisted analysis checks for a match first."
+            ]
+          },
+          {
+            "id": "noc-reports",
+            "title": "Reports",
+            "svg": "/architecture/noc-operations-hub/reports.svg",
+            "description": "Daily assessments verify finalized shift reports against source evidence. Period reports combine eligible assessments with error history and flag gaps in coverage.",
+            "summary": [
+              "A finalized shift report can still have gaps in monitoring. Period comparisons carry those gaps forward."
+            ]
+          },
+          {
+            "id": "noc-automation",
+            "title": "Automation",
+            "svg": "/architecture/noc-operations-hub/automation.svg",
+            "description": "Schedules and report events can trigger work. PostgreSQL records the run before RabbitMQ wakes a worker. External Teams delivery remains under review.",
+            "summary": [
+              "Teams delivery is under review. A queued notification does not establish that a message was sent."
+            ]
+          },
+          {
+            "id": "noc-runtime",
+            "title": "Runtime",
+            "svg": "/architecture/noc-operations-hub/runtime.svg",
+            "description": "Caddy serves the React application and forwards API calls to Go. The API, scheduler and workers share PostgreSQL. Workers use RabbitMQ and access MinIO through an S3 filter.",
+            "summary": [
+              "Docker Compose runs the API, scheduler and worker as separate processes from the same Go application."
             ]
           }
         ]
       },
       "knowledge": {
-        "purpose": "An evolving NOC report builder that keeps operational evidence traceable while bounding AI to supported narrative reasoning.",
-        "status_detail": "Active development project; repository maturity and current limitations should be stated rather than implying production deployment.",
-        "experience_boundary": "Personal project, built on Jerome's own time and not assigned by an employer. The repository contains sample data only.",
+        "purpose": "A self-hosted workspace where NOC engineers investigate recurring errors, hand off shifts, and check daily risks against the original logs.",
+        "status_detail": "Private project in active development.",
+        "experience_boundary": "Personal project. The portfolio demonstration uses synthetic logs.",
         "architecture": {
-          "frontend": "React and TypeScript with Vite, Vitest, and Tailwind.",
-          "api": "FastAPI routes cover authentication/RBAC, shifts, incidents, evidence, OCR, jobs, analysis, reports, search, analytics, and administration.",
-          "persistence": "PostgreSQL stores domain state, provenance, jobs, snapshots, and report metadata; MinIO stores immutable evidence and generated artifacts.",
-          "queue": "Transactional outbox rows are committed with jobs before RabbitMQ dispatch. RabbitMQ carries references rather than evidence bytes.",
-          "ai_execution": "A host-side Claude Code Bridge resolves the exact SkillSnapshot and executes skills inside a Docker sandbox with validation and bounded usage.",
-          "composition": "Report Composition owns mandatory coverage, ordering, provenance, and evidence. Claude produces a narrative-only ReportPlan, and a renderer-neutral ReportDocument feeds web preview and DOCX output."
+          "overview": "Log analysis feeds error history and shift reports. Daily risk checks connect those reports to weekly and monthly reviews.",
+          "intake": "Exact replays retain their upload history. The analysis keeps individual observations separate from recurring error patterns.",
+          "knowledge": "The Hub can analyze logs locally, request an AI explanation, or look up a validated interpretation first. Both assisted modes can add knowledge.",
+          "reports": "Daily assessments verify finalized shift reports against source evidence. Period reports combine eligible assessments with error history and flag gaps in coverage.",
+          "automation": "Schedules and report events can trigger work. PostgreSQL records the run before RabbitMQ wakes a worker. External Teams delivery remains under review.",
+          "runtime": "Caddy serves the React application and forwards API calls to Go. The API, scheduler and workers share PostgreSQL. Workers use RabbitMQ and access MinIO through an S3 filter."
         },
-        "ci_cd": "The repository includes automated validation, unit/integration coverage, sandbox/bridge checks, and gated live benchmarks; the project remains under active development.",
-        "infrastructure": "React/Vite, FastAPI, PostgreSQL, MinIO, RabbitMQ, a Claude Code Bridge, and Docker sandbox execution.",
-        "security_decisions": [
-          "SkillSnapshot hashes and schema validation preserve execution identity.",
-          "Object-reference allow-lists prevent generated results from inventing evidence references.",
-          "Job leases, retry/dead-letter controls, bounded AI use, RBAC, and provenance tracking constrain operational automation."
-        ],
-        "observability": "Jobs, analysis runs, report metadata, evidence provenance, request IDs, and execution snapshots provide traceability across the workflow.",
-        "data_storage": "PostgreSQL is the domain/provenance store; MinIO stores evidence and report/job artifacts; RabbitMQ carries durable job messages and references.",
         "engineering_decisions": [
-          "The application, not Claude, derives mandatory report facts from the frozen ReportSnapshot.",
-          "A renderer-neutral semantic document keeps web and DOCX output consistent.",
-          "The job/outbox transaction prevents dispatching work that was not durably recorded."
-        ],
-        "operational_lessons": [
-          "AI is most trustworthy when evidence, coverage, and composition remain application-owned.",
-          "Reference allow-lists and snapshot hashes make generated analysis explainable and reproducible.",
-          "A queue message should identify frozen evidence rather than copying the evidence payload."
+          "I kept shift submissions separate from evidence coverage. Daily assessments check claims against source records. Weekly and monthly reports carry those gaps forward and flag periods that cannot be compared reliably.",
+          "AI-assisted analysis requests a fresh interpretation. Knowledge-assisted analysis checks for a match first."
         ],
         "limitations": [
-          "The repository is active development and does not establish a production NOC deployment claim.",
-          "Claude owns supported narrative reasoning only; it does not determine mandatory report facts or evidence coverage.",
-          "Some benchmark and execution paths are deliberately gated because they consume external model usage."
+          "Teams delivery is under review. A queued notification does not establish that a message was sent.",
+          "AI can explain findings. The application calculates counts, coverage and risk."
         ],
         "claims_not_to_make": [
-          "Do not say Claude determines mandatory report facts; deterministic Report Composition does.",
-          "Do not confuse this project's RabbitMQ queue with MoniKey's PostgreSQL worker scheduler.",
-          "Do not claim a production NOC service or measured operational outcome without repository evidence."
+          "Do not claim production deployment, employer use, or measured time savings."
         ],
         "source": {
-          "id": "project-noc-report",
-          "label": "NOC Report Builder",
-          "url": "https://github.com/Jeysibn/noc-report",
-          "last_verified": "2026-09-15"
+          "id": "project-noc-operations-hub",
+          "label": "NOC Operations Hub",
+          "url": "/projects/noc-operations-hub",
+          "last_verified": "2026-12-12"
         }
       },
       "challenge": {
-        "problem": "A model asked to write a whole report can omit alerts or cite evidence that does not exist, which makes the report unusable for operations review.",
-        "fix": "The application composes coverage, ordering and evidence from a frozen snapshot; the model returns only a narrative plan, and an allow-list rejects evidence references it was not given."
+        "problem": "Three finalized shift reports can still leave hours unobserved. A quieter week may reflect missing logs rather than fewer incidents.",
+        "fix": "I kept shift submissions separate from evidence coverage. Daily assessments check claims against source records. Weekly and monthly reports carry those gaps forward and flag periods that cannot be compared reliably."
       },
       "presentation": "architecture",
       "repositoryPrivate": true,
       "accomplishments": [
-        "Report facts derived by the application from a frozen evidence snapshot.",
-        "Jobs and outbox rows committed together before RabbitMQ dispatch.",
-        "One renderer-neutral report document for web preview and DOCX."
+        "Linked alerts to log findings and error history so the next shift can investigate recurring problems.",
+        "Added a knowledge base that reuses validated explanations and requests AI assistance for unresolved cases in knowledge-assisted mode.",
+        "Built daily risk checks and weekly and monthly reports with bilingual offline exports.",
+        "Connected schedules and report events to background jobs with a recorded run history."
       ],
       "evidence": [],
       "caseStudy": {
         "challenge": {
-          "title": "Keeping AI-written reports tied to real evidence",
-          "problem": "A model asked to write a whole report can omit alerts or cite evidence that does not exist, which makes the report unusable for operations review.",
-          "solution": "The application composes coverage, ordering and evidence from a frozen snapshot; the model returns only a narrative plan, and an allow-list rejects evidence references it was not given."
+          "title": "When fewer alerts do not mean fewer incidents",
+          "problem": "Three finalized shift reports can still leave hours unobserved. A quieter week may reflect missing logs rather than fewer incidents.",
+          "solution": "I kept shift submissions separate from evidence coverage. Daily assessments check claims against source records. Weekly and monthly reports carry those gaps forward and flag periods that cannot be compared reliably."
         },
-        "verificationNote": "The source repository is private, so these details cannot be checked from this site."
+        "screenshots": [
+          {
+            "src": "/screenshots/noc-operations-hub/log-analysis.png",
+            "alt": "Knowledge-assisted log analysis grouping three synthetic failures under one session mismatch.",
+            "caption": "Log analysis reuses a validated explanation for three matching sample errors.",
+            "width": 1280,
+            "height": 916
+          },
+          {
+            "src": "/screenshots/noc-operations-hub/error-history.png",
+            "alt": "Error history with service, severity and shift filters above two synthetic error patterns.",
+            "caption": "Error history shows how often each pattern appears in the sample logs.",
+            "width": 1280,
+            "height": 805
+          },
+          {
+            "src": "/screenshots/noc-operations-hub/shift-alert.png",
+            "alt": "Add Alert form for a synthetic CPU spike with an accepted screenshot and an option to attach JSON logs.",
+            "caption": "An engineer attaches a screenshot to a sample CPU alert for the next shift.",
+            "width": 1280,
+            "height": 900
+          }
+        ],
+        "verificationNote": "The source repository is private. These application screenshots and the interactive example use synthetic data."
       }
     }
   ]

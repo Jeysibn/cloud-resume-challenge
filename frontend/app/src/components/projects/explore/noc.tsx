@@ -1,70 +1,64 @@
 import { useState } from "react";
-import { nocLayouts, nocSteps } from "./noc.data";
+import { initialCase, scenario, workflows, type AnalysisMode, type Workflow } from "./noc.workflows";
 import TracedDiagram from "./TracedDiagram";
-import { Toggle } from "./Segmented";
-
-const EVIDENCE = ["E-01 · Sample alert", "E-02 · Sample alert", "E-03 · Sample note", "E-04 · Sample capture"];
-const LINES: Array<{ who: "app" | "ai"; text: string }> = [
-  { who: "app", text: "Shift coverage: every alert in the snapshot, in order" },
-  { who: "app", text: "Incident 1 · evidence E-01, E-02" },
-  { who: "ai", text: "Narrative: a short written summary of the incident, written by the model" },
-  { who: "app", text: "Incident 2 · evidence E-03, E-04" },
-  { who: "ai", text: "Narrative: a second written summary, bound to the evidence above" },
-];
-
-export function Companions({ index, local, reject, show, setShow }: { index: number; local: number; reject: boolean; show: boolean; setShow: (v: boolean) => void }) {
-  const frozen = index >= 1;
-  const queue = index === 3 || (index === 2 && local > 0.6);
-  const lines = index < 7 ? 0 : index > 7 ? LINES.length : Math.ceil(local * LINES.length);
-  const blocked = reject && index >= 6;
-  return (
-    <div className="noc-co">
-      <div className="noc-evidence">
-        <div className="cluster-head"><strong>Evidence</strong><span>{frozen ? "Frozen snapshot" : "Open"}</span></div>
-        <ul>
-          {EVIDENCE.map((e) => <li key={e} className={frozen ? "is-frozen" : ""}>{e}</li>)}
-        </ul>
-        <div className={`envelope${queue ? " is-on" : ""}`} aria-hidden={!queue}>
-          <span>RabbitMQ message</span>
-          <code>job id + snapshot id</code>
-          <small>no evidence bytes</small>
-        </div>
-      </div>
-      <div className="noc-doc">
-        <div className="cluster-head">
-          <strong>Report (sample)</strong>
-          <Toggle label="Show who wrote what" checked={show} onChange={setShow} />
-        </div>
-        <div className={`paper${show ? " show-owner" : ""}`}>
-          {blocked ? (
-            <p className="rej"><strong>Rejected.</strong> The model's narrative cites E-99, which is not in the frozen snapshot. It never reaches the document.</p>
-          ) : lines === 0 ? (
-            <p className="paper-empty">Nothing composed yet.</p>
-          ) : (
-            LINES.slice(0, lines).map((l, i) => <p key={i} className={`ln ln-${l.who}`}><i>{l.who === "app" ? "App" : "AI"}</i>{l.text}</p>)
-          )}
-        </div>
-        <p className="sim-fine">Application-owned: coverage, ordering, evidence. Model-written: the narrative only.</p>
-      </div>
-    </div>
-  );
-}
+import { Segmented, Toggle } from "./Segmented";
 
 export default function NocScene() {
-  const [reject, setReject] = useState(false);
-  const [show, setShow] = useState(true);
+  const [view, setView] = useState<Workflow>("upload");
+  const [sample, setSample] = useState(initialCase);
+  const { repeat, mode, match } = sample;
+  const { layouts, steps, question } = scenario(view, sample);
+  const toggle = (field: Exclude<keyof typeof sample, "mode">, label: string) => (
+    <Toggle label={label} checked={sample[field]} onChange={value => setSample({ ...sample, [field]: value })} />
+  );
+  const details = Object.fromEntries(steps.map(step => [step.node, step.text]));
+
   return (
     <div className="scene">
-      <p className="banner"><strong>Personal project · active development.</strong> Built on my own time with sample data. Not an employer-owned or production service. The repository is private, so these details can’t be checked from this site.</p>
       <div className="scene-modes">
-        <Toggle title="Scenario" label="Make the model cite unknown evidence" checked={reject} onChange={setReject} />
+        <Segmented label="Workflow" value={view} onChange={setView} options={[...workflows]} />
       </div>
-      <TracedDiagram key={`n-${reject}`} layouts={nocLayouts} steps={nocSteps} label="NOC Report Builder: evidence to report pipeline"
-        haltAt={reject ? 6 : null} legend="Dashed nodes are where a model runs; solid nodes are application code."
-        failMessage="Validation rejects the result: it references evidence that is not in the frozen snapshot, so the report is never composed from it.">
-        {(view) => <Companions index={reject && view.index > 6 ? 6 : view.index} local={view.local} reject={reject} show={show} setShow={setShow} />}
+      <p className="banner"><strong>{question}</strong> Change the sample below. Your choices carry across workflows.</p>
+      <div className="scene-modes noc-options">
+        {view === "upload" && toggle("repeat", "Upload the same file again")}
+        {view === "history" && toggle("recurring", "Same timeout yesterday")}
+        {view === "knowledge" && <>
+          <Segmented<AnalysisMode> label="Analysis mode" value={mode} onChange={mode => setSample({ ...sample, mode })}
+            options={[{ id: "local", label: "Local only" }, { id: "knowledge", label: "Knowledge first" }, { id: "ai", label: "AI-assisted" }]} />
+          {mode === "knowledge" && toggle("match", "Matching knowledge entry")}
+          {(mode === "ai" || (mode === "knowledge" && !match)) && toggle("unavailable", "Model unavailable")}
+        </>}
+        {view === "automation" && toggle("scheduled", "Use report schedule")}
+        {(view === "period" || (view === "automation" && sample.scheduled)) &&
+          <Segmented label="Report period" value={sample.monthly ? "month" : "week"}
+            options={[{ id: "week", label: "Weekly" }, { id: "month", label: "Monthly" }]}
+            onChange={period => setSample({ ...sample, monthly: period === "month" })} />}
+        {(["shift", "risk", "period"].includes(view) || (view === "automation" && !sample.scheduled)) &&
+          toggle("finalized", "Evening report finalized")}
+        {(view === "risk" || view === "period") && toggle("gap", "Morning monitoring gap")}
+        {view === "automation" && toggle("retry", "Repeat the trigger")}
+        <button type="button" className="btn" onClick={() => setSample(initialCase)}>Reset sample</button>
+      </div>
+      <TracedDiagram key={view + JSON.stringify(sample)} layouts={layouts} steps={steps} details={details}
+        label={"NOC Operations Hub · " + workflows.find(w => w.id === view)?.label}>
+        {view === "upload" ? ({ index }) => (
+          <div className="noc-co">
+            <div className="noc-evidence">
+              <div className="cluster-head"><strong>shift.json</strong><span>Upload {repeat ? 2 : 1}</span></div>
+              <ul>
+                <li>08:02 · Connection timeout</li>
+                <li>08:03 · Retry started</li>
+                <li>08:04 · Connection restored</li>
+              </ul>
+            </div>
+            <div className="noc-doc" aria-live="polite">
+              <div className="cluster-head"><strong>Source history</strong></div>
+              <p>{index < 2 ? "Checking upload" : repeat ? "Exact match" : "New file"}</p>
+              <p>{index >= 3 ? (repeat ? "2 uploads · 3 observations" : "1 upload · 3 observations") : (repeat ? "1 previous upload · 3 observations" : "No previous uploads")}</p>
+            </div>
+          </div>
+        ) : undefined}
       </TracedDiagram>
     </div>
   );
 }
-

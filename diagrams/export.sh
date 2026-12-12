@@ -21,8 +21,12 @@ declare -A publish=(
   [monikey-application]=monikey/application.svg
   [monikey-gitops]=monikey/gitops.svg
   [monikey-database]=monikey/database.svg
-  [noc-system]=noc-report/system.svg
-  [noc-pipeline]=noc-report/ai-report-pipeline.svg
+  [noc-overview]=noc-operations-hub/overview.svg
+  [noc-intake]=noc-operations-hub/intake.svg
+  [noc-knowledge]=noc-operations-hub/knowledge.svg
+  [noc-reports]=noc-operations-hub/reports.svg
+  [noc-automation]=noc-operations-hub/automation.svg
+  [noc-runtime]=noc-operations-hub/runtime.svg
 )
 # Each diagram ships twice: name.svg (light) and name-dark.svg; the site
 # shows whichever matches its theme toggle.

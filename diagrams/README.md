@@ -1,6 +1,6 @@
 # Architecture diagrams
 
-Editable draw.io sources for every architecture diagram on the portfolio.
+Editable draw.io sources for the draw.io diagrams on the portfolio.
 
 - Open a `.drawio` file at <https://app.diagrams.net>, in draw.io desktop, or with the
   VS Code "Draw.io Integration" extension.
@@ -17,5 +17,11 @@ Editable draw.io sources for every architecture diagram on the portfolio.
 | `monikey-application.drawio` | `monikey/application.svg` | Traefik → frontend / API → PostgreSQL |
 | `monikey-gitops.drawio` | `monikey/gitops.svg` | CI to GHCR, reviewed promotion, Argo CD |
 | `monikey-database.drawio` | `monikey/database.svg` | The four tables and their foreign keys |
-| `noc-system.drawio` | `noc-report/system.svg` | Web, API, persistence, async execution, presentation |
-| `noc-pipeline.drawio` | `noc-report/ai-report-pipeline.svg` | Freeze, execute and validate, compose |
+| `noc-overview.drawio` | `noc-operations-hub/overview.svg` | Overview |
+| `noc-intake.drawio` | `noc-operations-hub/intake.svg` | Log analysis |
+| `noc-knowledge.drawio` | `noc-operations-hub/knowledge.svg` | Knowledge & AI |
+| `noc-reports.drawio` | `noc-operations-hub/reports.svg` | Reports |
+| `noc-automation.drawio` | `noc-operations-hub/automation.svg` | Automation |
+| `noc-runtime.drawio` | `noc-operations-hub/runtime.svg` | Runtime |
+
+The discontinued project diagrams are archived in `docs/archive/noc-report/`.

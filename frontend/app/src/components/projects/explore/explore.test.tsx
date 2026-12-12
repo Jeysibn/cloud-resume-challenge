@@ -105,7 +105,7 @@ describe("diagram legend", () => {
       for (const n of layout.nodes) if (n.kind === "store") stores.add(n.label);
     }
     expect([...stores].sort()).toEqual(
-      ["Amazon DynamoDB", "Amazon S3", "CloudWatch", "GHCR", "Job + Outbox", "Longhorn", "Loki", "Prometheus"].sort(),
+      ["Amazon DynamoDB", "Amazon S3", "CloudWatch", "GHCR", "Error history", "Knowledge base", "Longhorn", "Loki", "Prometheus"].sort(),
     );
   });
 });
@@ -143,5 +143,64 @@ describe("diagram geometry and timeline", () => {
     const labels = homelabTopology.wide.groups?.map((g) => g.label).join(" ") ?? "";
     expect(labels).toMatch(/Single-node k3s/);
     expect(homelabTopology.wide.nodes.filter((n) => /k3s-node/.test(n.label))).toHaveLength(0);
+  });
+});
+
+it("keeps the same observation count when a log is uploaded twice", async () => {
+  const user = userEvent.setup();
+  const { Scene } = exploreRegistry["noc-operations-hub"];
+  render(<Scene />);
+  await user.click(screen.getByRole("button", { name: /Preserve the upload history/ }));
+  expect(screen.getByText("1 upload · 3 observations")).toBeInTheDocument();
+  await user.click(screen.getByText("Upload the same file again"));
+  await user.click(screen.getByRole("button", { name: /Preserve the upload history/ }));
+  expect(screen.getByText("2 uploads · 3 observations")).toBeInTheDocument();
+});
+
+describe("NOC workflow choices", () => {
+  function setup() {
+    const user = userEvent.setup();
+    const { Scene } = exploreRegistry["noc-operations-hub"];
+    render(<Scene />);
+    return {
+      select: (name: string) => user.click(screen.getByRole("button", { name })),
+      toggle: (name: string) => user.click(screen.getByRole("switch", { name })),
+    };
+  }
+
+  it("propagates incomplete shifts and evidence gaps into the report and trigger", async () => {
+    const { select, toggle } = setup();
+    await select("Shift report");
+    await toggle("Evening report finalized");
+    await select("Daily risk");
+    expect(screen.getByText("Provisional")).toBeInTheDocument();
+    await select("Automation");
+    expect(screen.getByText("0 jobs")).toBeInTheDocument();
+    await toggle("Evening report finalized");
+    await toggle("Repeat the trigger");
+    expect(screen.getByText("Duplicate ignored")).toBeInTheDocument();
+    expect(screen.getByText("1 job")).toBeInTheDocument();
+    await select("Daily risk");
+    await toggle("Morning monitoring gap");
+    await select("Period reports");
+    await select("Monthly");
+    expect(screen.getByText("Inconclusive")).toBeInTheDocument();
+    await select("Reset sample");
+    expect(screen.getByText("25% fewer")).toBeInTheDocument();
+  });
+
+  it("distinguishes recurrence, reuse and model fallback", async () => {
+    const { select, toggle } = setup();
+    await select("Error history");
+    await toggle("Same timeout yesterday");
+    await select("Knowledge & AI");
+    expect(screen.getByText("Newly observed")).toBeInTheDocument();
+    expect(screen.getByText("Reused entry")).toBeInTheDocument();
+    await toggle("Matching knowledge entry");
+    expect(screen.getByText("Validated AI note")).toBeInTheDocument();
+    await toggle("Model unavailable");
+    expect(screen.getByText("Local findings")).toBeInTheDocument();
+    await select("Local only");
+    expect(screen.getByText("No model call")).toBeInTheDocument();
   });
 });

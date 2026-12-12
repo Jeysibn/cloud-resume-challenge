@@ -175,6 +175,8 @@
 .win:has(.win-hit:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
 
 /* ---- noc ---- */
+.noc-options { gap: 8px 12px; }
+.noc-options .btn { margin-left: auto; }
 .noc-co { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; }
 .noc-evidence ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .noc-evidence li { border: 1px dashed var(--rule-strong); padding: 8px 10px; font-size: .86rem; transition: border-color .4s var(--ease), background .4s var(--ease); }

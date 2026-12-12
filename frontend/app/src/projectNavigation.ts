@@ -4,6 +4,7 @@ import { projects } from "./portfolio";
 /** Slugs renamed after links were shared; old values keep resolving. */
 const SLUG_ALIASES: Record<string, string> = {
   "cloud-portfolio": "aws-cloud-resume-challenge",
+  "noc-report": "noc-operations-hub",
 };
 
 export function projectBySlug(slug: string | null | undefined): Project | null {
