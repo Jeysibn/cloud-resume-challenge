@@ -3131,6 +3131,11 @@ p.project-tech span {
   justify-content: space-between;
   gap: 12px;
 }
+.project-visual-tabs:has(button:nth-child(5)) {
+  flex-wrap: wrap;
+  border-radius: 14px;
+}
+
 .project-visual-bar .project-visual-tabs {
   /* Never narrower than the tabs need; if there is no room, the action wraps below. */
   flex: 1 1 auto;

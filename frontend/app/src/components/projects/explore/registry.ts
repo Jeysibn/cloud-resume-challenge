@@ -8,7 +8,7 @@ import { homelabTopology, requestSteps } from "./homelab.data";
 import MonikeyScene from "./monikey";
 import { releaseLayouts, releaseSteps } from "./monikey.data";
 import NocScene from "./noc";
-import { nocLayouts, nocSteps } from "./noc.data";
+import { hubLayouts, hubSteps } from "./noc.data";
 
 export interface ExploreDef {
   /** Free-explore mode: the full interactive model. */
@@ -31,8 +31,8 @@ export const exploreRegistry: Record<string, ExploreDef> = {
     Scene: MonikeyScene,
     tour: { layouts: releaseLayouts, steps: releaseSteps, label: "MoniKey release", intro: "Follow a commit until the exact image that passed CI is running in the cluster." },
   },
-  "noc-report": {
+  "noc-operations-hub": {
     Scene: NocScene,
-    tour: { layouts: nocLayouts, steps: nocSteps, label: "NOC report pipeline", intro: "Follow evidence from a frozen snapshot to a finished report. Sample data only." },
+    tour: { layouts: hubLayouts, steps: hubSteps, label: "NOC Operations Hub workflow", intro: "Follow a recurring timeout from the first log entry to a monthly report. Choose Free explore to try seven connected workflows and see how missing evidence changes the result." },
   },
 };

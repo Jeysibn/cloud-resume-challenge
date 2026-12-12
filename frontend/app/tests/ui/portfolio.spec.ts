@@ -74,7 +74,7 @@ test.describe("portfolio release browser gate", () => {
     await expect(page.locator("#contact")).toBeAttached();
     await expectNoHorizontalOverflow(page);
 
-    for (const title of ["Homelab GitOps Environment", "AWS Cloud Resume Challenge", "MoniKey", "NOC Report Builder"]) {
+    for (const title of ["Homelab GitOps Environment", "AWS Cloud Resume Challenge", "MoniKey", "NOC Operations Hub"]) {
       await expect(page.getByRole("heading", { name: title })).toBeVisible();
     }
   });
@@ -213,6 +213,27 @@ test.describe("portfolio release browser gate", () => {
     await expectNoHorizontalOverflow(page);
     await page.getByRole("link", { name: /Back to the project/ }).click();
     await expect(page).toHaveURL(/\/projects\/homelab-gitops$/);
+  });
+
+  test("shows all connected NOC architecture views", async ({ page }) => {
+    await page.goto("/projects/noc-operations-hub");
+    for (const title of ["Overview", "Log analysis", "Knowledge & AI", "Reports", "Automation", "Runtime"]) {
+      const tab = page.getByRole("tab", { name: title, exact: true });
+      await tab.click();
+      const panel = page.getByRole("tabpanel", { name: title });
+      await expect(panel.locator("img:visible")).toHaveJSProperty("naturalWidth", 1570);
+      await expectNoHorizontalOverflow(page);
+    }
+  });
+
+  test("opens NOC Operations Hub from a retired tour link and counts repeat uploads once", async ({ page }) => {
+    await page.goto("/projects/noc-report/explore");
+    await expect(page).toHaveURL(/\/projects\/noc-operations-hub\/explore$/);
+    await page.getByRole("button", { name: "Free explore" }).click();
+    await page.getByRole("switch", { name: "Upload the same file again" }).click();
+    await page.getByRole("button", { name: /Preserve the upload history/ }).click();
+    await expect(page.getByText("2 uploads · 3 observations")).toBeVisible();
+    await expectNoHorizontalOverflow(page);
   });
 
   test("answers an explore URL directly and rejects unknown projects", async ({ page }) => {
@@ -603,4 +624,32 @@ test.describe("mobile portfolio interactions", () => {
     await expect(page.locator(".skill-group")).toHaveCount(6);
     await expect(page.getByText(/Select any skill/)).toBeVisible();
   });
+});
+
+test("NOC workflows share the sample and fit the viewport", async ({ page }) => {
+  await stubPublicApi(page);
+  await page.goto("/projects/noc-operations-hub/explore");
+  await page.getByRole("button", { name: "Free explore" }).click();
+  for (const name of ["Log intake", "Error history", "Knowledge & AI", "Shift report", "Daily risk", "Period reports", "Automation"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    if (name === "Shift report") await page.getByRole("switch", { name: "Evening report finalized" }).click();
+    if (name === "Daily risk") await expect(page.getByText("Provisional", { exact: true })).toBeVisible();
+    if (name === "Period reports") await expect(page.getByText("Inconclusive", { exact: true })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  }
+  await expect(page.getByText("0 jobs", { exact: true })).toBeVisible();
+});
+
+test("NOC case study loads three full-size application screenshots", async ({ page }) => {
+  await stubPublicApi(page);
+  await page.goto("/projects/noc-operations-hub");
+  const links = page.getByRole("link", { name: /Open full-size screenshot/ });
+  await expect(links).toHaveCount(3);
+  for (const link of await links.all()) {
+    await link.scrollIntoViewIfNeeded();
+    const image = link.locator("img");
+    await expect(image).toHaveJSProperty("naturalWidth", 1280);
+    await expect(link).toHaveAttribute("href", (await image.getAttribute("src"))!);
+  }
+  await expectNoHorizontalOverflow(page);
 });

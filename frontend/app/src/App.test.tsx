@@ -9,6 +9,7 @@ describe("portfolio project deep links", () => {
     expect(projectFromSearch("?project=homelab-gitops")).toBe(projects[1]);
     expect(projectFromSearch("?project=monikey")).toBe(projects[2]);
     expect(projectFromSearch("?project=noc-report")).toBe(projects[3]);
+    expect(projectFromSearch("?project=noc-operations-hub")).toBe(projects[3]);
   });
 
   it("fails gracefully for an invalid project slug", () => {

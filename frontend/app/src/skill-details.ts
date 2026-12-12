@@ -46,12 +46,12 @@ export const skillDetails: Record<string, SkillDetail> = {
   },
   "Backend & data": {
     summary: "The application side of my projects: APIs, relational and key-value data, and background job queues.",
-    practice: "MoniKey and the NOC Report Builder use FastAPI and PostgreSQL, the report builder adds RabbitMQ jobs, and the AWS visitor counter stores its data in DynamoDB.",
+    practice: "MoniKey uses FastAPI. NOC Operations Hub uses Go and RabbitMQ. Both use PostgreSQL, while the AWS visitor counter uses DynamoDB.",
     itemDescriptions: {
-      FastAPI: "Python APIs for MoniKey and the NOC Report Builder, with Pydantic validation and health endpoints for Kubernetes probes.",
-      PostgreSQL: "Schemas, constraints, and exact-decimal money calculations in SQL for MoniKey, plus domain and provenance storage in the NOC Report Builder.",
+      FastAPI: "Python APIs for MoniKey, with Pydantic validation and health endpoints for Kubernetes probes.",
+      PostgreSQL: "Schemas, constraints, and exact-decimal money calculations in SQL for MoniKey, plus evidence and error history in NOC Operations Hub.",
       DynamoDB: "Conditional writes and transactions that keep the AWS visitor count correct under concurrent requests.",
-      RabbitMQ: "Durable job dispatch in the NOC Report Builder, fed by a transactional outbox so no job is sent without a record.",
+      RabbitMQ: "Background job dispatch for log processing in NOC Operations Hub.",
     },
   },
   "Systems & networking": {

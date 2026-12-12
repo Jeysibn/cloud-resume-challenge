@@ -94,7 +94,9 @@ export function CaseStudyPage({ project }: { project: Project }) {
         <div className="case-shots">
           {shots.map((shot) => (
             <figure key={shot.src} className="case-shot">
-              <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
+              <a href={shot.src} target="_blank" rel="noopener noreferrer" aria-label={`Open full-size screenshot in a new tab — ${shot.alt}`}>
+                <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
+              </a>
               <figcaption>{shot.caption}</figcaption>
             </figure>
           ))}
