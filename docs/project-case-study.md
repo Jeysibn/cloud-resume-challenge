@@ -10,7 +10,7 @@
 
 I built and deployed a personal portfolio website using AWS to gain hands-on experience with cloud infrastructure, serverless applications, and basic DevOps practices.
 
-The website displays my portfolio and an aggregate visitor counter. The first visit opens a privacy dialog, and the eye icon beside the total reopens it. The frontend registers a browser UUID after the visitor saves Allow and the API supports registration. The production privacy review remains a release consideration.
+The website displays my portfolio and an aggregate visitor counter. The first visit shows a privacy notice that visits are recorded, and the eye icon beside the total reopens it. The frontend registers a browser UUID when the API supports registration. The production privacy review remains a release consideration.
 
 I divided the project into two versions. In Version 1, I manually configured AWS resources through the Management Console to understand how the services work. In Version 2, I recreated the infrastructure using Terraform and introduced GitHub Actions for automated code testing and frontend deployment.
 
@@ -41,7 +41,7 @@ I configured API Gateway CORS to allow the portfolio's custom domain (and the Cl
 
 **Database — Amazon DynamoDB**
 
-I use DynamoDB for the aggregate and private anonymous-browser activity records. The `visitors` count preserves its historical value. Each browser record tracks first and latest activity, page registrations, counted visits, and return status. Application-controlled `active_until` determines counting eligibility; a separate 90-day `expires_at` value drives asynchronous DynamoDB TTL cleanup.
+I use DynamoDB for the aggregate and private anonymous-browser activity records. The `visitors` count preserves its historical value. Each browser record tracks first and latest activity, page registrations, counted visits, and return status. Application-controlled `active_until` determines counting eligibility; a separate 30-day `expires_at` value drives asynchronous DynamoDB TTL cleanup.
 
 The Lambda execution role has table-scoped `GetItem`, `PutItem`, and `UpdateItem` permissions for the aggregate and browser records.
 
@@ -79,7 +79,7 @@ For backend changes, I run tests and manually deploy the updated Lambda package 
 
 Historical live testing verified the former manual counter. It is evidence for the old behavior only, not for the current browser-ID registration or rolling window.
 
-The counter reads the public aggregate. Saving Allow in the privacy dialog enables a random UUID stored in first-party localStorage when the enhanced API supports registration. The server stores a keyed HMAC digest and limited activity metadata with a 90-day inactivity deadline. A recognized visit refreshes the separate 24-hour active deadline. After 24 hours of inactivity, a new visit can count if the network source has daily allowance. DynamoDB TTL cleanup is asynchronous. The preserved aggregate spans earlier IP-based counts and current eligible browser registrations. See [architecture and privacy review](architecture.md#privacy-and-interpretation).
+The counter reads the public aggregate. A random UUID is stored in first-party localStorage when the enhanced API supports registration. The server stores a keyed HMAC digest and limited activity metadata with a 30-day inactivity deadline. A recognized visit refreshes the separate 24-hour active deadline. After 24 hours of inactivity, a new visit can count if the network source has daily allowance. DynamoDB TTL cleanup is asynchronous. The preserved aggregate spans earlier IP-based counts and current eligible browser registrations. See [architecture and privacy review](architecture.md#privacy-and-interpretation).
 
 See the [validation record](validation.md#live-aws-evidence-from-november-1-2026) for historical live-test screenshots and the current local checks.
 

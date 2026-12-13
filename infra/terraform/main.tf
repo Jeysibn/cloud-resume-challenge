@@ -179,7 +179,7 @@ resource "aws_lambda_function" "visitor" {
       TABLE_NAME                = aws_dynamodb_table.visitors.name
       VISITOR_ID_HMAC_SECRET    = var.ip_hash_secret
       VISIT_WINDOW_SECONDS      = "86400"
-      VISITOR_RETENTION_SECONDS = "7776000"
+      VISITOR_RETENTION_SECONDS = "2592000"
     }
   }
 

@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { fetchVisitorStatus, isApiConfigured, registerVisit } from "../api";
 const VISITOR_KEY = "jeysibn.visitor-id.v1";
-const CONSENT_KEY = "jeysibn.visitor-counting-consent.v2";
+const NOTICE_KEY = "jeysibn.visitor-notice.v1";
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-type VisitConsent = "allowed" | "declined";
-
-function readVisitConsent(): VisitConsent | null {
+function noticeSeen(): boolean {
   try {
-    const saved = window.localStorage.getItem(CONSENT_KEY);
-    return saved === "allowed" || saved === "declined" ? saved : null;
+    return window.localStorage.getItem(NOTICE_KEY) === "seen";
   } catch {
-    return null;
+    return false;
   }
 }
 
@@ -35,9 +32,6 @@ export function VisitorCounter() {
   const [loading, setLoading] = useState(configured);
   const [error, setError] = useState(false);
   const [registrationSupported, setRegistrationSupported] = useState(false);
-  const [consent, setConsent] = useState(readVisitConsent);
-  const [choice, setChoice] = useState<VisitConsent>(consent ?? "allowed");
-  const [consentError, setConsentError] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -55,7 +49,7 @@ export function VisitorCounter() {
   }, []);
 
   useEffect(() => {
-    if (configured && readVisitConsent() === null && !dialog.current?.open) {
+    if (configured && !noticeSeen() && !dialog.current?.open) {
       dialog.current?.showModal();
     }
   }, [configured]);
@@ -69,31 +63,21 @@ export function VisitorCounter() {
   }, [configured, loadCount]);
 
   useEffect(() => {
-    function syncConsent(event: StorageEvent) {
-      if (event.storageArea === window.localStorage && (event.key === CONSENT_KEY || event.key === null)) {
-        setConsent(readVisitConsent());
-      }
-    }
-    window.addEventListener("storage", syncConsent);
-    return () => window.removeEventListener("storage", syncConsent);
-  }, []);
-
-  useEffect(() => {
-    if (!configured || !registrationSupported || consent !== "allowed") return;
+    if (!configured || !registrationSupported) return;
     const controller = new AbortController();
     void Promise.resolve().then(async () => {
-      if (controller.signal.aborted || readVisitConsent() !== "allowed") return;
+      if (controller.signal.aborted) return;
       const id = visitorId();
       if (!id) return;
       try {
         const result = await registerVisit(id, controller.signal);
-        if (!controller.signal.aborted && readVisitConsent() === "allowed") setCount(result.count);
+        if (!controller.signal.aborted) setCount(result.count);
       } catch {
         // Keep the successfully fetched total visible if registration fails.
       }
     });
     return () => controller.abort();
-  }, [configured, registrationSupported, consent]);
+  }, [configured, registrationSupported]);
 
   function retryCount() {
     setLoading(true);
@@ -101,19 +85,11 @@ export function VisitorCounter() {
     void loadCount();
   }
 
-  function saveConsent() {
+  function acknowledgeNotice() {
     try {
-      window.localStorage.setItem(CONSENT_KEY, choice);
-      if (choice === "declined") {
-        window.localStorage.removeItem(VISITOR_KEY);
-      }
-      const saved = readVisitConsent();
-      setConsent(saved);
-      setConsentError(saved !== choice);
-      if (saved === choice) dialog.current?.close();
+      window.localStorage.setItem(NOTICE_KEY, "seen");
     } catch {
-      setConsent(readVisitConsent());
-      setConsentError(true);
+      // Storage blocked: the notice may show again next visit.
     }
   }
 
@@ -122,13 +98,9 @@ export function VisitorCounter() {
       <button
         type="button"
         className="visitor-privacy-trigger"
-        aria-label="Visitor privacy settings"
+        aria-label="Visitor privacy notice"
         aria-haspopup="dialog"
-        onClick={() => {
-          setChoice(consent ?? "allowed");
-          setConsentError(false);
-          dialog.current?.showModal();
-        }}
+        onClick={() => dialog.current?.showModal()}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
       </button>
@@ -136,28 +108,23 @@ export function VisitorCounter() {
         <span>{!configured || error && count === null ? "Visits unavailable" : loading && count === null ? "Loading recorded visits" : count === null ? "Visits unavailable" : `${count.toLocaleString()} recorded visits`}</span>
       </p>
       {error && count === null && <button type="button" className="visitor-text-button" onClick={retryCount}>Retry</button>}
-      <dialog ref={dialog} className="inspection-dialog visitor-privacy-dialog" aria-labelledby={titleId}>
+      <dialog ref={dialog} onClose={acknowledgeNotice} className="inspection-dialog visitor-privacy-dialog" aria-labelledby={titleId}>
         <article>
           <header>
             <h2 id={titleId}>Visitor privacy</h2>
             <form method="dialog"><button type="submit">Close</button></form>
           </header>
-          <p className="visitor-privacy-intro">Allow this portfolio to count your visits using a hashed browser ID (UUID).</p>
+          <p className="visitor-privacy-intro">This portfolio records visits using a hashed browser ID (UUID).</p>
           <details className="visitor-privacy-details">
             <summary>What we store</summary>
-            <p>Your browser saves a random UUID. The server keeps a keyed hash of it and visit activity for 90 days after your last recorded visit.</p>
+            <p>Your browser saves a random UUID. The server keeps a keyed hash of it and visit activity for 30 days after your last recorded visit.</p>
             <p>A separate daily hash of your IP address limits repeat counts from the same network.</p>
+            <p>To stop being recognized, clear this site's data in your browser.</p>
           </details>
-          <form onSubmit={event => { event.preventDefault(); saveConsent(); }}>
-            <fieldset className="visitor-privacy-options">
-              <legend>Count visits from this browser?</legend>
-              <label><input type="radio" name={titleId} checked={choice === "allowed"} onChange={() => setChoice("allowed")} /> Allow</label>
-              <label><input type="radio" name={titleId} checked={choice === "declined"} onChange={() => setChoice("declined")} /> Keep off</label>
-            </fieldset>
-            <button type="submit" className="visitor-button">Save choice</button>
-            {consentError && <p role="alert">The preference could not be saved in this browser.</p>}
+          <form method="dialog">
+            <button type="submit" className="visitor-button" onClick={acknowledgeNotice}>Got it</button>
           </form>
-          <p className="visitor-privacy-note">Change your choice anytime using the eye icon by the public count.</p>
+          <p className="visitor-privacy-note">Review this notice anytime using the eye icon by the public count.</p>
         </article>
       </dialog>
     </div>

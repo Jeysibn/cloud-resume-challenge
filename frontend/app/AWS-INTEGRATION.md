@@ -1,14 +1,14 @@
 # Visitor counter behavior and privacy
 
-The portfolio reads the public aggregate with `GET /visits`. The first visit opens a privacy dialog with Allow selected. The frontend creates or reuses a random UUID v4 and sends it to `POST /visits` only after the visitor saves Allow, the API advertises support, and browser storage is available. Earlier consent values do not enable registration. The backend uses a keyed HMAC digest as its DynamoDB key and stores limited timestamps and counters. The UUID recognizes a browser token, not a person. The aggregate is recorded eligible visits, not unique people.
+The portfolio reads the public aggregate with `GET /visits`. The first visit opens a privacy notice stating that visits are recorded; there is no opt-out choice. The frontend creates or reuses a random UUID v4 and sends it to `POST /visits` when the API advertises support and browser storage is available. The backend uses a keyed HMAC digest as its DynamoDB key and stores limited timestamps and counters. The UUID recognizes a browser token, not a person. The aggregate is recorded eligible visits, not unique people.
 
-The eye icon beside the total reopens privacy settings. Saving Keep off removes the browser UUID and stops future registrations. If browser storage is blocked, the aggregate still loads. Existing backend records have a 90-day inactivity deadline, with asynchronous DynamoDB TTL cleanup. The global aggregate is retained.
+The eye icon beside the total reopens the notice. Clearing site data removes the browser UUID. If browser storage is blocked, the aggregate still loads. Existing backend records have a 30-day inactivity deadline, with asynchronous DynamoDB TTL cleanup. The global aggregate is retained.
 
-**Production privacy review:** UUID use after the visitor's saved choice and source IP processing for rate limiting must be assessed for applicable notice, lawful basis, consent, and retention requirements before release. See the [architecture privacy checkpoint](../../docs/architecture.md#privacy-and-interpretation).
+**Production privacy review:** Notice-only UUID use and source IP processing for rate limiting must be assessed for applicable notice, lawful basis, consent, and retention requirements before release. See the [architecture privacy checkpoint](../../docs/architecture.md#privacy-and-interpretation).
 
 ## Retention and counting
 
-A new recognized UUID increments the existing aggregate in an atomic DynamoDB transaction. A recognized visit while the activity window is open does not increment; it refreshes `active_until` to current time plus 86,400 seconds. A visit after 24 continuous hours of inactivity increments again. The separate `expires_at` is a 90-day inactivity retention deadline. Lambda compares deadlines explicitly; DynamoDB TTL is only asynchronous cleanup. Conditional writes and transactions prevent concurrent eligible requests from incrementing twice.
+A new recognized UUID increments the existing aggregate in an atomic DynamoDB transaction. A recognized visit while the activity window is open does not increment; it refreshes `active_until` to current time plus 86,400 seconds. A visit after 24 continuous hours of inactivity increments again. The separate `expires_at` is a 30-day inactivity retention deadline. Lambda compares deadlines explicitly; DynamoDB TTL is only asynchronous cleanup. Conditional writes and transactions prevent concurrent eligible requests from incrementing twice.
 
 The existing table, API Gateway HTTP API, Python Lambda, HMAC secret, and Terraform-managed permissions are reused. No new endpoint or infrastructure is introduced.
 
