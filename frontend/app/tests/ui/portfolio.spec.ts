@@ -48,8 +48,7 @@ async function settleAnimations(page: import("@playwright/test").Page) {
 test.beforeEach(async ({ page }, testInfo) => {
   if (!testInfo.tags.includes("@visitor-privacy")) {
     await page.addInitScript(() => {
-      const key = "jeysibn.visitor-counting-consent.v2";
-      if (localStorage.getItem(key) === null) localStorage.setItem(key, "declined");
+      localStorage.setItem("jeysibn.visitor-notice.v1", "seen");
     });
   }
 });
@@ -552,26 +551,21 @@ test.describe("mobile portfolio interactions", () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test("asks on the first visit with Allow selected and remembers a decline", { tag: "@visitor-privacy" }, async ({ page }) => {
-    const counter = page.locator(".site-footer .visitor-counter");
+  test("shows the recording notice on the first visit and remembers it", { tag: "@visitor-privacy" }, async ({ page }) => {
     const privacy = page.getByRole("dialog", { name: "Visitor privacy" });
     await expect(privacy).toBeVisible();
-    await expect(privacy.getByRole("radio", { name: "Allow" })).toBeChecked();
-    await expect(privacy.getByText(/Allow this portfolio to count/)).toHaveCSS("text-transform", "none");
-    const retention = privacy.getByText(/90 days after your last recorded visit/);
+    await expect(privacy.getByRole("radio")).toHaveCount(0);
+    await expect(privacy.getByText(/This portfolio records visits/)).toHaveCSS("text-transform", "none");
+    const retention = privacy.getByText(/30 days after your last recorded visit/);
     await expect(retention).toBeHidden();
     await privacy.getByText("What we store", { exact: true }).click();
     await expect(retention).toBeVisible();
     await expectNoHorizontalOverflow(page);
-    await expect.poll(() => publicApiStubs.get(page)?.methods).toEqual(["GET"]);
     expect((await new AxeBuilder({ page }).include(".visitor-privacy-dialog").analyze()).violations).toEqual([]);
-    await privacy.getByRole("radio", { name: "Keep off" }).check();
-    await privacy.getByRole("button", { name: "Save choice" }).click();
-    await expect(counter.getByRole("status")).toHaveText("42 recorded visits");
+    await privacy.getByRole("button", { name: "Got it" }).click();
     await page.reload({ waitUntil: "domcontentloaded" });
-    await expect(counter.getByRole("status")).toHaveText("42 recorded visits");
+    await expect(page.locator(".site-footer .visitor-counter").getByRole("status")).toHaveText("42 recorded visits");
     await expect(privacy).toBeHidden();
-    await expect.poll(() => publicApiStubs.get(page)?.methods).toEqual(["GET", "GET"]);
   });
 
   test("keeps the footer counter readable and contained at representative widths", async ({ page }, testInfo) => {
@@ -588,33 +582,23 @@ test.describe("mobile portfolio interactions", () => {
     }
   });
 
-  test("registers after saving Allow and reuses a stable UUID", { tag: "@visitor-privacy" }, async ({ page }) => {
-    await page.getByRole("button", { name: "Save choice" }).click();
-    await expect.poll(() => page.evaluate(() => localStorage.getItem("jeysibn.visitor-id.v1"))).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
-    );
+  test("registers on load and reuses a stable UUID", { tag: "@visitor-privacy" }, async ({ page }) => {
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("jeysibn.visitor-id.v1"))).toMatch(uuid);
     const visitorId = await page.evaluate(() => localStorage.getItem("jeysibn.visitor-id.v1"));
-    expect(visitorId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     await expect.poll(() => publicApiStubs.get(page)?.methods).toEqual(["GET", "POST"]);
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect.poll(() => publicApiStubs.get(page)?.methods).toEqual(["GET", "POST", "GET", "POST"]);
     expect(await page.evaluate(() => localStorage.getItem("jeysibn.visitor-id.v1"))).toBe(visitorId);
-    await page.getByRole("button", { name: "Visitor privacy settings" }).click();
-    await page.getByRole("radio", { name: "Keep off" }).check();
-    await page.getByRole("button", { name: "Save choice" }).click();
-    await page.reload({ waitUntil: "domcontentloaded" });
-    await expect(page.locator(".visitor-counter").getByRole("status")).toHaveText("42 recorded visits");
-    await expect.poll(() => publicApiStubs.get(page)?.methods).toEqual(["GET", "POST", "GET", "POST", "GET"]);
-    expect(await page.evaluate(() => localStorage.getItem("jeysibn.visitor-id.v1"))).toBeNull();
   });
 
   test("keeps the GET count visible when registration fails", { tag: "@visitor-privacy" }, async ({ page }) => {
     const stub = publicApiStubs.get(page)!;
     stub.failNextPost = true;
+    await page.reload({ waitUntil: "domcontentloaded" });
     const counter = page.locator(".visitor-counter");
-    await page.getByRole("button", { name: "Save choice" }).click();
     await expect(counter.getByRole("status")).toHaveText("42 recorded visits");
-    await expect.poll(() => stub.methods).toEqual(["GET", "POST"]);
+    await expect.poll(() => stub.methods.slice(-2)).toEqual(["GET", "POST"]);
     expect((await new AxeBuilder({ page }).include(".visitor-counter").analyze()).violations).toEqual([]);
   });
 

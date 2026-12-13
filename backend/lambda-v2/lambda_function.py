@@ -18,7 +18,7 @@ table = dynamodb.Table(os.environ["TABLE_NAME"])
 dynamodb_client = boto3.client("dynamodb")
 visitor_id_hmac_secret = os.environ["VISITOR_ID_HMAC_SECRET"].encode("utf-8")
 visit_window_seconds = int(os.environ.get("VISIT_WINDOW_SECONDS", "86400"))
-visitor_retention_seconds = int(os.environ.get("VISITOR_RETENTION_SECONDS", "7776000"))
+visitor_retention_seconds = int(os.environ.get("VISITOR_RETENTION_SECONDS", "2592000"))
 if visit_window_seconds <= 0 or visitor_retention_seconds < visit_window_seconds:
     raise ValueError("Visitor retention must be positive and at least as long as the visit window")
 

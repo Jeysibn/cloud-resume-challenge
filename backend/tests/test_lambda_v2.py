@@ -22,7 +22,7 @@ ENV = {
     "TABLE_NAME": "test-v2-table",
     "VISITOR_ID_HMAC_SECRET": "test-secret",
     "VISIT_WINDOW_SECONDS": "86400",
-    "VISITOR_RETENTION_SECONDS": "7776000",
+    "VISITOR_RETENTION_SECONDS": "2592000",
 }
 VISITOR_ID = "8f14e45f-ea8d-4e9b-8e5d-2b3f9d822f10"
 SOURCE_IP = "192.0.2.1"
@@ -344,7 +344,7 @@ class V2HandlerTests(unittest.TestCase):
         self.assertTrue(self.payload(result)["returning"])
         self.assertEqual(fake.count, 9)
         self.assertEqual(item["first_seen_at"], 1_800_000_000)
-        self.assertEqual(item["expires_at"], now + 7_776_000)
+        self.assertEqual(item["expires_at"], now + 2_592_000)
 
     def test_logically_expired_record_resets_history_at_exact_retention_boundary(self):
         module = self.load_handler()
@@ -374,7 +374,7 @@ class V2HandlerTests(unittest.TestCase):
         self.assertEqual(item["page_loads"], 1)
         self.assertEqual(item["counted_visits"], 1)
         self.assertFalse(item["is_returning"])
-        self.assertEqual(item["expires_at"], old_expiry + 7_776_000)
+        self.assertEqual(item["expires_at"], old_expiry + 2_592_000)
         reset = self.client.transact_write_items.call_args_list[-1].kwargs["TransactItems"]
         reset_put = reset[0]["Put"]
         self.assertIn("#expiry <= :now", reset_put["ConditionExpression"])

@@ -7,15 +7,14 @@ vi.mock("./api", async original => ({ ...await original<typeof import("./api")>(
 beforeEach(() => {
  vi.stubEnv("VITE_API_BASE_URL", "https://example.test");
  window.localStorage.clear();
- window.localStorage.setItem("jeysibn.visitor-counting-consent.v2", "declined");
+ window.localStorage.setItem("jeysibn.visitor-notice.v1", "seen");
  vi.mocked(fetchVisitorStatus).mockResolvedValue({ count: 8, supportsBrowserRegistration: true });
  vi.mocked(registerVisit).mockResolvedValue({ counted: true, count: 9, returning: false });
 });
 afterEach(()=>{cleanup();vi.resetAllMocks();vi.unstubAllEnvs();});
 
-it("shows the count and visitor privacy settings without registering by default", async () => {
+it("shows the count and visitor privacy notice", async () => {
  render(<SiteFooter/>);
- expect(await screen.findByText("8 recorded visits")).toBeInTheDocument();
- expect(screen.getByRole("button", { name: "Visitor privacy settings" })).toBeInTheDocument();
- expect(registerVisit).not.toHaveBeenCalled();
+ expect(await screen.findByText("9 recorded visits")).toBeInTheDocument();
+ expect(screen.getByRole("button", { name: "Visitor privacy notice" })).toBeInTheDocument();
 });

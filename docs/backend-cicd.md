@@ -87,17 +87,17 @@ The enhanced backend advertises `registrationSupported: true` in `GET /visits`. 
 
 ### Stage C — Frontend enhancement
 
-8. After backend compatibility and the production privacy review are complete and the change is approved/merged, deploy the frontend from `main` using **V2 Portfolio CI/CD** as described in the [frontend runbook](deployment-runbook.md). The frontend creates or reuses a UUID and registers after the visitor saves Allow, the enhanced backend supports it, and browser storage is available. Verify aggregate GET works independently, registration failures leave the fetched count visible, storage errors remain display-only, and the eye icon reopens privacy settings.
+8. After backend compatibility and the production privacy review are complete and the change is approved/merged, deploy the frontend from `main` using **V2 Portfolio CI/CD** as described in the [frontend runbook](deployment-runbook.md). The frontend creates or reuses a UUID and registers when the enhanced backend supports it, and browser storage is available. Verify aggregate GET works independently, registration failures leave the fetched count visible, storage errors remain display-only, and the eye icon reopens the privacy notice.
 
 ### Stage D — Production verification
 
-9. Only with explicit authorization, use one test browser for this small smoke sequence. Saving Allow can send a registration POST. Record the aggregate privately immediately before the test.
+9. Only with explicit authorization, use one test browser for this small smoke sequence. Loading the page sends a registration POST. Record the aggregate privately immediately before the test.
 
    1. Open the deployed page after confirming the behavior has passed privacy review. Confirm the privacy dialog appears on the first visit, save Allow, and verify the UUID registration succeeds once; DynamoDB should have one `visitor#<HMAC digest>` record with `first_seen_at`, `last_seen_at`, `active_until`, `page_loads`, `counted_visits`, `is_returning`, and `expires_at`. Inspect only the digest and fields; never expose the browser UUID.
    2. Reload the page within 24 hours. Confirm `counted:false`, `returning:true`, updated activity/deadline fields, and no aggregate increment. A public GET continues to return the aggregate and does not modify it.
    3. Check CloudWatch Lambda `Errors` and API Gateway 5xx metrics for the test period. Compare the count against the private baseline plus the single expected registration.
 
-   Do not wait 24 hours or modify production timestamps to test expiry. Verify exactly-at-boundary counting and 90-day logical retention reset using local tests or a controlled non-production fixture. Verify legacy bodyless POST behavior locally; only test it against production after separate explicit authorization. Never inspect or log raw browser IDs.
+   Do not wait 24 hours or modify production timestamps to test expiry. Verify exactly-at-boundary counting and 30-day logical retention reset using local tests or a controlled non-production fixture. Verify legacy bodyless POST behavior locally; only test it against production after separate explicit authorization. Never inspect or log raw browser IDs.
 
 The frontend workflow uploads files and invalidates CloudFront only; it does not run Terraform. Terraform state is stored under the V2 backend and must never be replaced with V1 state.
 

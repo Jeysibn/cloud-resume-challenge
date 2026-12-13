@@ -307,7 +307,7 @@
             "summary": [
               "CloudFront serves the React and TypeScript build from a private S3 bucket via Origin Access Control over HTTPS.",
               "GET /visits displays the aggregate. POST /visits automatically sends a UUID when backend capability is detected; failed registration leaves the GET count visible.",
-              "Lambda stores an HMAC-SHA256 digest of the UUID. DynamoDB atomically records first/latest activity, page loads, eligible counted visits, return status, and separate 24-hour activity and 90-day retention deadlines.",
+              "Lambda stores an HMAC-SHA256 digest of the UUID. DynamoDB atomically records first/latest activity, page loads, eligible counted visits, return status, and separate 24-hour activity and 30-day retention deadlines.",
               "Expired history is reset on the next registration while DynamoDB TTL cleanup remains asynchronous. The total preserves historical counts and is not a count of unique people. CloudWatch stores Lambda logs."
             ]
           },
@@ -331,7 +331,7 @@
         "architecture": {
           "frontend": "React, TypeScript and Vite production build hosted in a private Amazon S3 bucket. Amazon CloudFront serves it via Origin Access Control at https://jeysibn.dev/.",
           "backend": "API Gateway HTTP API routes GET and POST /visits to a Python 3.14 AWS Lambda handler. The frontend reads the count with GET and automatically sends a UUID POST when registration capability is detected; failed registration leaves the GET count visible.",
-          "state": "Amazon DynamoDB stores the existing aggregate and private browser-history records keyed by a server-side HMAC digest. Conditional writes and transactions enforce rolling 24-hour counting and logically reset history after 90 days of inactivity; asynchronous TTL performs eventual physical deletion. The aggregate preserves historical totals from the previous implementation.",
+          "state": "Amazon DynamoDB stores the existing aggregate and private browser-history records keyed by a server-side HMAC digest. Conditional writes and transactions enforce rolling 24-hour counting and logically reset history after 30 days of inactivity; asynchronous TTL performs eventual physical deletion. The aggregate preserves historical totals from the previous implementation.",
           "infrastructure": "Terraform manages V2 resources in ap-southeast-2 and uses separate remote S3 state. V1 state from the closed manual project is not reused.",
           "delivery": "GitHub Actions validates frontend changes on pull requests. After merge, a manually dispatched frontend workflow authenticates using AWS OIDC, uploads assets then index.html to S3, and invalidates CloudFront. Backend CI runs tests, syntax checks and ZIP checks; Lambda deployment is manual through Terraform.",
           "observability": "Amazon CloudWatch Lambda logs support verifying requests and troubleshooting. The project does not claim full application-wide telemetry or automated alerting.",
@@ -346,7 +346,7 @@
         "ci_cd": "Frontend CI checks typecheck, lint, unit tests and build for pull requests. Manual GitHub Actions workflow deploys frontend after merge using AWS OIDC. Backend CI validates Python source and ZIP; Lambda updates deploy manually through Terraform.",
         "infrastructure": "Private Amazon S3 website bucket, CloudFront with OAC and custom domain, API Gateway HTTP API, Python AWS Lambda, DynamoDB, CloudWatch, Terraform and GitHub Actions in AWS ap-southeast-2.",
         "observability": "CloudWatch logs provide basic evidence that Lambda processed counter requests and help diagnose errors.",
-        "data_storage": "DynamoDB stores the cumulative counter and HMAC-SHA256 digests derived from random browser UUIDs. Visitor records track first/latest registration, page loads, counted visits, returning status, a rolling 24-hour activity deadline, and a 90-day history-retention deadline. History resets transactionally when its logical deadline passes; DynamoDB TTL eventually deletes inactive records. The aggregate preserves historical IP-based totals and is not a count of unique people.",
+        "data_storage": "DynamoDB stores the cumulative counter and HMAC-SHA256 digests derived from random browser UUIDs. Visitor records track first/latest registration, page loads, counted visits, returning status, a rolling 24-hour activity deadline, and a 30-day history-retention deadline. History resets transactionally when its logical deadline passes; DynamoDB TTL eventually deletes inactive records. The aggregate preserves historical IP-based totals and is not a count of unique people.",
         "engineering_decisions": [
           "Built V1 manually to understand AWS services before rebuilding the same core system as Terraform-managed V2.",
           "Automates browser registration when the enhanced backend advertises support, while retaining GET for the aggregate display. Backend capability checks prevent the enhanced frontend from sending IDs to an older backend.",
@@ -360,7 +360,7 @@
         ],
         "limitations": [
           "The counter recognizes anonymous browser tokens, not people. Browser IDs can be cleared, copied, or spoofed; the public API is unauthenticated and does not prevent automated traffic.",
-          "The browser ID remains in first-party local storage until site data is cleared. After 90 days without a visit, the backend resets retained history on the next request; physical DynamoDB TTL deletion can lag that deadline.",
+          "The browser ID remains in first-party local storage until site data is cleared. After 30 days without a visit, the backend resets retained history on the next request; physical DynamoDB TTL deletion can lag that deadline.",
           "CORS is not backend authorization or protection from scripted requests.",
           "The V1 AWS environment is closed and not live.",
           "Backend Lambda updates are not automatically deployed from GitHub Actions."

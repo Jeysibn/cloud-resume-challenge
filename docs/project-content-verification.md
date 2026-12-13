@@ -19,7 +19,7 @@ Last checked: 2026-12-01. Sources were checked read-only: the local clones, GitH
 
 ## Candidates considered and not used
 
-- **AWS privacy-conscious visitor analytics** (HMAC digest, 24-hour active window, 90-day reset and TTL): evidenced in PRs #11, #13, #14 and #16 and in `lambda_function.py`. It is presented as the "Visitor analytics" diagram tab rather than as the main challenge, because the design went through several revisions.
+- **AWS privacy-conscious visitor analytics** (HMAC digest, 24-hour active window, 30-day reset and TTL): evidenced in PRs #11, #13, #14 and #16 and in `lambda_function.py`. It is presented as the "Visitor analytics" diagram tab rather than as the main challenge, because the design went through several revisions.
 - **Homelab Longhorn multipath incident** (`docs/Longhorn-Multipath-Incident-2026-09-08.md`): documented, but narrower than the bootstrap gate.
 - **Fully automatic MoniKey deployment:** not substantiated. The dispatch token is unset and releases are started by hand. Not claimed.
 
