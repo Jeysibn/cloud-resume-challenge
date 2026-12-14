@@ -227,7 +227,7 @@ class V2HandlerTests(unittest.TestCase):
             "page_loads": 1,
             "counted_visits": 1,
             "is_returning": False,
-            "expires_at": 1_807_776_000,
+            "expires_at": 1_802_592_000,
         })
         self.assertNotIn(VISITOR_ID, repr(item))
         self.assertEqual(result["headers"]["cache-control"], "no-store, max-age=0")
@@ -266,7 +266,7 @@ class V2HandlerTests(unittest.TestCase):
                             "page_loads": {"N": "1"},
                             "counted_visits": {"N": "1"},
                             "is_returning": {"BOOL": False},
-                            "expires_at": {"N": "1707776000"},
+                            "expires_at": {"N": "1702592000"},
                         },
                         "ConditionExpression": "attribute_not_exists(#id)",
                         "ExpressionAttributeNames": {"#id": "id"},
@@ -317,7 +317,7 @@ class V2HandlerTests(unittest.TestCase):
         self.assertEqual(item["first_seen_at"], 1_800_000_000)
         self.assertEqual(item["last_seen_at"], 1_800_111_600)
         self.assertEqual(item["active_until"], 1_800_198_000)
-        self.assertEqual(item["expires_at"], 1_807_887_600)
+        self.assertEqual(item["expires_at"], 1_802_703_600)
         self.assertEqual(item["page_loads"], 3)
         self.assertEqual(item["counted_visits"], 1)
         self.assertTrue(item["is_returning"])
